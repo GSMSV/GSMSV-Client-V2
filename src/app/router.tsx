@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet, useParams, type RouteObject } from 'react-router';
 import { loginCallbackLoader } from '../pages/auth/callback/loader';
 import NotFoundPage, { RouteErrorBoundary } from '../pages/not-found/NotFoundPage';
@@ -33,6 +33,15 @@ const PublicDocsPage = lazy(() => import('../pages/docs/PublicDocsPage'));
 const AuthenticatedDocsPage = lazy(() => import('../pages/docs/AuthenticatedDocsPage'));
 const AdminInfrastructurePage = lazy(() => import('../pages/admin/AdminInfrastructurePage'));
 const ServerlessListPage = lazy(() => import('../pages/serverless/ServerlessListPage'));
+
+/** 화면 코드를 받는 동안은 비워 둔다(각 화면이 자체 로딩 상태를 그린다). */
+function page(Page: ComponentType) {
+  return (
+    <Suspense fallback={null}>
+      <Page />
+    </Suspense>
+  );
+}
 
 function TeamHomeRoute() {
   const { teamId } = useParams<{ teamId: string }>();
@@ -86,11 +95,7 @@ if (import.meta.env.DEV || isDemoMode()) {
   demoRoutes = [
     {
       path: '/__demo/role-selection',
-      element: (
-        <Suspense fallback={null}>
-          <RoleSelectionDemoPage />
-        </Suspense>
-      ),
+      element: page(RoleSelectionDemoPage),
     },
     ...vms.demoVmRoutes,
     ...databaseSupport.demoDatabaseSupportRoutes,
@@ -115,235 +120,119 @@ const routes: RouteObject[] = [
   },
   {
     path: '/login',
-    element: (
-      <Suspense fallback={null}>
-        <LoginPage />
-      </Suspense>
-    ),
+    element: page(LoginPage),
   },
   {
     path: '/apps/new/service',
-    element: (
-      <Suspense fallback={null}>
-        <AppCreateServicePage />
-      </Suspense>
-    ),
+    element: page(AppCreateServicePage),
   },
   {
     path: '/serverless',
-    element: (
-      <Suspense fallback={null}>
-        <ServerlessListPage />
-      </Suspense>
-    ),
+    element: page(ServerlessListPage),
   },
   {
     path: '/teams/invitations/accept',
-    element: (
-      <Suspense fallback={null}>
-        <TeamInvitationAcceptPage />
-      </Suspense>
-    ),
+    element: page(TeamInvitationAcceptPage),
   },
   {
     path: '/teams/new',
-    element: (
-      <Suspense fallback={null}>
-        <TeamCreatePage />
-      </Suspense>
-    ),
+    element: page(TeamCreatePage),
   },
   {
     path: '/teams/:teamId/apps',
-    element: (
-      <Suspense fallback={null}>
-        <TeamAppsRoute />
-      </Suspense>
-    ),
+    element: page(TeamAppsRoute),
   },
   {
     path: '/teams/:teamId/apps/new/service',
-    element: (
-      <Suspense fallback={null}>
-        <TeamAppCreateServiceRoute />
-      </Suspense>
-    ),
+    element: page(TeamAppCreateServiceRoute),
   },
   {
     path: '/teams/:teamId/apps/new',
-    element: (
-      <Suspense fallback={null}>
-        <TeamAppCreateSourceRoute />
-      </Suspense>
-    ),
+    element: page(TeamAppCreateSourceRoute),
   },
   {
     path: '/teams/:teamId/settings',
-    element: (
-      <Suspense fallback={null}>
-        <TeamSettingsRoute />
-      </Suspense>
-    ),
+    element: page(TeamSettingsRoute),
   },
   {
     path: '/teams/:teamId',
-    element: (
-      <Suspense fallback={null}>
-        <TeamHomeRoute />
-      </Suspense>
-    ),
+    element: page(TeamHomeRoute),
   },
   {
     path: '/teams',
-    element: (
-      <Suspense fallback={null}>
-        <TeamHomeRoute />
-      </Suspense>
-    ),
+    element: page(TeamHomeRoute),
   },
   {
     path: '/apps/new',
-    element: (
-      <Suspense fallback={null}>
-        <AppCreateSourcePage />
-      </Suspense>
-    ),
+    element: page(AppCreateSourcePage),
   },
   {
     path: '/apps/:appGrn/settings',
-    element: (
-      <Suspense fallback={null}>
-        <AppSettingsRoute />
-      </Suspense>
-    ),
+    element: page(AppSettingsRoute),
   },
   {
     path: '/apps/:appGrn',
-    element: (
-      <Suspense fallback={null}>
-        <AppOverviewRoute />
-      </Suspense>
-    ),
+    element: page(AppOverviewRoute),
   },
   {
     path: '/apps',
-    element: (
-      <Suspense fallback={null}>
-        <AppsListPage />
-      </Suspense>
-    ),
+    element: page(AppsListPage),
   },
   {
     path: '/vms/:vmGrn/network',
-    element: (
-      <Suspense fallback={null}>
-        <VMNetworkRoute />
-      </Suspense>
-    ),
+    element: page(VMNetworkRoute),
   },
   {
     path: '/settings',
-    element: (
-      <Suspense fallback={null}>
-        <AccountSettingsPage />
-      </Suspense>
-    ),
+    element: page(AccountSettingsPage),
   },
   {
     path: '/settings/notifications',
-    element: (
-      <Suspense fallback={null}>
-        <NotificationSettingsPage />
-      </Suspense>
-    ),
+    element: page(NotificationSettingsPage),
   },
   {
     path: '/docs',
-    element: (
-      <Suspense fallback={null}>
-        <PublicDocsPage />
-      </Suspense>
-    ),
+    element: page(PublicDocsPage),
   },
   {
     path: '/help',
-    element: (
-      <Suspense fallback={null}>
-        <AuthenticatedDocsPage />
-      </Suspense>
-    ),
+    element: page(AuthenticatedDocsPage),
   },
   {
     path: '/status',
-    element: (
-      <Suspense fallback={null}>
-        <PublicStatusPage />
-      </Suspense>
-    ),
+    element: page(PublicStatusPage),
   },
   {
     path: '/admin/infra',
-    element: (
-      <Suspense fallback={null}>
-        <AdminInfrastructurePage />
-      </Suspense>
-    ),
+    element: page(AdminInfrastructurePage),
   },
   {
     path: '/admin/vms',
-    element: (
-      <Suspense fallback={null}>
-        <AdminInfrastructurePage />
-      </Suspense>
-    ),
+    element: page(AdminInfrastructurePage),
   },
   {
     path: '/databases/new',
-    element: (
-      <Suspense fallback={null}>
-        <DatabaseCreatePage />
-      </Suspense>
-    ),
+    element: page(DatabaseCreatePage),
   },
   {
     path: '/databases/:databaseGrn/settings',
-    element: (
-      <Suspense fallback={null}>
-        <DatabaseSettingsRoute />
-      </Suspense>
-    ),
+    element: page(DatabaseSettingsRoute),
   },
   {
     path: '/databases/:databaseGrn/backups',
-    element: (
-      <Suspense fallback={null}>
-        <DatabaseBackupsRoute />
-      </Suspense>
-    ),
+    element: page(DatabaseBackupsRoute),
   },
   {
     path: '/databases/:databaseGrn',
-    element: (
-      <Suspense fallback={null}>
-        <DatabaseDetailRoute />
-      </Suspense>
-    ),
+    element: page(DatabaseDetailRoute),
   },
   {
     path: '/databases',
-    element: (
-      <Suspense fallback={null}>
-        <DatabaseListPage />
-      </Suspense>
-    ),
+    element: page(DatabaseListPage),
   },
   {
     path: '/__design-system',
-    element: (
-      <Suspense fallback={null}>
-        <DesignSystemPage />
-      </Suspense>
-    ),
+    element: page(DesignSystemPage),
   },
   {
     path: '*',
