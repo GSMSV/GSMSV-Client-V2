@@ -5,11 +5,11 @@
   ],
   "headers": [
     {
-      "source": "/assets/(.*)\.(js|css)",
+      "source": "/assets/(.*)\\.(js|css)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/((?!docs|status|robots\.txt|llms\.txt|assets/).*)",
+      "source": "/((?!docs|status|robots\\.txt|llms\\.txt|assets/).*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]
