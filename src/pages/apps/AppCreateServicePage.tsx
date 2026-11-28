@@ -12,6 +12,7 @@ import { StudentShell, type StudentNavigationKey } from '../../widgets/student-s
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
 import { font } from '../../shared/theme';
+import { Caption, DialogTitle, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 type DemoServiceModules = {
   team: typeof import('../../entities/team/demo');
@@ -39,18 +40,6 @@ const PageMeta = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-`;
-
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
-const Heading = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
 `;
 
 const StepRow = styled.div`
@@ -102,12 +91,6 @@ const CardHeader = styled.div`
   gap: 16px;
 
   @media (max-width: 560px) { flex-wrap: wrap; }
-`;
-
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const QuotaMeta = styled.span`
@@ -177,12 +160,6 @@ const DialogIcon = styled.span<{ $tone: 'warning' | 'neutral' }>`
   align-items: center;
   justify-content: center;
   color: ${({ theme, $tone }) => $tone === 'warning' ? theme.colors.warning : theme.colors.primary};
-`;
-
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
 `;
 
 const DialogCopy = styled.div`
@@ -496,9 +473,9 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
     >
       <Page>
         <PageMeta>
-          <Breadcrumb>{teamId ? '팀 Apps' : 'Apps'}</Breadcrumb>
+          <Caption>{teamId ? '팀 Apps' : 'Apps'}</Caption>
         </PageMeta>
-        <Heading>어떤 서비스로 실행하시겠습니까?</Heading>
+        <PageTitle>어떤 서비스로 실행하시겠습니까?</PageTitle>
 
         <StepRow>
           <Steps aria-label="앱 만들기 단계">
@@ -533,7 +510,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
           <DemoCreateFormState step="service" onRetry={demoLoadError ? retryDemoLoad : undefined} />
         ) : <>
           <Card>
-            <CardTitle>서비스</CardTitle>
+            <SectionTitle>서비스</SectionTitle>
             <SegmentedControl
               label="서비스 유형"
               options={[...serviceOptions]}
@@ -553,7 +530,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
           </Card>
 
           {draft.serviceType === 'web' && <Card>
-            <CardTitle>주소</CardTitle>
+            <SectionTitle>주소</SectionTitle>
             <TextField
               id={subdomainInputId}
               label="서브도메인"
@@ -572,7 +549,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>자원</CardTitle>
+              <SectionTitle>자원</SectionTitle>
               <QuotaMeta>{quota ? `메모리 할당량 ${formatGb(quota.usedMemory)}/2 GB 사용 중 · 남은 할당량 ${formatGb(quota.freeMemory)} GB` : '메모리 할당량 API가 없어 값을 확인할 수 없습니다.'}</QuotaMeta>
             </CardHeader>
             <ResourceFields>

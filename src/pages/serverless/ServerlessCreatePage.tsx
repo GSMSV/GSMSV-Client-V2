@@ -6,6 +6,8 @@ import { Octicon } from '../../shared/ui/icons';
 import { isDemoFixtureMode } from '../../shared/demo';
 import { ServerlessStateCard, StateCopy, StateField, StateFieldError, StateFieldLabel, StateFieldValue } from './ServerlessStateCard';
 import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Caption, Lead, PageTitle, SectionTitle, SectionTitle as CardTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessRuntime = 'javascript' | 'typescript' | 'python';
 
@@ -57,27 +59,6 @@ const starterCode: Record<ServerlessRuntime, string> = {
     return {"message": f"{greeting}, {name}!"}`,
 };
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.div`
   display: flex;
   width: 100%;
@@ -89,25 +70,6 @@ const Heading = styled.div`
     align-items: flex-start;
     flex-direction: column;
   }
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const Actions = styled.div`
@@ -134,12 +96,6 @@ const Card = styled.section`
   background: ${({ theme }) => theme.colors.surface};
 
   @media (max-width: 600px) { padding: 16px; }
-`;
-
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const FieldGroup = styled.div`
@@ -198,12 +154,6 @@ const TextInput = styled.input`
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: -2px; }
 `;
 
-const Help = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const FormError = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.danger};
@@ -219,12 +169,6 @@ const EditorHeading = styled.div`
   align-items: center;
   gap: 12px;
   color: ${({ theme }) => theme.colors.primary};
-`;
-
-const EditorTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const CodeEditor = styled.div`
@@ -321,14 +265,14 @@ export default function ServerlessCreatePage({ onCancel, onCreate, existingNames
   };
 
   return (
-    <Page data-node-id="52:3315">
+    <PageContainer data-node-id="52:3315">
       <Breadcrumb>Serverless</Breadcrumb>
       <form onSubmit={handleSubmit}>
         <FormContent>
           <Heading>
             <TitleGroup>
-              <Title>새 함수 만들기</Title>
-              <Subtitle>코드를 작성하면 다음 단계에서 실행 방법을 연결할 수 있습니다.</Subtitle>
+              <PageTitle>새 함수 만들기</PageTitle>
+              <Lead>코드를 작성하면 다음 단계에서 실행 방법을 연결할 수 있습니다.</Lead>
             </TitleGroup>
             <Actions>
               <Button variant="secondary" icon={<Octicon name="x" size={16} />} disabled={isCreating} onClick={onCancel}>취소</Button>
@@ -404,13 +348,13 @@ export default function ServerlessCreatePage({ onCancel, onCreate, existingNames
           <EditorCard>
             <EditorHeading>
               <Octicon name="code" size={16} aria-hidden="true" />
-              <EditorTitle>시작 코드</EditorTitle>
+              <SectionTitle>시작 코드</SectionTitle>
             </EditorHeading>
             <CodeEditor>
               <LineNumbers aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')}</LineNumbers>
               <CodeInput aria-label="시작 코드" spellCheck={false} value={code} onChange={(event) => setCode(event.currentTarget.value)} />
             </CodeEditor>
-            <Help>console 출력은 실행 Log에서 확인할 수 있습니다.</Help>
+            <Caption>console 출력은 실행 Log에서 확인할 수 있습니다.</Caption>
           </EditorCard>
         </FormContent>
       </form>
@@ -446,7 +390,7 @@ export default function ServerlessCreatePage({ onCancel, onCreate, existingNames
           </StateField>}
         </ServerlessStateCard>
       </ModalSurface>}
-    </Page>
+    </PageContainer>
   );
 }
 

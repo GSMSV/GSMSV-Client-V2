@@ -13,6 +13,7 @@ import { StudentShell, type StudentNavigationKey } from '../../widgets/student-s
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
+import { Description, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex; width: 100%; max-width: 1224px; flex-direction: column; gap: 24px; padding: 40px;
@@ -27,22 +28,9 @@ const Breadcrumb = styled.button`
 `;
 const HeadingGroup = styled.section`display: flex; flex-direction: column; gap: 8px; width: 100%;`;
 const HeadingRow = styled.div`display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; width: 100%;`;
-const TitleBlock = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
-const Title = styled.h1`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-const Subtitle = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
-`;
 const Section = styled.section`display: flex; width: 100%; flex-direction: column; gap: 16px;`;
 const BackupCard = styled.section`display: flex; width: 100%; min-height: 416px; flex-direction: column; gap: 16px; padding: 24px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};`;
 const BackupError = styled(ErrorCard)`width: 100%; height: 416px; background: ${({ theme }) => theme.colors.surface};`;
-const CardHeading = styled.h2`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-`;
 const Accent = styled.span`color: ${({ theme }) => theme.colors.primary};`;
 const TableScroll = styled.div`width: 100%; max-height: 310px; overflow: auto;`;
 const Table = styled.table`
@@ -63,10 +51,6 @@ const NoticeCopy = styled.div`display: flex; flex-direction: column; gap: 8px; w
 const NoticeTitle = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
   ${font('button')}
-`;
-const NoticeDescription = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 const RestoreOverlay = styled.div`
   position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px;
@@ -300,7 +284,7 @@ export default function DatabaseBackupsPage() {
         {detail.loading && !detail.value ? <LoadingCard width="100%" height={416} /> : detail.error || !detail.value ? (
           <BackupError onRetry={() => setRetryKey(value => value + 1)} />
         ) : <>
-          <HeadingGroup><HeadingRow><TitleBlock><Title>{detail.value.name}</Title><Subtitle>{detail.value.engine === 'mysql' ? 'MySQL' : 'PostgreSQL'} · {detail.value.isolation === 'shared' ? '공유형' : '전용형'}</Subtitle></TitleBlock></HeadingRow></HeadingGroup>
+          <HeadingGroup><HeadingRow><TitleGroup><PageTitle>{detail.value.name}</PageTitle><Lead>{detail.value.engine === 'mysql' ? 'MySQL' : 'PostgreSQL'} · {detail.value.isolation === 'shared' ? '공유형' : '전용형'}</Lead></TitleGroup></HeadingRow></HeadingGroup>
           <Tabs aria-label="Database 상세 메뉴">
             <Tab type="button" onClick={() => navigate(`/databases/${encodeURIComponent(detail.value!.grn)}`)}>접속 정보</Tab>
             {(!isDemoMode() || detail.value.isolation === 'shared') && <Tab
@@ -318,7 +302,7 @@ export default function DatabaseBackupsPage() {
           <Section>
             {backups.loading ? <LoadingCard width="100%" height={416} /> : backups.error || !backups.value ? <BackupError onRetry={() => setRetryKey(value => value + 1)} /> : (
               <BackupCard>
-                <CardHeading>백업 · <Accent>{backups.value.length}개</Accent></CardHeading>
+                <SectionTitle>백업 · <Accent>{backups.value.length}개</Accent></SectionTitle>
                 {failedDownloadBackup && <ErrorCard size="compact" onRetry={() => void download(failedDownloadBackup)} />}
                 {backupTable ? <TableScroll><Table aria-label="Database 백업 목록"><thead><tr><th scope="col">종류</th><th scope="col">만든 시각</th><th scope="col">크기</th><th scope="col">관리</th></tr></thead>
                   <tbody>{sortedBackups.map(backup => <tr key={backup.id}>
@@ -333,7 +317,7 @@ export default function DatabaseBackupsPage() {
             )}
           </Section>
           {restoreOperation && <OperationDetails role="status"><strong>복원을 시작했습니다</strong><span>상태: {restoreOperation.operation.status} · 작업 ID: {restoreOperation.operation.id}</span><span>복원 전 백업: {restoreOperation.pre_restore_backup.id}</span><span>완료 여부는 서버 작업 상태에서 확인할 수 있습니다.</span></OperationDetails>}
-          <NoticeCopy><NoticeTitle>삭제한 Database의 백업도 7일 동안 남습니다</NoticeTitle><NoticeDescription>그 안에 문의를 남기면 관리자가 되살려 드립니다. 7일이 지나면 백업도 지워집니다.</NoticeDescription></NoticeCopy>
+          <NoticeCopy><NoticeTitle>삭제한 Database의 백업도 7일 동안 남습니다</NoticeTitle><Description>그 안에 문의를 남기면 관리자가 되살려 드립니다. 7일이 지나면 백업도 지워집니다.</Description></NoticeCopy>
         </>}
       </Page>
       {selectedBackup && detail.value && <RestoreOverlay onMouseDown={event => { if (event.target === event.currentTarget && !restoring) setSelectedBackup(null); }}>

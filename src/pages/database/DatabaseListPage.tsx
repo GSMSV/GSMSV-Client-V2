@@ -10,41 +10,16 @@ import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout/ResourceListLayout';
+import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
+import { Breadcrumb, Description as Metadata, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const HeadingGroup = styled.section`
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: 100%;
-`;
-
-const TitleBlock = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const FlexibleUsageCard = styled(UsageCard)`
@@ -58,12 +33,6 @@ const Section = styled.section`
   flex-direction: column;
   gap: 16px;
   width: 100%;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const DatabaseCard = styled.article`
@@ -109,12 +78,6 @@ const DatabaseName = styled.h3`
 
 const DatabaseDescription = styled.p`
   min-height: 22px;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
-const Metadata = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
   ${font('bodySmall')}
@@ -443,10 +406,10 @@ export default function DatabaseListPage() {
         <Breadcrumb>Database</Breadcrumb>
         <HeadingGroup>
           <ResourceListHeading>
-            <TitleBlock>
-              <Title>Database</Title>
-              <Description>VM에 설치하지 않고 발급받아 쓰는 데이터베이스입니다.</Description>
-            </TitleBlock>
+            <TitleGroup>
+              <PageTitle>Database</PageTitle>
+              <Lead>VM에 설치하지 않고 발급받아 쓰는 데이터베이스입니다.</Lead>
+            </TitleGroup>
             {isTeamScope ? (
               <DatabaseActions>
                 {demoMode && teamId && (currentTeam.value?.my_role === 'leader' || currentTeam.value?.my_role === 'devops') && (

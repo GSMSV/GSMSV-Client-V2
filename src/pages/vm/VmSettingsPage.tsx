@@ -16,12 +16,7 @@ import { findDeletedDemoVm } from './vmDemoHelpers';
 import { useOverlayDismiss } from './useOverlayDismiss';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
+import { Description, Description as ResizeCopy, DialogTitle, DialogTitle as ResizeTitle, PageTitle } from '../../shared/ui/typography';
 
 const StatusLine = styled.p`
   margin: 4px 0 0;
@@ -87,18 +82,6 @@ const ResizePanel = styled.div`
   padding: 24px;
 `;
 
-const ResizeTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
-`;
-
-const ResizeCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
 
 const ResizeActions = styled.div`
   display: flex;
@@ -123,18 +106,6 @@ const DeleteFailure = styled.div`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-`;
-
-const FailureTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
-`;
-
-const FailureCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const FailureActions = styled.div`
@@ -430,7 +401,7 @@ export function VmSettingsPage() {
   return <DemoShell activeItem="home" scopeLabel={vm.owner === 'team' ? `${teamName} · 일반 팀원` : '내 Resources'} teamScopeId={routeTeamId} userName={vm.owner === 'team' ? '윤채원' : '김지민'} hasUnsavedInput={purpose !== null || nameEditing}>
     <DemoPage>
       <Breadcrumb>{vm.owner === 'team' ? `${teamName} / 팀 Resources` : '워크스페이스 / 내 Resources'}</Breadcrumb>
-      <Heading><div><Title>{vm.name}</Title><StatusLine>{vm.owner === 'team' ? '팀 VM' : '개인 VM'} · VM 설정</StatusLine></div></Heading>
+      <Heading><div><PageTitle>{vm.name}</PageTitle><StatusLine>{vm.owner === 'team' ? '팀 VM' : '개인 VM'} · VM 설정</StatusLine></div></Heading>
       <DetailTabs vmId={vm.id} active="설정" teamId={vm.teamId} networkVmGrn={vm.grn} />
       {load.status !== 'ready' ? <VmPagePlaceholder status={load.status} onRetry={load.retry} rows={[[327], [520], [267]]} /> : <>
       <Surface>
@@ -520,9 +491,9 @@ export function VmSettingsPage() {
     </ModalSurface>}
     {deleteError && <ModalSurface labelledBy="vm-delete-error-title" onDismiss={() => setDeleteError('')}>
       <DeleteFailure>
-        <FailureTitle id="vm-delete-error-title">VM 삭제에 실패했습니다</FailureTitle>
-        <FailureCopy>{deleteError}</FailureCopy>
-        <FailureCopy>· {vmRecord.name} · 이전 상태 유지</FailureCopy>
+        <DialogTitle id="vm-delete-error-title">VM 삭제에 실패했습니다</DialogTitle>
+        <Description>{deleteError}</Description>
+        <Description>· {vmRecord.name} · 이전 상태 유지</Description>
         <FailureActions>
           <Button variant="secondary" onClick={() => setDeleteError('')}>닫기</Button>
           <Button variant="secondary" onClick={() => navigate('/status')}>서비스 상태 보기</Button>

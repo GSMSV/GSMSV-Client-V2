@@ -11,6 +11,7 @@ import { StudentShell, type StudentNavigationKey } from '../../widgets/student-s
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
 import { font } from '../../shared/theme';
+import { Breadcrumb, DialogTitle, SectionTitle } from '../../shared/ui/typography';
 
 type DemoCreateModules = {
   profile: typeof import('../../entities/profile');
@@ -30,13 +31,6 @@ const Page = styled.div`
   padding: 40px;
 
   @media (max-width: 760px) { padding: 24px 16px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const Heading = styled.h1`
@@ -108,12 +102,6 @@ const Card = styled.section`
   background: ${({ theme }) => theme.colors.surface};
 `;
 
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-`;
-
 const AccountRow = styled.div`
   display: flex;
   min-height: 42px;
@@ -178,12 +166,6 @@ const Dialog = styled.section`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
   box-shadow: 0 16px 48px #0005;
-`;
-
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
 `;
 
 const DialogCopy = styled.div`
@@ -382,7 +364,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
           <DemoCreateFormState step="source" onRetry={demoLoadError ? retryDemoLoad : undefined} />
         ) : <>
           <Card>
-            <CardTitle>소스</CardTitle>
+            <SectionTitle>소스</SectionTitle>
             <Segmented role="group" aria-label="코드 소스 선택">
               {(Object.keys(sourceTypeLabels) as AppSourceType[]).map(type => (
                 <Segment key={type} type="button" $selected={form.sourceType === type} aria-pressed={form.sourceType === type} disabled={demoMode && !demoReady} onClick={() => {
@@ -400,7 +382,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
           </Card>
 
           <Card>
-            <CardTitle>{sourceTypeLabels[form.sourceType]}</CardTitle>
+            <SectionTitle>{sourceTypeLabels[form.sourceType]}</SectionTitle>
             {form.sourceType === 'github' ? <>
               <AccountRow>
                 <IconSlot aria-hidden="true"><Octicon name="link" size={16} /></IconSlot>
@@ -487,7 +469,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
           </Card>
 
           {form.sourceType === 'github' && <Card>
-            <CardTitle>기본 정보</CardTitle>
+            <SectionTitle>기본 정보</SectionTitle>
             <TextField
               label="앱 이름"
               value={form.name}

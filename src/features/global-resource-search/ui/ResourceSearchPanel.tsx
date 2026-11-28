@@ -6,6 +6,7 @@ import { Octicon } from '../../../shared/ui/icons';
 import { isDemoMode } from '../../../shared/demo';
 import { loadResourceSearch, type SearchableResource } from '../api/loadResourceSearch';
 import { font } from '../../../shared/theme';
+import { Description } from '../../../shared/ui/typography';
 
 const Panel = styled.aside`
   position: absolute;
@@ -42,12 +43,6 @@ const Title = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
   ${font('h2')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const SearchField = styled.label`

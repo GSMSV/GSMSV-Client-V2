@@ -9,6 +9,7 @@ import { logout } from '../../../features/auth/logout/api/logout';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { font } from '../../../shared/theme';
+import { Caption } from '../../../shared/ui/typography';
 
 const Profile = styled.div`
   position: relative;
@@ -87,12 +88,6 @@ const Detail = styled.div`
 
 const Label = styled(Copy)`
   color: ${({ theme }) => theme.colors.text};
-`;
-
-const Caption = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const ErrorText = styled(Caption)`

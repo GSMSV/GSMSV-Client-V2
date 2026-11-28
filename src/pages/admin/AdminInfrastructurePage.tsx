@@ -15,6 +15,7 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { NotificationPanel } from '../../widgets/notification-panel';
 import { font } from '../../shared/theme';
+import { Breadcrumb, Caption, Description, Lead, PageTitle, SectionTitle, TitleGroup, TitleGroup as FailureCopy } from '../../shared/ui/typography';
 
 const Layout = styled.div`
   display: flex;
@@ -283,13 +284,6 @@ const Page = styled.div`
   @media (max-width: 720px) { padding: 24px 16px; }
 `;
 
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.div`
   display: flex;
   align-items: flex-end;
@@ -302,25 +296,6 @@ const Heading = styled.div`
     flex-direction: column;
     gap: 12px;
   }
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const Summary = styled.section`
@@ -356,12 +331,6 @@ const SummaryValue = styled.p`
   ${font('h2')}
 `;
 
-const SummaryCaption = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const SummaryEmphasis = styled.span`
   color: ${({ theme }) => theme.colors.primary};
 `;
@@ -371,12 +340,6 @@ const Section = styled.section`
   width: 100%;
   flex-direction: column;
   gap: 16px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const NodeGrid = styled.div`
@@ -434,12 +397,6 @@ const NodeName = styled.h3`
   ${font('h2')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const NodeMeta = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const NodeVmListArea = styled.div`
@@ -545,13 +502,6 @@ const FailureActions = styled.div`
 const FailureIcon = styled.span`
   display: inline-flex;
   color: ${({ theme }) => theme.colors.warning};
-`;
-
-const FailureCopy = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
 `;
 
 const FailureName = styled.strong`
@@ -828,8 +778,8 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
                 <Breadcrumb>관리자 / 전체 VM</Breadcrumb>
                 <Heading>
                   <TitleGroup>
-                    <Title>전체 VM</Title>
-                    <Subtitle>소유자, Node, 상태와 사용 목적을 확인하고 필요한 조치를 진행하세요.</Subtitle>
+                    <PageTitle>전체 VM</PageTitle>
+                    <Lead>소유자, Node, 상태와 사용 목적을 확인하고 필요한 조치를 진행하세요.</Lead>
                   </TitleGroup>
                 </Heading>
                 {hasVmSnapshot ? (
@@ -876,8 +826,8 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
             <Breadcrumb>관리자 / 인프라 현황</Breadcrumb>
             <Heading>
               <TitleGroup>
-                <Title>인프라 현황</Title>
-                <Subtitle>Node 상태와 생성 대기열을 한곳에서 확인하세요.</Subtitle>
+                <PageTitle>인프라 현황</PageTitle>
+                <Lead>Node 상태와 생성 대기열을 한곳에서 확인하세요.</Lead>
               </TitleGroup>
               <Button variant="secondary" icon={icon('sync')} onClick={refresh} disabled={state.kind === 'loading'}>새로고침</Button>
             </Heading>
@@ -894,26 +844,26 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
                   <SummaryCard>
                     <SummaryLabel>{icon('server')}온라인 Node</SummaryLabel>
                     <SummaryValue>{onlineCount} / {nodes.length}</SummaryValue>
-                    <SummaryCaption>{offlineNodes.length > 0 ? `Node ${offlineNodes.length}개 확인 필요` : '모든 Node가 온라인입니다'}</SummaryCaption>
+                    <Caption>{offlineNodes.length > 0 ? `Node ${offlineNodes.length}개 확인 필요` : '모든 Node가 온라인입니다'}</Caption>
                   </SummaryCard>
                   <SummaryCard>
                     <SummaryLabel>{icon('cpu')}전체 VM</SummaryLabel>
                     <SummaryValue>{vmResources.length}</SummaryValue>
-                    <SummaryCaption>
+                    <Caption>
                       {unknownPowerStateCount === 0
                         ? <>실행 중 <SummaryEmphasis>{runningVmCount}</SummaryEmphasis> · 정지 <SummaryEmphasis>{stoppedVmCount}</SummaryEmphasis></>
                         : `전원 상태 확인 불가 ${unknownPowerStateCount}개`}
-                    </SummaryCaption>
+                    </Caption>
                   </SummaryCard>
                   <SummaryCard>
                     <SummaryLabel>{icon('clock')}생성 대기</SummaryLabel>
                     <SummaryValue>{cloneQueue}</SummaryValue>
-                    <SummaryCaption>{demoSnapshot ? `현재 ${demoSnapshot.creationInProgress}건 생성 중` : 'Node별 clone queue 합계'}</SummaryCaption>
+                    <Caption>{demoSnapshot ? `현재 ${demoSnapshot.creationInProgress}건 생성 중` : 'Node별 clone queue 합계'}</Caption>
                   </SummaryCard>
                   <SummaryCard>
                     <SummaryLabel>{icon('calendar')}만료 임박</SummaryLabel>
                     <SummaryValue title={demoSnapshot ? undefined : '만료 집계 API가 제공되지 않습니다'}>{demoSnapshot?.expiringWithinThreeDays ?? '—'}</SummaryValue>
-                    <SummaryCaption>3일 이내 만료 예정</SummaryCaption>
+                    <Caption>3일 이내 만료 예정</Caption>
                   </SummaryCard>
                 </Summary>
 
@@ -940,9 +890,9 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
                           <NodeName>{node.node}</NodeName>
                           {node.online ? (
                             <>
-                              <NodeMeta>CPU {formatPercent(node.usage.cpu_percent)} · 메모리 {summarizeMemory(node)}</NodeMeta>
-                              <NodeMeta>{formatUptime(node.usage.uptime_sec)}</NodeMeta>
-                              <NodeMeta>VM <SummaryEmphasis>{nodeVmStates[node.node]?.items.length ?? 0}개</SummaryEmphasis></NodeMeta>
+                              <Description>CPU {formatPercent(node.usage.cpu_percent)} · 메모리 {summarizeMemory(node)}</Description>
+                              <Description>{formatUptime(node.usage.uptime_sec)}</Description>
+                              <Description>VM <SummaryEmphasis>{nodeVmStates[node.node]?.items.length ?? 0}개</SummaryEmphasis></Description>
                               <CardFooter>
                                 <span />
                                 <Button variant="secondary" icon={icon('arrow-right')} onClick={() => toggleNodeVms(node.node)} aria-expanded={expandedNode === node.node}>{demoSnapshot ? `VM ${nodeVmStates[node.node]?.items.length ?? 0}개 보기` : 'VM 목록 보기'}</Button>
@@ -950,9 +900,9 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
                             </>
                           ) : (
                             <>
-                              <NodeMeta>CPU — · 메모리 —</NodeMeta>
-                              <NodeMeta>가동 시간 확인 불가</NodeMeta>
-                              <NodeMeta>마지막 조회 실패</NodeMeta>
+                              <Description>CPU — · 메모리 —</Description>
+                              <Description>가동 시간 확인 불가</Description>
+                              <Description>마지막 조회 실패</Description>
                               <CardFooter>
                                 <span />
                                 <Button variant="secondary" icon={icon('sync')} onClick={refresh} disabled={state.kind === 'loading'}>다시 확인</Button>
@@ -961,11 +911,11 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
                           )}
                           {expandedNode === node.node && (
                             <NodeVmListArea aria-live="polite">
-                              {nodeVmStates[node.node]?.loading ? <NodeMeta>VM 목록을 불러오는 중입니다.</NodeMeta>
-                                : nodeVmStates[node.node]?.error ? <NodeMeta>VM 목록을 불러오지 못했습니다. <Button variant="ghost" onClick={() => void loadNodeVms(node.node)}>다시 시도</Button></NodeMeta>
+                              {nodeVmStates[node.node]?.loading ? <Description>VM 목록을 불러오는 중입니다.</Description>
+                                : nodeVmStates[node.node]?.error ? <Description>VM 목록을 불러오지 못했습니다. <Button variant="ghost" onClick={() => void loadNodeVms(node.node)}>다시 시도</Button></Description>
                                   : nodeVmStates[node.node]?.items.length ? nodeVmStates[node.node].items.map(vm => (
                                     <NodeVmRow key={vm.vmid}><span>{vm.proxmox_name} · VMID {vm.vmid}</span><span>{vm.classification === 'managed' ? '관리 중' : vm.classification === 'orphan' ? '고아 VM' : '미관리'}</span></NodeVmRow>
-                                  )) : <NodeMeta>해당 노드의 VM이 없습니다.</NodeMeta>}
+                                  )) : <Description>해당 노드의 VM이 없습니다.</Description>}
                             </NodeVmListArea>
                           )}
                         </NodeCard>

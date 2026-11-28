@@ -7,6 +7,8 @@ import { Octicon } from '../../shared/ui/icons';
 import { isDemoFixtureMode } from '../../shared/demo';
 import { ServerlessStateCard, StateCopy, StateField, StateFieldLabel, StateFieldValue } from './ServerlessStateCard';
 import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Description, DialogTitle, Lead, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessTestTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
 
@@ -55,40 +57,12 @@ const tabs: { id: ServerlessTestTab; label: string }[] = [
   { id: 'logs', label: 'Logs' },
 ];
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
 `;
 
 const Title = styled.h1`
@@ -98,12 +72,6 @@ const Title = styled.h1`
   ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const TabsRow = styled.div`
@@ -301,18 +269,6 @@ const ExecutionDialog = styled.div`
   padding: 24px;
 `;
 
-const ExecutionDialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
-`;
-
-const ExecutionDialogCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
 const ExecutionDialogActions = styled.footer`
   display: flex;
   justify-content: flex-end;
@@ -380,12 +336,12 @@ export function ServerlessTestPage({
   };
 
   return (
-    <Page data-node-id="53:2031">
+    <PageContainer data-node-id="53:2031">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title title={functionName}>{functionName}</Title>
-          <Subtitle>입력값을 넣어 함수를 직접 실행해 보세요.</Subtitle>
+          <Lead>입력값을 넣어 함수를 직접 실행해 보세요.</Lead>
         </TitleGroup>
       </Heading>
 
@@ -515,32 +471,32 @@ export function ServerlessTestPage({
       {executionError && ['inactive', 'storage', 'missing'].includes(executionError.kind) && <ModalSurface labelledBy="serverless-test-error-title" onDismiss={onDismissExecutionError}>
         <ExecutionDialog>
           {executionError.kind === 'inactive' ? <>
-            <ExecutionDialogTitle id="serverless-test-error-title">비활성 함수는 실행할 수 없습니다</ExecutionDialogTitle>
-            <ExecutionDialogCopy>{functionName}를 활성화하면 수동 테스트와 공개 URL 호출을 사용할 수 있습니다. 먼저 함수 상태를 변경해주세요.<br />현재 함수 상태<br />{active ? '활성' : '비활성'}</ExecutionDialogCopy>
+            <DialogTitle id="serverless-test-error-title">비활성 함수는 실행할 수 없습니다</DialogTitle>
+            <Description>{functionName}를 활성화하면 수동 테스트와 공개 URL 호출을 사용할 수 있습니다. 먼저 함수 상태를 변경해주세요.<br />현재 함수 상태<br />{active ? '활성' : '비활성'}</Description>
             <ExecutionDialogActions>
               <Button type="button" variant="secondary" onClick={onDismissExecutionError}>닫기</Button>
               <Button type="button" variant="primary" onClick={onActivate}>함수 활성화</Button>
             </ExecutionDialogActions>
           </> : executionError.kind === 'storage' ? <>
-            <ExecutionDialogTitle id="serverless-test-error-title">테스트를 완료하지 못했습니다</ExecutionDialogTitle>
-            <ExecutionDialogCopy>실행 결과를 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.</ExecutionDialogCopy>
+            <DialogTitle id="serverless-test-error-title">테스트를 완료하지 못했습니다</DialogTitle>
+            <Description>실행 결과를 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.</Description>
             <ExecutionDialogActions><Button type="button" variant="secondary" onClick={onDismissExecutionError}>닫기</Button></ExecutionDialogActions>
           </> : <>
-            <ExecutionDialogTitle id="serverless-test-error-title">함수를 찾을 수 없습니다</ExecutionDialogTitle>
+            <DialogTitle id="serverless-test-error-title">함수를 찾을 수 없습니다</DialogTitle>
             <ExecutionDialogActions><Button type="button" variant="secondary" onClick={onDismissExecutionError}>닫기</Button></ExecutionDialogActions>
           </>}
         </ExecutionDialog>
       </ModalSurface>}
       {jsonErrorOpen && <ModalSurface labelledBy="serverless-test-json-error-title" onDismiss={() => setJsonErrorOpen(false)}>
         <ExecutionDialog>
-          <ExecutionDialogTitle id="serverless-test-json-error-title">JSON 형식을 확인해주세요</ExecutionDialogTitle>
-          <ExecutionDialogCopy>
+          <DialogTitle id="serverless-test-json-error-title">JSON 형식을 확인해주세요</DialogTitle>
+          <Description>
             요청 페이로드를 해석할 수 없어 실행하지 않았습니다. 입력 내용은 유지되며, 형식을 고친 뒤 다시 실행할 수 있습니다.
             {jsonErrorLine && <><br />{jsonErrorLine}번째 줄: 마지막 항목 뒤의 쉼표를 지워주세요.</>}
-          </ExecutionDialogCopy>
+          </Description>
           <ExecutionDialogActions><Button type="button" variant="primary" onClick={() => setJsonErrorOpen(false)}>계속 수정</Button></ExecutionDialogActions>
         </ExecutionDialog>
       </ModalSurface>}
-    </Page>
+    </PageContainer>
   );
 }

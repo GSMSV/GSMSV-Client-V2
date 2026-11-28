@@ -8,6 +8,15 @@ import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { prepareDemoFirstVisit } from '../demo/prepareDemoFirstVisit';
 import { font } from '../../shared/theme';
+import { SectionTitle } from '../../shared/ui/typography';
+
+/** 마지막으로 고른 역할 표시. 위치 표시(Breadcrumb)와 CSS는 같지만 뜻이 달라 따로 둔다. */
+const LastUsed = styled.p`
+  width: 100%;
+  margin: 0;
+  color: ${({ theme }) => theme.colors.faint};
+  ${font('caption')}
+`;
 
 const Screen = styled.main`
   position: relative;
@@ -105,12 +114,6 @@ const RoleCard = styled.section`
   @media (max-width: 480px) { padding: 20px 16px; }
 `;
 
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-`;
-
 const RoleOption = styled.div`
   display: grid;
   width: 100%;
@@ -150,13 +153,6 @@ const RoleDescription = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
   ${font('bodySmall')}
-`;
-
-const LastUsed = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const RoleActions = styled.div`
@@ -237,7 +233,7 @@ export default function RoleSelectionDemoPage() {
         </Heading>
 
         <RoleCard aria-labelledby="role-card-title">
-          <CardTitle id="role-card-title">내 역할</CardTitle>
+          <SectionTitle id="role-card-title">내 역할</SectionTitle>
           <RoleOption>
             <RoleIcon aria-hidden="true"><Octicon name="person" size={20} /></RoleIcon>
             <RoleContent>

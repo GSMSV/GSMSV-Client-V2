@@ -11,6 +11,7 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode } from '../../shared/demo';
 import { font } from '../../shared/theme';
+import { Caption, Description } from '../../shared/ui/typography';
 
 const DemoAccountSettingsPage = lazy(() => import('./DemoAccountSettingsPage'));
 
@@ -30,12 +31,6 @@ const Page = styled.div`
   @media (max-width: 600px) {
     padding: 24px 16px;
   }
-`;
-
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const PageHeading = styled.header`
@@ -133,12 +128,6 @@ const FeatureIcon = styled.span`
 
 const FeatureTitle = styled(PanelTitle)`
   ${font('h2')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const ErrorMessage = styled(Description)`
@@ -270,7 +259,7 @@ function ProductionAccountSettingsPage() {
     >
       <Content>
         <Page>
-          <Breadcrumb>설정</Breadcrumb>
+          <Caption>설정</Caption>
           <PageHeading>
             <Title>계정 설정</Title>
             <Intro>DataGSM 계정 정보를 확인하세요.</Intro>

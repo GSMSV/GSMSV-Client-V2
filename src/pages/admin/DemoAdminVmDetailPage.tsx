@@ -11,6 +11,7 @@ import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { AdminStat, AdminStats } from './adminDemoUi';
 import { Alert, Card, CardHeader, Field, Heading, Hint, Input, Muted, PageStack, SectionTitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme';
+import { DialogTitle } from '../../shared/ui/typography';
 
 const InfoGrid = styled.div`
   display: grid;
@@ -112,11 +113,6 @@ const Dialog = styled.section`
   padding: 24px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
-`;
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
 `;
 const DialogActions = styled(Actions)`
   margin-top: 8px;

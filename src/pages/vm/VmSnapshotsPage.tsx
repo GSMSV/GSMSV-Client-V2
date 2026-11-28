@@ -14,12 +14,7 @@ import { findDeletedDemoVm } from './vmDemoHelpers';
 import { useOverlayDismiss } from './useOverlayDismiss';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
+import { Description, DialogTitle, PageTitle } from '../../shared/ui/typography';
 
 const StatusLine = styled.p`
   margin: 4px 0 0;
@@ -29,12 +24,6 @@ const StatusLine = styled.p`
 
 const AutoKind = styled.span`
   color: ${({ theme }) => theme.colors.primary};
-`;
-
-const MutedCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const SwitchLabel = styled.p`
@@ -78,12 +67,6 @@ const DialogHeader = styled.header`
   align-items: center;
   gap: 12px;
   color: ${({ theme }) => theme.colors.primary};
-`;
-
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
 `;
 
 const DialogCopy = styled.p`
@@ -309,7 +292,7 @@ export function VmSnapshotsPage() {
   return <DemoShell activeItem="home" scopeLabel={vm.owner === 'team' ? `${teamName} · 일반 팀원` : '내 Resources'} teamScopeId={routeTeamId} userName={vm.owner === 'team' ? '윤채원' : '김지민'}>
     <DemoPage>
       <Breadcrumb>{vm.owner === 'team' ? `${teamName} / 팀 Resources` : '워크스페이스 / 내 Resources'}</Breadcrumb>
-      <Heading><div><Title>{vm.name}</Title><StatusLine>{vm.status === 'running' ? '실행 중' : vm.status === 'stopped' ? '정지됨' : '생성 대기 중'} · 디스크의 특정 시점을 보관하고 복원합니다</StatusLine></div></Heading>
+      <Heading><div><PageTitle>{vm.name}</PageTitle><StatusLine>{vm.status === 'running' ? '실행 중' : vm.status === 'stopped' ? '정지됨' : '생성 대기 중'} · 디스크의 특정 시점을 보관하고 복원합니다</StatusLine></div></Heading>
       <DetailTabs vmId={vm.id} active="Snapshot" teamId={vm.teamId} networkVmGrn={vm.grn} actions={<Button variant="primary" icon={<Octicon name="plus" />} disabled={memberReadOnly || totalCount >= 3 || manualCount >= 2 || operation !== null} onClick={openCreateSnapshot}>Snapshot 만들기</Button>} />
       {load.status !== 'ready' ? <VmPagePlaceholder status={load.status} onRetry={load.retry} rows={[[150, 150, 150], [183], [193]]} /> : <>
       <Facts>
@@ -319,7 +302,7 @@ export function VmSnapshotsPage() {
       </Facts>
       <Surface>
         <SurfaceTitle>매일 자동으로 백업하기</SurfaceTitle>
-        <MutedCopy>매일 00:00(KST)에 이전 자동 Snapshot을 삭제하고, 00:01에 새 Snapshot을 만듭니다. 교체 중 약 1분간 자동 Snapshot이 없을 수 있습니다.</MutedCopy>
+        <Description>매일 00:00(KST)에 이전 자동 Snapshot을 삭제하고, 00:01에 새 Snapshot을 만듭니다. 교체 중 약 1분간 자동 Snapshot이 없을 수 있습니다.</Description>
         <Row><div><SwitchLabel>자동 Snapshot</SwitchLabel><Hint>켜도 바로 만들지 않습니다. 다음 자정부터 최신 1개만 보관합니다.</Hint></div><Switch label="" checked={vm.autoSnapshots} disabled={memberReadOnly} onChange={setAutomatic} /></Row>
       </Surface>
       <Surface>

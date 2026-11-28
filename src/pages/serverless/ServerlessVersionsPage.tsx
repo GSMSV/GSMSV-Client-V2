@@ -4,6 +4,8 @@ import { Button, NavigationItem } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Description as RollbackDialogCopy, DialogTitle, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessVersionTab = '코드' | '버전' | 'Trigger' | '환경변수' | '테스트' | 'Logs';
 
@@ -31,39 +33,11 @@ const RollbackButton = styled(Button)`
 
 const tabs: ServerlessVersionTab[] = ['코드', '버전', 'Trigger', '환경변수', '테스트', 'Logs'];
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
   min-height: 74px;
   align-items: flex-end;
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
 `;
 
 const Title = styled.h1`
@@ -73,12 +47,6 @@ const Title = styled.h1`
   ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const Tabs = styled.nav`
@@ -112,12 +80,6 @@ const Surface = styled.section`
   background: ${({ theme }) => theme.colors.surface};
 
   @media (max-width: 600px) { padding: 16px; }
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const Count = styled.span`
@@ -191,18 +153,6 @@ const RollbackDialogContent = styled.div`
   padding: 24px;
 `;
 
-const RollbackDialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
-`;
-
-const RollbackDialogCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
 const RollbackDialogActions = styled.footer`
   display: flex;
   justify-content: flex-end;
@@ -221,12 +171,12 @@ export function ServerlessVersionsPage({
   const nextVersion = Math.max(0, ...versions.map(version => Number(version.id) || 0)) + 1;
 
   return (
-    <Page data-node-id="593:6260">
+    <PageContainer data-node-id="593:6260">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title title={functionName}>{functionName}</Title>
-          <Description>{description}</Description>
+          <Lead>{description}</Lead>
         </TitleGroup>
       </Heading>
 
@@ -278,7 +228,7 @@ export function ServerlessVersionsPage({
       </Summary>
       {rollbackVersion && <ModalSurface labelledBy="serverless-rollback-title" onDismiss={() => setRollbackVersionId(null)}>
         <RollbackDialogContent>
-          <RollbackDialogTitle id="serverless-rollback-title">{rollbackVersion.label}로 되돌리시겠습니까?</RollbackDialogTitle>
+          <DialogTitle id="serverless-rollback-title">{rollbackVersion.label}로 되돌리시겠습니까?</DialogTitle>
           <RollbackDialogCopy>
             · {rollbackVersion.label}의 코드·Runtime·실행 제한으로 새 버전 {nextVersion}을 만듭니다.
             <br />· 환경변수·Trigger·DB 연결은 그대로입니다.
@@ -289,6 +239,6 @@ export function ServerlessVersionsPage({
           </RollbackDialogActions>
         </RollbackDialogContent>
       </ModalSurface>}
-    </Page>
+    </PageContainer>
   );
 }
