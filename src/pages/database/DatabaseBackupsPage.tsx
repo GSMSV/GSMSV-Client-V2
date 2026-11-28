@@ -12,6 +12,7 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
 import { font } from '../../shared/theme/typography';
+import { createId } from '../../shared/lib';
 
 const Page = styled.div`
   display: flex; width: 100%; max-width: 1224px; flex-direction: column; gap: 24px; padding: 40px;
@@ -255,7 +256,7 @@ export default function DatabaseBackupsPage() {
       let result: RestoreDatabaseBackupResponse;
       if (isDemoMode()) {
         const demo = await import('../../entities/database/demo');
-        const preRestoreId = `pre-restore-${crypto.randomUUID()}`;
+        const preRestoreId = `pre-restore-${createId()}`;
         const savedPreRestoreBackup = demo.addDemoPreRestoreBackup(databaseGrn, {
           id: preRestoreId,
           kind: 'pre_restore',
@@ -265,7 +266,7 @@ export default function DatabaseBackupsPage() {
         });
         if (!savedPreRestoreBackup) throw new Error('Pre-restore backup could not be saved');
         result = {
-          operation: { id: `demo-op-${crypto.randomUUID()}`, type: 'restore', status: 'queued' },
+          operation: { id: `demo-op-${createId()}`, type: 'restore', status: 'queued' },
           resource: { grn: detail.value.grn },
           pre_restore_backup: { id: preRestoreId },
         };

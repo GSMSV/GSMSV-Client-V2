@@ -6,24 +6,41 @@ export interface ApiErrorPayload {
   details?: Record<string, unknown>;
 }
 
+/** `NETWORK_ERROR`·`TIMEOUT`·`INVALID_RESPONSE`는 서버 응답이 없거나 쓸 수 없을 때 클라이언트가 붙이는 코드다. */
 export class ApiRequestError extends Error {
+  readonly serverMessage?: string;
+  readonly details?: Record<string, unknown>;
+
   constructor(
     readonly status: number | null,
     readonly code: string,
     readonly requestId?: string,
+    payload?: Pick<ApiErrorPayload, 'message' | 'details'>,
   ) {
     super(code);
     this.name = 'ApiRequestError';
+    this.serverMessage = payload?.message;
+    this.details = payload?.details;
   }
 }
 
-function getApiUrl(path: string) {
+export interface ApiRequestInit extends RequestInit {
+  /** 응답이 오지 않으면 `TIMEOUT`으로 끊는다. 기본 15초. */
+  timeoutMs?: number;
+}
+
+const defaultTimeoutMs = 15_000;
+
+/** 브라우저가 호출하는 API origin. 비어 있으면 같은 origin(`/api`를 Vite·Vercel이 프록시)이다. */
+export function getApiOrigin(): string {
+  return import.meta.env.VITE_API_ORIGIN?.replace(/\/+$/, '') ?? '';
+}
+
+export function getApiUrl(path: string): string {
   if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) {
     throw new TypeError('API paths must be relative to the configured API origin');
   }
-
-  const apiOrigin = import.meta.env.VITE_API_ORIGIN?.replace(/\/+$/, '') ?? '';
-  return `${apiOrigin}${path}`;
+  return `${getApiOrigin()}${path}`;
 }
 
 // 인증 API 자체는 갱신 대상에서 뺀다(로그인·갱신·로그아웃 실패가 다시 갱신을 부르지 않게).
@@ -52,71 +69,83 @@ function refreshSession(): Promise<boolean> {
   return refreshInFlight;
 }
 
-/** 401이면 토큰을 한 번 갱신하고 같은 요청을 다시 보낸다. */
-async function fetchWithRefresh(path: string, init: RequestInit): Promise<Response> {
-  const response = await fetch(getApiUrl(path), init);
-  if (response.status !== 401 || path.startsWith(refreshExemptPrefix) || init.signal?.aborted) return response;
-  if (!(await refreshSession())) return response;
-  return fetch(getApiUrl(path), init);
+/** 호출자 signal과 타임아웃 중 먼저 끝나는 쪽으로 요청을 끊는 signal을 만든다. */
+function withTimeout(signal: AbortSignal | null | undefined, timeoutMs: number) {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+  const forward = () => controller.abort(signal?.reason);
+  if (signal?.aborted) forward();
+  else signal?.addEventListener('abort', forward, { once: true });
+  return {
+    signal: controller.signal,
+    timedOut: () => timedOut,
+    // 호출자 취소는 응답 본문을 읽는 동안에도 전달되도록 리스너를 남겨 둔다(once라 한 번만 실행).
+    dispose: () => clearTimeout(timer),
+  };
 }
 
-async function request(path: string, init: RequestInit): Promise<Response> {
+async function toApiError(response: Response): Promise<ApiRequestError> {
+  const payload = await response.json().catch(() => null) as ApiErrorPayload | null;
+  return new ApiRequestError(response.status, payload?.code ?? 'UNKNOWN_ERROR', payload?.request_id, payload ?? undefined);
+}
+
+/** 401이면 토큰을 한 번 갱신하고 같은 요청을 다시 보낸다. 실패 응답은 `ApiRequestError`로 던진다. */
+async function request(path: string, { timeoutMs = defaultTimeoutMs, ...init }: ApiRequestInit): Promise<Response> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
-  }
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
-  let response: Response;
-  try {
-    response = await fetchWithRefresh(path, {
-      ...init,
-      credentials: 'include',
-      headers,
-    });
-  } catch (error) {
-    if (init.signal?.aborted) {
-      throw error;
+  const url = getApiUrl(path);
+  // 시도마다 타임아웃을 새로 건다. 갱신 뒤 재시도가 첫 요청이 쓰고 남은 시간에 묶이지 않게 한다.
+  const attempt = async () => {
+    const deadline = withTimeout(init.signal, timeoutMs);
+    try {
+      return await fetch(url, { ...init, credentials: 'include', headers, signal: deadline.signal });
+    } catch (error) {
+      if (init.signal?.aborted) throw error;
+      throw new ApiRequestError(null, deadline.timedOut() ? 'TIMEOUT' : 'NETWORK_ERROR');
+    } finally {
+      deadline.dispose();
     }
-    throw new ApiRequestError(null, 'NETWORK_ERROR');
+  };
+
+  let response = await attempt();
+  if (response.status === 401 && !path.startsWith(refreshExemptPrefix) && await refreshSession()) {
+    response = await attempt();
   }
 
-  if (!response.ok) {
-    const payload = await response.json().catch(() => null) as ApiErrorPayload | null;
-    throw new ApiRequestError(response.status, payload?.code ?? 'UNKNOWN_ERROR', payload?.request_id);
-  }
-
+  if (!response.ok) throw await toApiError(response);
   return response;
 }
 
-export async function requestNoContent(path: string, init: RequestInit = {}): Promise<void> {
+export async function requestNoContent(path: string, init: ApiRequestInit = {}): Promise<void> {
   const response = await request(path, init);
   if (response.status !== 204) {
     throw new ApiRequestError(response.status, 'INVALID_RESPONSE');
   }
 }
 
-export async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+/**
+ * JSON 응답을 받는다. `parse`를 넘기면 응답 모양을 확인하고, 맞지 않으면 `INVALID_RESPONSE`로 던진다.
+ * `parse` 없이 부르면 서버 계약을 믿고 캐스트만 한다.
+ */
+export async function requestJson<T>(path: string, init: ApiRequestInit = {}, parse?: (value: unknown) => T): Promise<T> {
   const response = await request(path, init);
+  let body: unknown;
   try {
-    return (await response.json()) as T;
+    body = await response.json();
+  } catch {
+    throw new ApiRequestError(response.status, 'INVALID_RESPONSE');
+  }
+  if (!parse) return body as T;
+  try {
+    return parse(body);
   } catch {
     throw new ApiRequestError(response.status, 'INVALID_RESPONSE');
   }
 }
 
-export async function requestBlob(path: string, init: RequestInit = {}): Promise<Blob> {
-  let response: Response;
-  try {
-    response = await fetchWithRefresh(path, { ...init, credentials: 'include' });
-  } catch (error) {
-    if (init.signal?.aborted) throw error;
-    throw new ApiRequestError(null, 'NETWORK_ERROR');
-  }
-
-  if (!response.ok) {
-    const payload = await response.json().catch(() => null) as ApiErrorPayload | null;
-    throw new ApiRequestError(response.status, payload?.code ?? 'UNKNOWN_ERROR', payload?.request_id);
-  }
-
+export async function requestBlob(path: string, init: ApiRequestInit = {}): Promise<Blob> {
+  const response = await request(path, { timeoutMs: 60_000, ...init });
   return response.blob();
 }

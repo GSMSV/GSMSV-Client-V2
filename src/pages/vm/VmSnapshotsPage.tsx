@@ -13,6 +13,7 @@ import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
 import { useOverlayDismiss } from './useOverlayDismiss';
 import { font } from '../../shared/theme/typography';
+import { createId } from '../../shared/lib';
 
 const Title = styled.h1`
   margin: 0;
@@ -221,7 +222,7 @@ export function VmSnapshotsPage() {
     setDialogError('');
     setOperation('create');
     await waitForDemoOperation();
-    const snapshot: DemoSnapshot = { id: 'snapshot-' + crypto.randomUUID(), name, kind: 'manual', createdAt: formatSnapshotTime() };
+    const snapshot: DemoSnapshot = { id: 'snapshot-' + createId(), name, kind: 'manual', createdAt: formatSnapshotTime() };
     const error = persist(target => {
       if (target.snapshots.length >= 3 || target.snapshots.filter(value => value.kind === 'manual').length >= 2) {
         return '저장 가능한 Snapshot 개수를 모두 사용했습니다.';

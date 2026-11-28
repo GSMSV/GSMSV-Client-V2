@@ -5,6 +5,7 @@ import { getSessionUser } from '../../entities/session';
 import type { DemoTeamInvitationPreview } from '../../entities/team/demo';
 import { AccountDialog } from '../../features/settings/demo-account/ui/AccountDialog';
 import { acceptInvitation, getInvitationAcceptanceError } from '../../features/team/accept-invitation';
+import { getApiUrl } from '../../shared/api';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
@@ -556,7 +557,6 @@ function formatExpiry(value: string) {
 }
 
 function invitationLoginUrl() {
-  const apiOrigin = import.meta.env.VITE_API_ORIGIN?.replace(/\/+$/, '') ?? '';
   const authorizeParams = new URLSearchParams({ redirect: '/' });
-  return `${apiOrigin}/api/v2/auth/datagsm/authorize?${authorizeParams}`;
+  return getApiUrl(`/api/v2/auth/datagsm/authorize?${authorizeParams}`);
 }

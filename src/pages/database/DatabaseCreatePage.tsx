@@ -19,6 +19,7 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme/typography';
+import { createId } from '../../shared/lib';
 
 const Page = styled.div`
   display: flex;
@@ -251,9 +252,7 @@ function formatNumber(value: number) {
 }
 
 function newIdempotencyKey() {
-  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return createId();
 }
 
 export default function DatabaseCreatePage() {

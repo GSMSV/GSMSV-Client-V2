@@ -15,6 +15,7 @@ import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
 import { useOverlayDismiss } from './useOverlayDismiss';
 import { font } from '../../shared/theme/typography';
+import { createId } from '../../shared/lib';
 
 const Title = styled.h1`
   margin: 0;
@@ -360,7 +361,7 @@ export function VmSettingsPage() {
       setPasswordResetError('VM이 실행 중일 때만 비밀번호를 재설정할 수 있습니다. 개요에서 VM을 시작해 주세요.');
       return;
     }
-    const password = 'gsvm-demo-' + crypto.randomUUID().slice(0, 12);
+    const password = 'gsvm-demo-' + createId().slice(0, 12);
     const next = { ...latest, vms: latest.vms.map(item => item.id === target.id ? { ...item, password } : item) };
     if (!persistState(next)) {
       setPasswordResetError('비밀번호를 저장하지 못했습니다. 다시 시도해 주세요.');

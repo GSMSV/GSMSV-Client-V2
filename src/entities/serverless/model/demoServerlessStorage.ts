@@ -1,4 +1,5 @@
 import { getDemoResetGeneration, isDemoFixtureMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createId } from '../../../shared/lib';
 
 const databaseName = 'gsmsv-demo-serverless';
 const databaseVersion = 1;
@@ -69,7 +70,7 @@ function ensureListeners() {
 function publishChange() {
   channel?.postMessage({ type: 'changed' });
   try {
-    window.localStorage.setItem(invalidationKey, crypto.randomUUID());
+    window.localStorage.setItem(invalidationKey, createId());
   } catch {
     // IndexedDB remains authoritative when the localStorage invalidation fallback is unavailable.
   }
