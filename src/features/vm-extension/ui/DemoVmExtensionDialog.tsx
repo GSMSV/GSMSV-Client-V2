@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Button, TextareaField } from '../../../shared/ui/controls';
 import { ModalSurface } from '../../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../../shared/ui/icons';
+import { font } from '../../../shared/theme/typography';
 
 const Panel = styled.div`
   display: flex;
@@ -18,7 +19,7 @@ const Title = styled.h2`
   gap: 12px;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 
   svg { flex-shrink: 0; }
 `;
@@ -26,7 +27,7 @@ const Title = styled.h2`
 const Copy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Actions = styled.div`

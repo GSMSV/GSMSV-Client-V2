@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { font } from '../../shared/theme/typography';
 
 // Figma "Navigation / default · active" (URL tabs on Database 44–47).
 export const DatabaseTabs = styled.nav`
@@ -25,7 +26,7 @@ export const DatabaseTab = styled.button<{ $active?: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   white-space: nowrap;
   cursor: pointer;
 

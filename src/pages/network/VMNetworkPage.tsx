@@ -33,6 +33,7 @@ import { VmUnavailablePage } from '../vm/VmUnavailablePage';
 import { findDeletedDemoVm } from '../vm/vmDemoHelpers';
 import { useOverlayDismiss } from '../vm/useOverlayDismiss';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { font } from '../../shared/theme/typography';
 
 const Page = styled.div`
   display: flex;
@@ -49,7 +50,7 @@ const Page = styled.div`
 const Breadcrumb = styled(Link)`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
   text-decoration: none;
 `;
 
@@ -62,13 +63,13 @@ const Heading = styled.section`
 const Title = styled.h1`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 
 const Subtitle = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const Tabs = styled.nav`
@@ -93,7 +94,7 @@ const Tab = styled(Link)<{ $active?: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   text-decoration: none;
 
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
@@ -115,7 +116,7 @@ const BannerText = styled.div`
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const BannerCaption = styled.span`
@@ -149,7 +150,7 @@ const SectionHeading = styled.div`
 const SectionTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const SectionActions = styled.div`
@@ -169,11 +170,11 @@ const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-align: left;
 
   thead { background: ${({ theme }) => theme.colors.raised}; }
-  th { color: ${({ theme }) => theme.colors.muted}; font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif; }
+  th { color: ${({ theme }) => theme.colors.muted}; ${font('label')} }
   th, td { padding: 12px; white-space: nowrap; }
   tbody tr + tr { border-top: 1px solid ${({ theme }) => theme.colors.border}; }
 `;
@@ -218,7 +219,7 @@ const FirewallControl = styled.button<{ $enabled: boolean }>`
   border: 0;
   background: transparent;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   cursor: pointer;
   &:disabled { cursor: not-allowed; opacity: 0.65; }
 `;
@@ -256,14 +257,14 @@ const FirewallFoot = styled.div`
 
 const Muted = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const FirewallLabel = styled.span`
   display: block;
   margin-bottom: 4px;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Overlay = styled.div`
@@ -293,13 +294,13 @@ const Dialog = styled.section`
 const DialogTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const DialogCopy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   white-space: pre-line;
 `;
 
@@ -308,7 +309,7 @@ const FieldGroup = styled.label`
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Form = styled.form`
@@ -328,7 +329,7 @@ const Input = styled.input`
   outline: none;
   background: ${({ theme }) => theme.colors.field};
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   &::placeholder { color: ${({ theme }) => theme.colors.faint}; }
   &:focus { border-color: ${({ theme }) => theme.colors.primary}; }
 `;
@@ -348,7 +349,7 @@ const Segment = styled.button<{ $active: boolean }>`
   border-radius: ${({ theme }) => theme.radii.sm}px;
   background: ${({ theme, $active }) => $active ? theme.colors.surface : 'transparent'};
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   cursor: pointer;
 `;
 
@@ -365,19 +366,19 @@ const InlineStateTitle = styled.h2`
   gap: 12px;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
   svg { flex: none; color: ${({ theme }) => theme.colors.primary}; }
 `;
 
 const FieldHint = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const InlineError = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 type Loadable<T> = { value: T | null; loading: boolean; error: boolean };

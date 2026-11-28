@@ -13,6 +13,7 @@ import { ApiRequestError } from '../../../shared/api';
 import { Button } from '../../../shared/ui/controls';
 import { LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../../shared/ui/icons';
+import { font } from '../../../shared/theme/typography';
 
 const Panel = styled.aside<{ $top: number; $right: number; $anchorToTrigger: boolean }>`
   position: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'absolute' : 'fixed'};
@@ -55,7 +56,7 @@ const IconWrap = styled.span`
 const Title = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const CloseButton = styled.button`
@@ -77,13 +78,13 @@ const CloseButton = styled.button`
 const Description = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const UnreadFootnote = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const List = styled.ul`
@@ -135,7 +136,7 @@ const NotificationButton = styled.button<{ $unread: boolean }>`
 
 const Time = styled.time`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const UnreadDot = styled.span`
@@ -178,13 +179,13 @@ const Empty = styled.div`
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
   text-align: center;
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const InlineError = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const LoadError = styled.div`
@@ -198,7 +199,7 @@ const LoadError = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.raised};
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-align: center;
 `;
 

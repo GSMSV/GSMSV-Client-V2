@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Button } from '../controls';
 import { Octicon } from '../icons';
 import { ModalSurface } from './ModalSurface';
+import { font } from '../../theme/typography';
 
 const Panel = styled.div`
   display: flex;
@@ -22,13 +23,13 @@ const Heading = styled.div`
 
 const Title = styled.h2`
   margin: 0;
-  font: ${({ theme: { typography: { h2 } } }) => `${h2.weight} ${h2.size}px/${h2.lineHeight}px ${h2.family}`}, sans-serif;
+  ${font('h2')}
 `;
 
 const Copy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Actions = styled.div`

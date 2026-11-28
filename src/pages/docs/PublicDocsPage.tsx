@@ -11,6 +11,7 @@ import { isDemoMode, readDemoState, writeDemoState } from '../../shared/demo';
 import { Button, TextField, TextareaField } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
+import { font } from '../../shared/theme/typography';
 
 const Screen = styled.div`
   min-height: 100vh;
@@ -35,13 +36,13 @@ const Brand = styled.a`
 `;
 const BrandLogo = styled.img`display: block; width: 24px; height: 24px;`;
 const BrandName = styled.span`
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 const HeaderNav = styled.nav`display: flex; align-items: center; gap: 8px; flex-wrap: wrap;`;
 const HeaderLink = styled.a<{ $active?: boolean }>`
   display: inline-flex; height: 42px; align-items: center; justify-content: center; padding: 0 16px;
   border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme, $active }) => $active ? theme.colors.raised : 'transparent'};
-  color: ${({ theme }) => theme.colors.text}; font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  color: ${({ theme }) => theme.colors.text}; ${font('button')}
   text-decoration: none; &:hover { background: ${({ theme }) => theme.colors.raised}; }
 `;
 const Layout = styled.div`
@@ -60,25 +61,25 @@ const Sidebar = styled.aside`
 `;
 const SearchLabel = styled.label`
   display: block; margin-bottom: 8px; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 const SearchInput = styled.input`
   width: 100%; height: 42px; padding: 0 12px; border: 0; border-radius: ${({ theme }) => theme.radii.base}px;
   outline-color: ${({ theme }) => theme.colors.primary}; background: ${({ theme }) => theme.colors.field}; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   &::placeholder { color: ${({ theme }) => theme.colors.faint}; }
 `;
 const NavGroups = styled.nav`display: flex; flex-direction: column; gap: 20px; margin-top: 16px;`;
 const NavGroup = styled.div`display: flex; flex-direction: column; gap: 4px;`;
 const GroupLabel = styled.p`
   margin: 0 0 2px; color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 const NavItem = styled.a<{ $active?: boolean }>`
   display: flex; min-height: 42px; align-items: center; gap: 8px; padding: 0 12px; border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   text-decoration: none; &:hover { background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : theme.colors.overlayHover}; }
   svg { flex: 0 0 16px; }
 `;
@@ -111,11 +112,11 @@ const Breadcrumb = styled.p`
 const PageHeading = styled.header`display: flex; flex-direction: column; gap: 8px;`;
 const Title = styled.h1`
   margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 const Intro = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 const LoginNotice = styled.section`
   display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: ${({ theme }) => theme.radii.base}px;
@@ -125,14 +126,14 @@ const LoginNotice = styled.section`
 const NoticeCopy = styled.div`flex: 1; min-width: 0; p { margin: 4px 0 0; font-size: 14px; line-height: 22px; }`;
 const NoticeTitle = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const Card = styled.section`
   display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};
   scroll-margin-top: 20px;
 `;
 const CardTitle = styled.h2`
-  margin: 0; color: ${({ theme }) => theme.colors.text}; font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  margin: 0; color: ${({ theme }) => theme.colors.text}; ${font('title')}
 `;
 const TableWrap = styled.div`overflow-x: auto;`;
 const Table = styled.table`

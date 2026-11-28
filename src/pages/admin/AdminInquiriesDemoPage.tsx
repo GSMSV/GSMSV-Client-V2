@@ -11,6 +11,7 @@ import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { AdminCount, AdminStatusText, AdminTab, AdminTabs, AdminTabsRow } from './adminDemoUi';
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
+import { font } from '../../shared/theme/typography';
 
 const OverwritePanel = styled.div`
   box-sizing: border-box;
@@ -23,7 +24,7 @@ const OverwritePanel = styled.div`
 const OverwriteTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 const OverwriteTitleRow = styled.div`
   display: flex;
@@ -99,11 +100,11 @@ const InquiryBlock = styled.div`
 `;
 const InquiryLabel = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const InquiryValue = styled.span`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   white-space: pre-line;
 `;
 const ReplyHeading = styled.div`

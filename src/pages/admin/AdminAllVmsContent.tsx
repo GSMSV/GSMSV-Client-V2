@@ -7,6 +7,7 @@ import { Button, SelectField, TextField } from '../../shared/ui/controls';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { StatusBadge } from '../../shared/ui/feedback/StatusBadge';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
+import { font } from '../../shared/theme/typography';
 
 interface NodeVmState {
   loading: boolean;
@@ -64,7 +65,7 @@ const Tab = styled.button<{ $active?: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   cursor: ${({ disabled }) => disabled ? 'not-allowed' : 'pointer'};
   opacity: ${({ disabled }) => disabled ? 0.65 : 1};
 
@@ -85,7 +86,7 @@ const Surface = styled.section`
 const SurfaceTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const Filters = styled.form`
@@ -153,7 +154,7 @@ const HeaderCell = styled.div`
   min-width: 0;
   padding: 12px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Cell = styled.div<{ $muted?: boolean; $primary?: boolean; $danger?: boolean }>`
@@ -161,7 +162,7 @@ const Cell = styled.div<{ $muted?: boolean; $primary?: boolean; $danger?: boolea
   min-width: 0;
   padding: 12px;
   color: ${({ theme, $muted, $primary, $danger }) => $primary ? theme.colors.primary : $danger ? theme.colors.danger : $muted ? theme.colors.muted : theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -200,7 +201,7 @@ const EmptyState = styled.div`
   justify-content: center;
   padding: 16px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-align: center;
 `;
 
@@ -230,7 +231,7 @@ const DetailTitle = styled.h2`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -248,13 +249,13 @@ const DetailRow = styled.div`
   flex-direction: column;
   gap: 4px;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const DetailValue = styled.span`
   overflow-wrap: anywhere;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 // Figma 28 "Node별 보기에서 확인": 목록에 소유 정보가 없는 VM을 아이콘·설명·배지·버튼으로 보여 준다.
@@ -287,7 +288,7 @@ const OrphanName = styled.strong`
 
 const OrphanText = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const DetailActions = styled.div`
@@ -301,12 +302,12 @@ const DetailActions = styled.div`
 const Helper = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Unsupported = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const pageSize = 4;

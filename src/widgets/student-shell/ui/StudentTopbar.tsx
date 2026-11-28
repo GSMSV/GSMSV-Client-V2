@@ -8,6 +8,7 @@ import { Octicon } from '../../../shared/ui/icons';
 import { ResourceSearchPanel } from '../../../features/global-resource-search';
 import { NotificationPanel } from '../../notification-panel';
 import { StudentProfile } from './StudentProfile';
+import { font } from '../../../shared/theme/typography';
 
 const Header = styled.header<{ $showBottomBorder: boolean }>`
   display: flex;
@@ -195,7 +196,7 @@ const ScopeOption = styled.button<{ $selected: boolean }>`
   border-radius: ${({ theme }) => theme.radii.sm}px;
   background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : 'transparent'};
   color: ${({ theme, $selected }) => $selected ? theme.colors.primary : theme.colors.text};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
   text-align: left;
   cursor: pointer;
 

@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { formatCronExecution, getNextCronExecution, validateCronExpression, type DemoServerlessTrigger } from '../../../../entities/serverless';
 import { Button, SelectField, TextField } from '../../../../shared/ui/controls';
 import { Octicon } from '../../../../shared/ui/icons';
+import { font } from '../../../../shared/theme/typography';
 
 type TriggerType = DemoServerlessTrigger['type'];
 type TriggerDraft = Omit<DemoServerlessTrigger, 'id'>;
@@ -62,13 +63,13 @@ const Title = styled.h2<{ $error: boolean }>`
   flex: 1 1 auto;
   margin: 0;
   color: ${({ theme, $error }) => $error ? theme.colors.danger : theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const Description = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Notes = styled.ul`
@@ -78,7 +79,7 @@ const Notes = styled.ul`
   margin: 0;
   padding: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   list-style: none;
 `;
 
@@ -92,7 +93,7 @@ const FieldGroup = styled.div`
 const InlineHelp = styled.p<{ $error?: boolean }>`
   margin: 0;
   color: ${({ theme, $error }) => $error ? theme.colors.danger : theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Actions = styled.footer`
