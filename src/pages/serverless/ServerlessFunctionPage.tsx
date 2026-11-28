@@ -5,6 +5,7 @@ import { DeleteConfirmDialog } from '../../shared/ui/feedback';
 import { Button, NavigationItem, SegmentedControl, Switch } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import type { ServerlessRuntime } from './ServerlessCreatePage';
+import { font } from '../../shared/theme/typography';
 
 export type ServerlessFunctionTab = '코드' | '버전' | 'Trigger' | '환경변수' | '테스트' | 'Logs';
 
@@ -100,7 +101,7 @@ const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -108,7 +109,7 @@ const Title = styled.h1`
 const Description = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const TabsRow = styled.div`
@@ -168,7 +169,7 @@ const PanelTitle = styled.h2`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const Field = styled.div`
@@ -180,7 +181,7 @@ const Field = styled.div`
 
 const FieldLabel = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Control = styled.div`
@@ -199,7 +200,7 @@ const Control = styled.div`
 const RuntimeHelp = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const ToggleRow = styled.div`
@@ -218,13 +219,13 @@ const ToggleCopy = styled.div`
 
 const ToggleTitle = styled.strong`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const ToggleDescription = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const EditorHeader = styled.div`
@@ -238,7 +239,7 @@ const EditorHeader = styled.div`
 const EditorTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const CodeEditor = styled.div`
@@ -251,7 +252,7 @@ const CodeEditor = styled.div`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 
   > textarea { min-width: 0; }
 `;
@@ -292,7 +293,7 @@ const EditorActions = styled.div`
 const VersionCaption = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const RuntimeRow = styled.div`
@@ -312,13 +313,13 @@ const RuntimeValue = styled.div`
 
 const MetaLabel = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const MetaValue = styled.span`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;

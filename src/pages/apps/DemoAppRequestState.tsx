@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { simulateDemoRequest } from '../../shared/demo';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
+import { font } from '../../shared/theme/typography';
 
 export type DemoAppRequestStatus = 'loading' | 'error' | 'ready';
 
@@ -48,7 +49,7 @@ const Row = styled.div<{ $columns: number }>`
 const SectionTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const Section = styled.section`

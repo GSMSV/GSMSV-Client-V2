@@ -9,6 +9,7 @@ import { NotificationSettingsPanel } from '../../features/settings/notification-
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { UnsavedChangesDialog } from '../../shared/ui/feedback';
 import { logout } from '../../features/auth/logout/api/logout';
+import { font } from '../../shared/theme/typography';
 
 const Page = styled.div`
   display: flex;
@@ -26,7 +27,7 @@ const Page = styled.div`
 const Breadcrumb = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const TitleBlock = styled.div`
@@ -38,13 +39,13 @@ const TitleBlock = styled.div`
 const Title = styled.h1`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 
 const Description = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };

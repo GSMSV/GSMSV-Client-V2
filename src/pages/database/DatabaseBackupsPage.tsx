@@ -11,6 +11,7 @@ import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard } from '../../share
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
+import { font } from '../../shared/theme/typography';
 
 const Page = styled.div`
   display: flex; width: 100%; max-width: 1224px; flex-direction: column; gap: 24px; padding: 40px;
@@ -18,7 +19,7 @@ const Page = styled.div`
 `;
 const Breadcrumb = styled.button`
   width: fit-content; padding: 0; border: 0; background: transparent; color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
   cursor: pointer;
   &:hover { color: ${({ theme }) => theme.colors.text}; }
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 3px; }
@@ -28,29 +29,29 @@ const HeadingRow = styled.div`display: flex; align-items: flex-end; justify-cont
 const TitleBlock = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
 const Title = styled.h1`
   margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 const Subtitle = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 const Section = styled.section`display: flex; width: 100%; flex-direction: column; gap: 16px;`;
 const BackupCard = styled.section`display: flex; width: 100%; min-height: 416px; flex-direction: column; gap: 16px; padding: 24px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};`;
 const BackupError = styled(ErrorCard)`width: 100%; height: 416px; background: ${({ theme }) => theme.colors.surface};`;
 const CardHeading = styled.h2`
   margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 const Accent = styled.span`color: ${({ theme }) => theme.colors.primary};`;
 const TableScroll = styled.div`width: 100%; max-height: 310px; overflow: auto;`;
 const Table = styled.table`
   width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed;
-  th { position: sticky; top: 0; z-index: 1; height: 42px; padding: 12px; background: ${({ theme }) => theme.colors.raised}; color: ${({ theme }) => theme.colors.muted}; text-align: left; font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif; }
+  th { position: sticky; top: 0; z-index: 1; height: 42px; padding: 12px; background: ${({ theme }) => theme.colors.raised}; color: ${({ theme }) => theme.colors.muted}; text-align: left; ${font('label')} }
   th:first-child { width: 200px; border-radius: ${({ theme }) => theme.radii.base}px 0 0 ${({ theme }) => theme.radii.base}px; }
   th:nth-child(2) { width: 34.3%; }
   th:nth-child(3) { width: 200px; }
   th:last-child { width: 320px; border-radius: 0 ${({ theme }) => theme.radii.base}px ${({ theme }) => theme.radii.base}px 0; }
-  td { height: 66px; padding: 12px; border-bottom: 1px solid ${({ theme }) => theme.colors.border}; color: ${({ theme }) => theme.colors.text}; vertical-align: middle; font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif; }
+  td { height: 66px; padding: 12px; border-bottom: 1px solid ${({ theme }) => theme.colors.border}; color: ${({ theme }) => theme.colors.text}; vertical-align: middle; ${font('bodySmall')} }
   tbody tr:hover { background: ${({ theme }) => theme.colors.overlayHover}; }
   td:nth-child(2) { color: ${({ theme }) => theme.colors.muted}; }
 `;
@@ -60,11 +61,11 @@ const EmptyState = styled.div`display: grid; min-height: 330px; flex: 1; place-i
 const NoticeCopy = styled.div`display: flex; flex-direction: column; gap: 8px; width: 100%;`;
 const NoticeTitle = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
 `;
 const NoticeDescription = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const RestoreOverlay = styled.div`
   position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px;
@@ -74,11 +75,11 @@ const DialogWrap = styled.div`width: min(480px, 100%); & > section { width: 100%
 const ModalItems = styled.div`display: flex; flex-direction: column; gap: 4px;`;
 const RestoreError = styled.span`
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const OperationDetails = styled.div`
   display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};
-  color: ${({ theme }) => theme.colors.muted}; font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  color: ${({ theme }) => theme.colors.muted}; ${font('bodySmall')}
 `;
 const ScreenReaderOnly = styled.span`
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;

@@ -3,6 +3,7 @@ import { getAppStatusDisplay } from '../model/getAppStatusDisplay';
 import type { AppListItem } from '../model/types';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
+import { font } from '../../../shared/theme/typography';
 
 const Card = styled.article<{ $demo: boolean }>`
   display: flex;
@@ -41,7 +42,7 @@ const AppName = styled.h3`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -51,7 +52,7 @@ const Metadata = styled.p`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -68,7 +69,7 @@ const CardFooter = styled.div`
 const Expiry = styled.span`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -76,7 +77,7 @@ const Expiry = styled.span`
 const StatusText = styled.span<{ $tone: 'warning' | 'neutral' | 'success' }>`
   flex: 0 0 auto;
   color: ${({ theme, $tone }) => $tone === 'success' ? theme.colors.primary : $tone === 'warning' ? theme.colors.warning : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 function formatExpiry(value: string) {

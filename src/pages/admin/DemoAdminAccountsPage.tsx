@@ -9,6 +9,7 @@ import { Button, DateField, SelectField, TextField } from '../../shared/ui/contr
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { Alert, Card, CardHeader, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
+import { font } from '../../shared/theme/typography';
 
 // Figma 30 외부 계정: 링크 아이콘 + 이름/값, 연결된 계정 줄에만 "연결 강제 해제".
 const ExternalAccountList = styled.div`
@@ -40,11 +41,11 @@ const ExternalAccountCopy = styled.div`
 
   span:first-child {
     color: ${({ theme }) => theme.colors.faint};
-    font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+    ${font('caption')}
   }
   span:last-child {
     color: ${({ theme }) => theme.colors.text};
-    font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+    ${font('bodySmall')}
   }
 `;
 
@@ -76,13 +77,13 @@ const RuleIcon = styled.span`
 const RuleTitle = styled.h3`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const RuleCopy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const RuleActions = styled.div`

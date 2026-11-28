@@ -10,6 +10,7 @@ import { Banner, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { AdminStat, AdminStats } from './adminDemoUi';
 import { Alert, Card, CardHeader, Field, Heading, Hint, Input, Muted, PageStack, SectionTitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
+import { font } from '../../shared/theme/typography';
 
 const InfoGrid = styled.div`
   display: grid;
@@ -43,11 +44,11 @@ const IconRowCopy = styled.div`
 `;
 const IconRowLabel = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const IconRowValue = styled.span`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 function IconRow({ icon, label, value, action }: { icon: OcticonName; label: string; value: string; action?: ReactNode }) {
   return <IconRowFrame><Octicon name={icon} size={16} /><IconRowCopy><IconRowLabel>{label}</IconRowLabel><IconRowValue>{value}</IconRowValue></IconRowCopy>{action}</IconRowFrame>;
@@ -115,7 +116,7 @@ const Dialog = styled.section`
 const DialogTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 const DialogActions = styled(Actions)`
   margin-top: 8px;

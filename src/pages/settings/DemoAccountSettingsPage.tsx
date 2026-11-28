@@ -12,6 +12,7 @@ import { simulateDemoRequest } from '../../shared/demo';
 import { Octicon } from '../../shared/ui/icons';
 import { NotificationSettingsPanel } from '../../features/settings/notification-settings';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { font } from '../../shared/theme/typography';
 
 const Content = styled.div`border-top: 1px solid ${({ theme }) => theme.colors.border};`;
 const Page = styled.div`
@@ -30,12 +31,12 @@ const Page = styled.div`
 const Breadcrumb = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme: { typography: { caption } } }) => `${caption.weight} ${caption.size}px/${caption.lineHeight}px ${caption.family}`}, sans-serif;
+  ${font('caption')}
 `;
 const PageHeading = styled.header`display: flex; flex-direction: column; gap: ${({ theme }) => theme.space[8]}px;`;
 const Title = styled.h1`
   margin: 0;
-  font: ${({ theme: { typography: { h1 } } }) => `${h1.weight} ${h1.size}px/${h1.lineHeight}px ${h1.family}`}, sans-serif;
+  ${font('h1')}
 `;
 const Intro = styled.p`margin: 0; color: ${({ theme }) => theme.colors.muted};`;
 const Panel = styled.section`
@@ -71,16 +72,16 @@ const DangerCopy = styled.div`
   flex-direction: column;
   gap: 4px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 const DangerTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme: { typography: { label } } }) => `${label.weight} ${label.size}px/${label.lineHeight}px ${label.family}`}, sans-serif;
+  ${font('label')}
 `;
 const PanelTitle = styled.h2`
   margin: 0;
-  font: ${({ theme: { typography: { title } } }) => `${title.weight} ${title.size}px/${title.lineHeight}px ${title.family}`}, sans-serif;
+  ${font('title')}
 `;
 const ProfileRow = styled.div`
   display: flex;
@@ -109,7 +110,7 @@ const Guide = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.space[8]}px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 const Columns = styled.div`
   display: grid;
@@ -124,11 +125,11 @@ const Fields = styled.dl`display: flex; min-width: 0; flex-direction: column; ga
 const Field = styled.div`display: flex; flex-direction: column; gap: ${({ theme }) => theme.space[4]}px;`;
 const FieldLabel = styled.dt`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme: { typography: { label } } }) => `${label.weight} ${label.size}px/${label.lineHeight}px ${label.family}`}, sans-serif;
+  ${font('label')}
 `;
 const FieldValue = styled.dd`
   margin: 0;
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 const UserId = styled.code`font: ${({ theme: { typography: { code } } }) => `${code.weight} ${code.size}px/${code.lineHeight}px '${code.family}'`}, monospace;`;
 const FeatureIcon = styled.span`
@@ -139,7 +140,7 @@ const FeatureIcon = styled.span`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.raised};
 `;
-const FeatureTitle = styled(PanelTitle)`font: ${({ theme: { typography: { h2 } } }) => `${h2.weight} ${h2.size}px/${h2.lineHeight}px ${h2.family}`}, sans-serif;`;
+const FeatureTitle = styled(PanelTitle)`${font('h2')}`;
 const ActionRow = styled.div`
   display: flex;
   align-items: flex-start;
@@ -154,7 +155,7 @@ const Description = styled.p`
   max-width: 600px;
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 const StateError = styled(ErrorCard)<{ $height: number }>`height: ${({ $height }) => $height}px; min-width: 0;`;
 

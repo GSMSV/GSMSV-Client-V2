@@ -10,6 +10,7 @@ import { Banner, UnsavedChangesDialog } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode } from '../../shared/demo';
+import { font } from '../../shared/theme/typography';
 
 const DemoAccountSettingsPage = lazy(() => import('./DemoAccountSettingsPage'));
 
@@ -34,7 +35,7 @@ const Page = styled.div`
 const Breadcrumb = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme: { typography: { caption } } }) => `${caption.weight} ${caption.size}px/${caption.lineHeight}px ${caption.family}`}, sans-serif;
+  ${font('caption')}
 `;
 
 const PageHeading = styled.header`
@@ -45,7 +46,7 @@ const PageHeading = styled.header`
 
 const Title = styled.h1`
   margin: 0;
-  font: ${({ theme: { typography: { h1 } } }) => `${h1.weight} ${h1.size}px/${h1.lineHeight}px ${h1.family}`}, sans-serif;
+  ${font('h1')}
 `;
 
 const Intro = styled.p`
@@ -65,7 +66,7 @@ const Panel = styled.section`
 
 const PanelTitle = styled.h2`
   margin: 0;
-  font: ${({ theme: { typography: { title } } }) => `${title.weight} ${title.size}px/${title.lineHeight}px ${title.family}`}, sans-serif;
+  ${font('title')}
 `;
 
 const Profile = styled.div`
@@ -103,12 +104,12 @@ const Field = styled.div`
 
 const FieldLabel = styled.dt`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme: { typography: { label } } }) => `${label.weight} ${label.size}px/${label.lineHeight}px ${label.family}`}, sans-serif;
+  ${font('label')}
 `;
 
 const FieldValue = styled.dd`
   margin: 0;
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const UserId = styled.code`
@@ -131,13 +132,13 @@ const FeatureIcon = styled.span`
 `;
 
 const FeatureTitle = styled(PanelTitle)`
-  font: ${({ theme: { typography: { h2 } } }) => `${h2.weight} ${h2.size}px/${h2.lineHeight}px ${h2.family}`}, sans-serif;
+  ${font('h2')}
 `;
 
 const Description = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const ErrorMessage = styled(Description)`

@@ -11,6 +11,7 @@ import { listDemoTeams } from '../../../entities/team/demo';
 import { listNotifications } from '../../../entities/notification';
 import { Button } from '../../../shared/ui/controls';
 import { NotificationPanel } from '../../../widgets/notification-panel';
+import { font } from '../../../shared/theme/typography';
 
 const AdminLayout = styled.div`
   display: flex;
@@ -56,7 +57,7 @@ const Brand = styled.div`
   gap: 8px;
   padding: 0 12px;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 const BrandMark = styled.img`
   display: block;
@@ -83,7 +84,7 @@ const AdminNavButton = styled.button<{ $active: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   text-align: left;
   cursor: pointer;
 
@@ -192,7 +193,7 @@ const AdminIdentity = styled.span`
   gap: 8px;
   padding: 0 16px;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   white-space: nowrap;
   @media (max-width: 480px) { padding: 0 8px; }
 `;

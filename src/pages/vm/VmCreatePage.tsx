@@ -15,6 +15,7 @@ import {
   Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, Fact, FactLabel, FactValue, Field, Hint, InlineFact,
   Input, OsSelector, PrimaryButton, Row, Stack, Surface, SurfaceTitle, Textarea, Title,
 } from './VmDemoPrimitives';
+import { font } from '../../shared/theme/typography';
 
 const Steps = styled.nav`
   display: flex;
@@ -63,7 +64,7 @@ const TextButton = styled.button`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: transparent;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   cursor: pointer;
   &:hover { background: ${({ theme }) => theme.colors.overlayHover}; }
 `;
@@ -95,7 +96,7 @@ const DataRow = styled.div`
 const SelectionTitle = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const TablelessQuota = styled.div`
@@ -134,12 +135,12 @@ const DialogField = styled.label`
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const FieldError = styled.span`
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 /**
