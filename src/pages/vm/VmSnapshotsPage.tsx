@@ -11,7 +11,7 @@ import { Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, DetailTabs, Facts,
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
-import { useOverlayDismiss } from './useOverlayDismiss';
+import { useOverlayDismiss } from '../../shared/lib';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 import { Description, DialogTitle, PageTitle } from '../../shared/ui/typography';

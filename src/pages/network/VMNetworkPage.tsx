@@ -25,7 +25,7 @@ import { consumeDemoFailure, DemoSimulatedError, isDemoMode, simulateDemoRequest
 import { Octicon } from '../../shared/ui/icons';
 import { VmUnavailablePage } from '../vm/VmUnavailablePage';
 import { findDeletedDemoVm } from '../vm/vmDemoHelpers';
-import { useOverlayDismiss } from '../vm/useOverlayDismiss';
+import { useOverlayDismiss } from '../../shared/lib';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DialogTitle, Lead, PageTitle } from '../../shared/ui/typography';
 import { DeleteConfirmDialogBody } from './DeleteConfirmDialog';
