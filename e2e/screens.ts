@@ -40,15 +40,13 @@ const sessions: Record<Persona, { id: string; name: string; role: 'user' | 'admi
 
 /**
  * Figma 목데이터 모드와 데모 세션을 켠다.
- * `freezeTime`이면 Date.now를 고정해 남은 시간 같은 값이 실행마다 달라지지 않게 한다(스크린샷 비교용).
+ * `freezeTime`이면 브라우저 시계를 고정해(`Date.now`와 `new Date()` 모두) 남은 시간 같은 값이
+ * 실행마다 달라지지 않게 한다(스크린샷 비교용). 타이머는 그대로 흘러 목데이터 로딩 지연은 끝난다.
  */
 export async function preparePersona(context: BrowserContext, persona: Persona, { freezeTime = false } = {}) {
-  await context.addInitScript(([session, freeze]) => {
+  if (freezeTime) await context.clock.setFixedTime(new Date('2026-11-28T12:00:00+09:00'));
+  await context.addInitScript(([session]) => {
     window.localStorage.setItem('gsmsv.demo.mode.v2', 'fixture');
     window.sessionStorage.setItem('gsmsv.session.user', JSON.stringify(session));
-    if (freeze) {
-      const fixed = new Date('2026-11-28T12:00:00+09:00').valueOf();
-      Date.now = () => fixed;
-    }
-  }, [sessions[persona], freezeTime] as const);
+  }, [sessions[persona]] as const);
 }
