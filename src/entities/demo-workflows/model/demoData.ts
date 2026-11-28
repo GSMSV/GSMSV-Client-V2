@@ -1,7 +1,6 @@
 import { getDemoProfile } from '../../profile';
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
 import { getDemoVmState } from '../../vm/model/demoVmStore';
-import { configuredDemoSshTargets, sshCommandForSlot } from '../../vm/model/demoSshSlots';
 
 export type WorkflowStatus = '대기 중' | '검토 중' | '답변 완료' | '승인 완료' | '거절';
 
@@ -216,13 +215,12 @@ export function saveDemoGraduationDate(value: string): boolean {
 }
 export function getDemoAdminVms(): DemoAdminVm[] {
   if (isDemoFixtureMode()) return localState('admin.vms', demoAdminVms);
-  const targets = configuredDemoSshTargets();
   return getDemoVmState().vms.map(vm => ({
     id: vm.id, name: vm.name, owner: vm.owner === 'team' ? vm.teamName ?? vm.creator : vm.creator,
     status: vm.status === 'running' ? '실행 중' : '중지',
     vcpu: vm.cpu, ram: vm.memory, disk: vm.disk, purpose: vm.purpose,
     createdAt: vm.createdAt, expiresAt: vm.expiresAt,
-    sshCommand: sshCommandForSlot(vm.sshSlot, targets) ?? '',
+    sshCommand: (vm.sshPort ? `ssh ${vm.sshUser}@ssh.gsmsv.site -p ${vm.sshPort}` : ''),
   }));
 }
 export function saveDemoAdminVms(items: DemoAdminVm[]): boolean { return saveState('admin.vms', items); }
