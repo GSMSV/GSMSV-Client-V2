@@ -351,6 +351,8 @@ export default function PublicStatusPage() {
     : componentNames.map(name => ({ name, status: 'unknown' as const, uptime: '', exceptions: {} }));
   return (
     <Screen>
+      <title>서비스 상태 · GSMSV</title>
+      <meta name="description" content="GSMSV 플랫폼 구성 요소별 현재 상태와 장애 기록을 확인합니다." />
       <Header>
         <Brand href="/" aria-label="GSM SV 홈">
           <BrandLogo src="/assets/gsmsv-logo.svg" alt="" />
