@@ -116,6 +116,19 @@ describe('requestJson', () => {
     expect(calls('/api/v2/auth/refresh')).toBe(1);
   });
 
+  it('gives the retry after a refresh its own timeout', async () => {
+    vi.useFakeTimers();
+    let authorized = false;
+    const slow = (response: () => Response) => new Promise<Response>(resolve => setTimeout(() => resolve(response()), 900));
+    handler = url => {
+      if (url.endsWith('/api/v2/auth/refresh')) { authorized = true; return new Response(null, { status: 204 }); }
+      return slow(() => authorized ? json(200, { ok: true }) : json(401, { code: 'UNAUTHORIZED' }));
+    };
+    const pending = requestJson('/api/v2/things', { timeoutMs: 1000 });
+    await vi.advanceTimersByTimeAsync(2000);
+    await expect(pending).resolves.toEqual({ ok: true });
+  });
+
   it('returns the original 401 when the refresh fails', async () => {
     handler = url => url.endsWith('/api/v2/auth/refresh') ? json(401, {}) : json(401, { code: 'UNAUTHORIZED' });
     await expect(requestJson('/api/v2/things')).rejects.toMatchObject({ status: 401, code: 'UNAUTHORIZED' });

@@ -80,7 +80,8 @@ function withTimeout(signal: AbortSignal | null | undefined, timeoutMs: number) 
   return {
     signal: controller.signal,
     timedOut: () => timedOut,
-    dispose: () => { clearTimeout(timer); signal?.removeEventListener('abort', forward); },
+    // 호출자 취소는 응답 본문을 읽는 동안에도 전달되도록 리스너를 남겨 둔다(once라 한 번만 실행).
+    dispose: () => clearTimeout(timer),
   };
 }
 
@@ -95,19 +96,22 @@ async function request(path: string, { timeoutMs = defaultTimeoutMs, ...init }: 
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
   const url = getApiUrl(path);
-  const deadline = withTimeout(init.signal, timeoutMs);
-  const requestInit: RequestInit = { ...init, credentials: 'include', headers, signal: deadline.signal };
-  let response: Response;
-  try {
-    response = await fetch(url, requestInit);
-    if (response.status === 401 && !path.startsWith(refreshExemptPrefix) && await refreshSession()) {
-      response = await fetch(url, requestInit);
+  // 시도마다 타임아웃을 새로 건다. 갱신 뒤 재시도가 첫 요청이 쓰고 남은 시간에 묶이지 않게 한다.
+  const attempt = async () => {
+    const deadline = withTimeout(init.signal, timeoutMs);
+    try {
+      return await fetch(url, { ...init, credentials: 'include', headers, signal: deadline.signal });
+    } catch (error) {
+      if (init.signal?.aborted) throw error;
+      throw new ApiRequestError(null, deadline.timedOut() ? 'TIMEOUT' : 'NETWORK_ERROR');
+    } finally {
+      deadline.dispose();
     }
-  } catch (error) {
-    if (init.signal?.aborted) throw error;
-    throw new ApiRequestError(null, deadline.timedOut() ? 'TIMEOUT' : 'NETWORK_ERROR');
-  } finally {
-    deadline.dispose();
+  };
+
+  let response = await attempt();
+  if (response.status === 401 && !path.startsWith(refreshExemptPrefix) && await refreshSession()) {
+    response = await attempt();
   }
 
   if (!response.ok) throw await toApiError(response);
