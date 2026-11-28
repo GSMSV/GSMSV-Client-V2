@@ -1,7 +1,6 @@
 import type { AdminResource, InfraNode, NodeVm } from './model/types';
 import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../shared/demo';
 import { getDemoVmState, saveDemoVmState } from '../vm/model/demoVmStore';
-import { configuredDemoSshTargets, sshCommandForSlot } from '../vm/model/demoSshSlots';
 
 export interface DemoInfraFailure {
   name: string;
@@ -178,7 +177,6 @@ export function getDemoInfraSnapshot(): DemoInfraSnapshot {
   if (isDemoFixtureMode()) return readDemoState('admin.infraSnapshot', structuredClone(snapshot));
   const saved = readDemoState('admin.infraSnapshot', empty);
   const vms = getDemoVmState().vms;
-  const targets = configuredDemoSshTargets();
   return {
     ...saved,
     resources: vms.map(vm => ({
@@ -193,10 +191,10 @@ export function getDemoInfraSnapshot(): DemoInfraSnapshot {
       expiresAt: vm.expiresAt, purpose: vm.purpose, tier: vm.nodeType,
       vcpu: vm.cpu, ramGb: vm.memory, diskGb: vm.disk, os: vm.os,
       createdAt: vm.createdAt, uptime: vm.status === 'running' ? '실행 중' : '정지',
-      sshUser: targets[vm.sshSlot ?? -1]?.user ?? vm.sshUser, internalIp: '—',
-      sshCommand: sshCommandForSlot(vm.sshSlot, targets) ?? '', initialPassword: vm.password || targets[vm.sshSlot ?? -1]?.password || '',
+      sshUser: vm.sshUser, internalIp: '—',
+      sshCommand: (vm.sshPort ? `ssh ${vm.sshUser}@ssh.gsmsv.site -p ${vm.sshPort}` : ''), initialPassword: vm.password,
       autoSnapshot: vm.autoSnapshots, retainedSnapshots: vm.snapshots.length,
-      externalPorts: targets[vm.sshSlot ?? -1] ? 1 : 0, externalPortLimit: 30,
+      externalPorts: vm.sshPort ? 1 : 0, externalPortLimit: 30,
       httpsDomains: 0, httpsDomainLimit: 2,
     } satisfies DemoVmDetails])),
   };

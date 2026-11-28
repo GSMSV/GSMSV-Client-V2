@@ -6,7 +6,6 @@ import { getDemoNetworkState, restoreDefaultPortForwards } from '../../entities/
 import { DemoVmExtensionDialog, useDemoVmExtension } from '../../features/vm-extension';
 import { getDemoTeam } from '../../entities/team/demo';
 import { isDemoFixtureMode, isDemoMode } from '../../shared/demo';
-import { configuredDemoSshTargets, sshCommandForSlot } from '../../entities/vm/model/demoSshSlots';
 import { Button } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../shared/ui/icons';
@@ -371,10 +370,7 @@ export function VmOverviewPage() {
   }
 
   const sshPort = networkState?.ports.find(port => port.kind === 'ssh')?.external_port;
-  const sshTarget = isDemoFixtureMode() ? null : configuredDemoSshTargets()[vmRecord.sshSlot ?? -1];
-  const sshCommand = sshPort ? (isDemoFixtureMode()
-    ? `ssh ${vmRecord.sshUser}@ssh.gsmsv.site -p ${sshPort}`
-    : sshCommandForSlot(vmRecord.sshSlot, configuredDemoSshTargets())) : null;
+  const sshCommand = sshPort ? `ssh ${vmRecord.sshUser}@ssh.gsmsv.site -p ${sshPort}` : null;
 
   return <DemoShell activeItem="home" scopeLabel={vm.owner === 'team' ? `${vm.teamName ?? '팀'} · 일반 팀원` : '내 Resources'} teamScopeId={vm.owner === 'team' ? vm.teamId : undefined} userName={vm.owner === 'team' ? '윤채원' : '김지민'}>
     <DemoPage>
@@ -425,9 +421,9 @@ export function VmOverviewPage() {
       <Surface>
         <SurfaceTitle>SSH 접속 정보</SurfaceTitle>
         <KVPairs>
-          <InlineFact icon="person" label="SSH 계정" value={sshTarget?.user ?? vm.sshUser} action={sshCommand && <Button variant="ghost" icon={<Octicon name="copy" />} onClick={() => copy(sshTarget?.user ?? vm.sshUser, 'SSH 계정을')}>복사</Button>} />
+          <InlineFact icon="person" label="SSH 계정" value={vm.sshUser} action={sshCommand && <Button variant="ghost" icon={<Octicon name="copy" />} onClick={() => copy(vm.sshUser, 'SSH 계정을')}>복사</Button>} />
           <InlineFact icon="server" label="내부 IP" value={isDemoFixtureMode() ? vm.internalIp : '—'} action={isDemoFixtureMode() && <Button variant="ghost" icon={<Octicon name="copy" />} onClick={() => copy(vm.internalIp, '내부 IP를')}>복사</Button>} />
-          <InlineFact icon="key" label="초기 비밀번호" value={passwordVisible ? (vm.password || sshTarget?.password || '—') : '••••••••••••'} action={<Button variant="ghost" icon={<Octicon name={passwordVisible ? 'eye-closed' : 'eye'} />} onClick={() => setPasswordVisible(visible => !visible)}>{passwordVisible ? '숨기기' : '표시'}</Button>} />
+          <InlineFact icon="key" label="초기 비밀번호" value={passwordVisible ? (vm.password || '—') : '••••••••••••'} action={<Button variant="ghost" icon={<Octicon name={passwordVisible ? 'eye-closed' : 'eye'} />} onClick={() => setPasswordVisible(visible => !visible)}>{passwordVisible ? '숨기기' : '표시'}</Button>} />
         </KVPairs>
       </Surface>
       <Surface>
