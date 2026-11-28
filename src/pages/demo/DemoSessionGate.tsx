@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useEffect, useState } from 'react';
 import { getDemoProfile } from '../../entities/profile';
 import { getSessionUser } from '../../entities/session';
-import { isDemoMode } from '../../shared/demo';
+import { isDemoMode, isDemoStateKey } from '../../shared/demo';
 
 export default function DemoSessionGate() {
   const location = useLocation();
@@ -10,7 +10,7 @@ export default function DemoSessionGate() {
   const [, refreshSession] = useState(0);
   useEffect(() => {
     const sync = (event: StorageEvent) => {
-      if (event.key === 'gsmsv.demo.state.v1.profile' || event.key === null) refreshSession(value => value + 1);
+      if (event.key === null || isDemoStateKey(event.key, 'profile')) refreshSession(value => value + 1);
     };
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
