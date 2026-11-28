@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { isDemoMode } from '../../../shared/demo';
 import type { StudentNavigationKey } from '../../../widgets/student-shell';
 import { StudentShell } from '../../../widgets/student-shell';
-import { mobileNavigationMedia, useResponsiveNavigation } from '../../../shared/ui/controls/useResponsiveNavigation';
+import { mobileNavigationMedia, useResponsiveNavigation } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { getSessionUser } from '../../../entities/session';
 import { listDemoTeams } from '../../../entities/team/demo';

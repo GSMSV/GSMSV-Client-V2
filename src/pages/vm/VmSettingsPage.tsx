@@ -7,7 +7,7 @@ import { getDemoTeam } from '../../entities/team/demo';
 import { consumeDemoFailure, isDemoMode } from '../../shared/demo';
 import { Button, SliderField } from '../../shared/ui/controls';
 import { DeleteConfirmDialog } from '../../shared/ui/feedback';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Breadcrumb, DemoPage, DemoShell, DetailTabs, FactValue, Heading, Hint, Input, Row, Surface, SurfaceTitle, Textarea } from './VmDemoPrimitives';
 import { VmUnavailablePage } from './VmUnavailablePage';

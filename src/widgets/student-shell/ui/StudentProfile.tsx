@@ -5,7 +5,7 @@ import { clearSessionUser, getSessionUser } from '../../../entities/session';
 import { signOutDemoProfile } from '../../../entities/profile';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../../entities/team';
 import { isDemoMode } from '../../../shared/demo';
-import { logout } from '../../../features/auth/logout/api/logout';
+import { logout } from '../../../features/auth/logout';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { font } from '../../../shared/theme';

@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import styled from 'styled-components';
-import { ModalSurface } from '../../../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../../../shared/ui/icons';
 import { font } from '../../../../shared/theme';
 

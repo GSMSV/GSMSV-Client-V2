@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { Button } from '../../shared/ui/controls';
-import type { useResponsiveNavigation } from '../../shared/ui/controls/useResponsiveNavigation';
+import type { useResponsiveNavigation } from '../../shared/ui/controls';
 import { icon } from './infrastructureModel';
 import { ConsoleLabel, Header, HeaderActions, HeaderContent, HeaderStart, Identity, MenuGlyph, MenuToggle, SearchAction, UnreadCount } from './infrastructureStyles';
 

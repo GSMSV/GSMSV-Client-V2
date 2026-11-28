@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { Button } from '../../shared/ui/controls';
-import { mobileNavigationMedia } from '../../shared/ui/controls/useResponsiveNavigation';
+import { mobileNavigationMedia } from '../../shared/ui/controls';
 import { font } from '../../shared/theme';
 
 export const Layout = styled.div`

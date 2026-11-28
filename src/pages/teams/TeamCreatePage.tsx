@@ -246,7 +246,7 @@ export default function TeamCreatePage() {
     setError(null);
     try {
       const team = isDemoMode()
-        ? await import('../../features/team/create-team/model/createDemoTeamRequest').then(({ createDemoTeamRequest }) => createDemoTeamRequest(normalizedName, purpose))
+        ? await import('../../features/team/create-team').then(({ createDemoTeamRequest }) => createDemoTeamRequest(normalizedName, purpose))
         : await createTeam(normalizedName);
       navigate(`/teams/${encodeURIComponent(team.id)}`, { replace: true });
     } catch (requestError) {

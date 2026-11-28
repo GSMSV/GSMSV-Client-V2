@@ -18,3 +18,4 @@ export { TextField } from './TextField';
 export type { TextFieldProps } from './TextField';
 export { TextareaField } from './TextareaField';
 export type { TextareaFieldProps } from './TextareaField';
+export { mobileNavigationMedia, useResponsiveNavigation } from './useResponsiveNavigation';
