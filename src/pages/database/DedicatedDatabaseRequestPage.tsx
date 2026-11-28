@@ -11,6 +11,7 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Badge, Breadcrumb, Card, CardHeader, Field, Heading, Hint, Input, Muted, PageStack, SectionTitle, Select, Subtitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme/typography';
+import { createId } from '../../shared/lib';
 
 const Columns = styled.div`
   display: grid;
@@ -146,7 +147,7 @@ export default function DedicatedDatabaseRequestPage() {
     const requester = team?.members.find(member => member.member_id === getSessionUser()?.id);
     const applicationDate = new Date().toISOString().slice(0, 10).replaceAll('-', '.');
     const request: DedicatedDatabaseRequest = {
-      id: `db-request-${crypto.randomUUID()}`, team: teamName, teamId: teamScopeId,
+      id: `db-request-${createId()}`, team: teamName, teamId: teamScopeId,
       applicant: `${requester?.name ?? getSessionUser()?.name ?? '김지민'} · ${team?.my_role === 'devops' ? 'DevOps' : '팀장'}`,
       members: team?.members.length ?? 0,
       engine, reason, description: description.trim(), requestedAt: applicationDate, status: '대기 중', rejectReason: '',

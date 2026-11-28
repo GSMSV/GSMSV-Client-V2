@@ -1,6 +1,7 @@
 import type { TeamDetail, TeamSummary } from './model/types';
 import { getSessionUser } from '../session';
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../shared/demo';
+import { createId } from '../../shared/lib';
 
 export interface DemoTeamInvitation {
   id: string;
@@ -258,7 +259,7 @@ export function inviteDemoTeamMember(teamId: string, email: string) {
     saveState({ ...state, invitations: state.invitations.map(invitation => invitation.id === existing.id ? resent : invitation) });
     return resent;
   }
-  const id = crypto.randomUUID();
+  const id = createId();
   const invitation = { id, token: id, teamId, email, sent_at: now, expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString() };
   saveState({ ...state, invitations: [...state.invitations, invitation] });
   return invitation;
@@ -278,7 +279,7 @@ export function acceptDemoTeamInvitation(token: string) {
   const updatedTeam = {
     ...team,
     members: [...team.members, {
-      member_id: `demo-member-${crypto.randomUUID()}`,
+      member_id: `demo-member-${createId()}`,
       name: findDemoStudentAccount(invitation.email)?.name ?? '데모 학생',
       email: invitation.email,
       role: 'member' as const,
@@ -377,7 +378,7 @@ export function createDemoTeamQuotaRequest(teamId: string, tier: DemoTeamQuotaRe
   if (!isDemoMode() || !team || team.status !== 'approved' ||
     (team.my_role !== 'leader' && team.my_role !== 'devops') || !trimmedReason || trimmedReason.length > 500) return undefined;
   const request: DemoTeamQuotaRequest = {
-    id: crypto.randomUUID(), teamId: id, teamName: team.name, tier,
+    id: createId(), teamId: id, teamName: team.name, tier,
     reason: trimmedReason, requestedAt: new Date().toISOString(), status: '검토 중',
   };
   if (!saveState({ ...state, quotaRequests: [...(state.quotaRequests ?? []), request] })) return undefined;
