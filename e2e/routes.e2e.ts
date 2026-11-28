@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { preparePersona, screens, type Persona } from './screens';
 
 /**
  * 전체 화면 스모크 테스트.
@@ -10,46 +11,8 @@ import { expect, test, type Page } from '@playwright/test';
  *    리팩터링 중 화면이나 링크가 빠진 것이므로 실패한다. 새 라우트가 생기면 `UPDATE_ROUTES=1`로 기준선을 갱신한다.
  */
 
-type Persona = 'student' | 'admin';
-
 const baselineUrl = new URL('./routes.baseline.json', import.meta.url);
 const maxPagesPerPersona = 250;
-
-// 화면 이동 대부분이 `<a>`가 아니라 버튼의 navigate()라서, 상세 화면은 Figma 목데이터의 ID로 직접 연다.
-const welcomeDb = encodeURIComponent('grn:gsmsv:database:demo-student:welcome-db');
-const vmTabs = ['', '/monitoring', '/snapshots', '/settings'];
-const functionTabs = ['', '/versions', '/triggers', '/environment', '/test', '/logs'];
-const serviceTabs = ['deployments', 'logs', 'metrics', 'shell', 'variables', 'settings', 'domains'];
-
-const seeds: Record<Persona, string[]> = {
-  student: [
-    '/', '/apps', '/apps/new', '/apps/new/service', '/databases', '/databases/new', '/serverless', '/serverless/new',
-    '/teams', '/teams/new', '/vms/new', '/vms/new/details', '/vms/new/review', '/settings', '/settings/notifications',
-    '/docs', '/help', '/status', '/support/inquiries', '/cli', '/cli/approve?code=WDJB-MJHT', '/login',
-    '/__demo/role-selection', '/teams/invitations/accept',
-    ...vmTabs.map(tab => `/vms/portfolio-api${tab}`),
-    '/vms/vm-portfolio-api/network',
-    '/teams/demo-team', '/teams/demo-team/settings', '/teams/demo-team/apps', '/teams/demo-team/apps/new',
-    '/teams/demo-team/apps/new/service', '/teams/demo-team/vms', '/teams/demo-team/vms/new',
-    ...vmTabs.map(tab => `/teams/demo-team/vms/connect-api${tab}`),
-    '/teams/demo-team/vms/team-vm-connect-api/network', '/teams/demo-team/databases/dedicated/new',
-    ...functionTabs.map(tab => `/serverless/welcome-api${tab}`),
-    `/databases/${welcomeDb}`, `/databases/${welcomeDb}/backups`, `/databases/${welcomeDb}/settings`,
-    '/databases/welcome-db/query', '/databases/dedicated/new',
-    '/apps/demo-portfolio-web/demo', '/apps/demo-portfolio-web/demo-settings', '/apps/demo-portfolio-web/services/new',
-    ...serviceTabs.map(tab => `/apps/demo-portfolio-web/services/demo-web/${tab}`),
-    '/public/demo-expired-app/stopped',
-  ],
-  admin: [
-    '/admin/infra', '/admin/vms', '/admin/vms/demo-vm-1', '/admin/accounts', '/admin/team-approvals',
-    '/admin/database-approvals', '/admin/inquiries',
-  ],
-};
-
-const sessions: Record<Persona, { id: string; name: string; role: 'user' | 'admin' }> = {
-  student: { id: 'demo-student', name: '김지민', role: 'user' },
-  admin: { id: 'demo-admin', name: '관리자', role: 'admin' },
-};
 
 /** 동적 세그먼트를 접어 라우트 패턴으로 만든다. 기준선 비교와 중복 방문 방지에 쓴다. */
 function routePattern(pathname: string): string {
@@ -63,13 +26,6 @@ function routePattern(pathname: string): string {
       return decodeURIComponent(segment);
     })
     .join('/') || '/';
-}
-
-async function prepare(page: Page, persona: Persona) {
-  await page.addInitScript(([session]) => {
-    window.localStorage.setItem('gsmsv.demo.mode.v2', 'fixture');
-    window.sessionStorage.setItem('gsmsv.session.user', JSON.stringify(session));
-  }, [sessions[persona]] as const);
 }
 
 async function visit(page: Page, path: string, problems: string[]) {
@@ -107,11 +63,11 @@ test('모든 화면이 오류 없이 열리고, 기준선의 라우트에 모두
   const visitedPatterns = new Set<string>();
   const problems: string[] = [];
 
-  for (const persona of Object.keys(seeds) as Persona[]) {
+  for (const persona of Object.keys(screens) as Persona[]) {
     const context = await browser.newContext();
+    await preparePersona(context, persona);
     const page = await context.newPage();
-    await prepare(page, persona);
-    const queue = [...seeds[persona]];
+    const queue = [...screens[persona]];
     const seenPatterns = new Set<string>();
     let visits = 0;
     while (queue.length > 0 && visits < maxPagesPerPersona) {

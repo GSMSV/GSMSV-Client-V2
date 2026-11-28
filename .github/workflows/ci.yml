@@ -53,3 +53,37 @@ jobs:
           name: playwright-report
           path: test-results/
           retention-days: 7
+
+  visual:
+    name: 시각 회귀(base 브랜치와 픽셀 비교)
+    # 디자인을 일부러 바꾸는 PR은 `visual-change` 라벨로 건너뛴다.
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'visual-change')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: base 브랜치 빌드
+        run: |
+          git worktree add ../base origin/${{ github.base_ref }}
+          cd ../base && npm ci && npx vite build
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: base 빌드 띄우기
+        run: |
+          (cd ../base && npx vite preview --port 4174 --strictPort > /dev/null 2>&1 &)
+          npx --yes wait-on@8 http://localhost:4174 --timeout 60000
+      - run: npx playwright test e2e/visual.e2e.ts
+        env:
+          CI: 'true'
+          VISUAL_BASE_URL: http://localhost:4174
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diff
+          path: test-results/visual/
+          retention-days: 7
