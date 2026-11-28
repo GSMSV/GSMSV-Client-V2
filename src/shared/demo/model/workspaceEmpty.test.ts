@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { indexedDB } from 'fake-indexeddb';
-import { getDemoVmDraft, getDemoVmState, isDemoVmSharedPoolBlocked, makeDemoVm, removeDemoVm, resetDemoVmDraft, saveDemoVmState } from '../../../entities/vm/model/demoVmStore';
-import { demoVmPoolRoles } from '../../../entities/vm/model/demoSshSlots';
+import { getDemoVmDraft, getDemoVmState, isDemoVmSharedPoolBlocked, makeDemoVm, resetDemoVmDraft, saveDemoVmState } from '../../../entities/vm/model/demoVmStore';
 import { createDemoServerlessFunction, extendDemoServerlessFunction, getDemoServerlessState, loadDemoServerlessState } from '../../../entities/serverless/model/demoServerless';
 import { getDemoDatabaseState } from '../../../entities/database/model/demoDatabase';
 import { addDemoApp, demoPersonalAppOwner, getDemoAppSummaries, getDemoApps } from '../../../entities/app/model/demoAppState';
@@ -72,43 +71,19 @@ describe('fresh interactive workspace', () => {
     expect((await listNotifications()).items).toEqual([]);
   });
 
-  it('reserves only VMs 1~4 for user VMs without fabricating SSH access', () => {
-    visitWorkspace();
-    const draft = { name: 'my-vm', purpose: 'test', cpu: 1, memory: 1, disk: 10, os: 'Linux Ubuntu 22.04 LTS' as const };
-    let state = getDemoVmState();
-    for (const slot of demoVmPoolRoles.vm) {
-      const created = makeDemoVm(state, { ...draft, name: `my-vm-${slot}` }, 'personal');
-      expect(created.vm.sshSlot).toBe(slot);
-      expect(created.vm.sshPort).toBe(0);
-      expect(created.vm.password).toBe('');
-      state = created.state;
-    }
-    expect(() => makeDemoVm(state, draft, 'personal')).toThrow('사용자 VM용으로 준비된 4대');
-  });
-
-  it('shows the assigned SSH port and display password after VM setup', () => {
+  it('shows mock SSH access after VM setup', () => {
     visitWorkspace();
     const draft = { name: 'my-vm', purpose: 'test', cpu: 1, memory: 1, disk: 10, os: 'Linux Ubuntu 22.04 LTS' as const };
     const created = makeDemoVm(getDemoVmState(), draft, 'personal');
+    expect(created.vm.sshPort).toBe(0);
     created.vm.requestedAtMs = Date.now() - 30_000;
     expect(saveDemoVmState(created.state)).toBe(true);
     const ready = getDemoVmState().vms[0];
-    expect(ready.sshPort).toBe(21141);
+    expect(ready.sshPort).toBe(32201);
     expect(ready.sshUser).toBe('ubuntu');
     expect(ready.internalIp).toBe('');
-    expect(ready.password).toBeTruthy();
+    expect(ready.password).toMatch(/^gsvm-demo-/);
     expect(getDemoInfraSnapshot().vmDetails[ready.grn].initialPassword).toBe(ready.password);
-  });
-
-  it('reuses a VM slot only after that VM is deleted', () => {
-    visitWorkspace();
-    const draft = { name: 'vm', purpose: 'test', cpu: 1, memory: 1, disk: 10, os: 'Linux Ubuntu 22.04 LTS' as const };
-    const first = makeDemoVm(getDemoVmState(), draft, 'personal');
-    const second = makeDemoVm(first.state, { ...draft, name: 'vm-2' }, 'personal');
-    expect(second.vm.sshSlot).toBe(1);
-    const deleted = removeDemoVm(second.state, first.vm);
-    const replacement = makeDemoVm(deleted, { ...draft, name: 'vm-3' }, 'personal');
-    expect(replacement.vm.sshSlot).toBe(0);
   });
 
   it('shows a user-created VM in the admin inventory', () => {
