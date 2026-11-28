@@ -14,17 +14,18 @@ import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
 import { useOverlayDismiss } from './useOverlayDismiss';
+import { font } from '../../shared/theme/typography';
 
 const Title = styled.h1`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 
 const StatusLine = styled.p`
   margin: 4px 0 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const InstanceRow = styled.div`
@@ -38,7 +39,7 @@ const InstanceRow = styled.div`
 const FieldLabel = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 /* Figma 12: 경고 아이콘 · 14px 안내 · 오른쪽 VM 삭제 */
@@ -54,7 +55,7 @@ const WarningBar = styled.div`
   > span {
     flex: 1 1 240px;
     color: ${({ theme }) => theme.colors.muted};
-    font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+    ${font('bodySmall')}
   }
 `;
 
@@ -74,7 +75,7 @@ const NameInput = styled(Input)`
 const NameError = styled.p`
   margin: 4px 0 0 32px;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const ResizePanel = styled.div`
@@ -88,13 +89,13 @@ const ResizePanel = styled.div`
 const ResizeTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const ResizeCopy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 
@@ -126,13 +127,13 @@ const DeleteFailure = styled.div`
 const FailureTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const FailureCopy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const FailureActions = styled.div`

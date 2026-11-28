@@ -6,6 +6,7 @@ import { Banner } from '../../shared/ui/feedback';
 import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../shared/ui/icons';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
+import { font } from '../../shared/theme/typography';
 
 export type ServerlessLogsTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
 export type ServerlessRunResult = 'success' | 'failure' | 'timeout';
@@ -64,7 +65,7 @@ const Breadcrumb = styled.p`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Heading = styled.div`
@@ -86,7 +87,7 @@ const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -94,7 +95,7 @@ const Title = styled.h1`
 const Description = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const TabsAndActions = styled.div`
@@ -135,7 +136,7 @@ const Tab = styled.button<{ $active: boolean }>`
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
   white-space: nowrap;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   cursor: pointer;
 
   &:hover:not(:disabled):not([aria-current='page']) { background: ${({ theme }) => theme.colors.overlayHover}; }
@@ -166,7 +167,7 @@ const Surface = styled.section`
 const SurfaceTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const Table = styled.div`
@@ -211,7 +212,7 @@ const HeaderCell = styled.div`
   align-items: center;
   padding: 12px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const DataRow = styled(Row).attrs({ as: 'button' })<{ $selected: boolean }>`
@@ -237,7 +238,7 @@ const Cell = styled.span<{ $tone?: 'success' | 'failure' | 'neutral' }>`
   overflow: hidden;
   padding: 12px;
   color: ${({ theme, $tone }) => $tone === 'success' ? theme.colors.primary : $tone === 'failure' ? theme.colors.danger : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -249,7 +250,7 @@ const EmptyRow = styled.div`
   justify-content: center;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const PaginationRow = styled.div`
@@ -272,7 +273,7 @@ const EmptyOutput = styled.p`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Output = styled.div`
@@ -283,7 +284,7 @@ const Output = styled.div`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 `;
 
 const LineNumbers = styled.div`
@@ -304,7 +305,7 @@ const OutputLines = styled.pre`
 const Footnote = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const EmptyStateRow = styled.div`
@@ -328,12 +329,12 @@ const DeleteDialogContent = styled.div`
 const DeleteDialogTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const DeleteDialogCopy = styled.div`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const DeleteDialogActions = styled.footer`

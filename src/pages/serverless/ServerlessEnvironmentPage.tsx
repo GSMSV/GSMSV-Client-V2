@@ -4,6 +4,7 @@ import { Button, Switch } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import type { ServerlessFunctionTab } from './ServerlessFunctionPage';
+import { font } from '../../shared/theme/typography';
 
 export interface ServerlessEnvironmentVariable {
   name: string;
@@ -53,7 +54,7 @@ const Breadcrumb = styled.p`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Heading = styled.header`
@@ -75,7 +76,7 @@ const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -83,7 +84,7 @@ const Title = styled.h1`
 const Description = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const TabsRow = styled.div`
@@ -120,7 +121,7 @@ const Tab = styled.button<{ $active: boolean }>`
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
   white-space: nowrap;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   cursor: ${({ disabled }) => disabled ? 'not-allowed' : 'pointer'};
   opacity: ${({ disabled }) => disabled ? 0.65 : 1};
 
@@ -162,7 +163,7 @@ const PanelTitle = styled.h2`
   gap: 12px;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const TitleIcon = styled.span`
@@ -193,13 +194,13 @@ const ToggleCopy = styled.div`
 
 const ToggleTitle = styled.strong`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const CaptionText = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const VariableRow = styled.div`
@@ -232,7 +233,7 @@ const VariableCopy = styled.div`
 const VariableName = styled.strong`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -240,7 +241,7 @@ const VariableName = styled.strong`
 const VariableValue = styled.span`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -260,7 +261,7 @@ const FieldGroup = styled.label`
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Input = styled.input`
@@ -273,7 +274,7 @@ const Input = styled.input`
   outline: none;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.field};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; }
 `;
@@ -288,7 +289,7 @@ const Select = styled.select`
   outline: none;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.field};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; }
   &:disabled { cursor: not-allowed; opacity: 0.65; }
@@ -302,7 +303,7 @@ const Code = styled.pre`
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 `;
 
 const CodeLine = styled.div`
@@ -344,7 +345,7 @@ const UpdateDialog = styled.form`
 const UpdateTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const UpdateNotes = styled.div`
@@ -352,7 +353,7 @@ const UpdateNotes = styled.div`
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const UpdateActions = styled.footer`

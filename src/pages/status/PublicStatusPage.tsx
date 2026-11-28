@@ -7,6 +7,7 @@ import { isDemoMode } from '../../shared/demo/model/demoMode';
 import { Button } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
+import { font } from '../../shared/theme/typography';
 
 const AUTO_REFRESH_INTERVAL_MS = 60_000;
 
@@ -50,7 +51,7 @@ const BrandLogo = styled.img`
 `;
 
 const BrandLabel = styled.span`
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const HeaderActions = styled.nav`
@@ -87,13 +88,13 @@ const Heading = styled.header`
 const Title = styled.h1`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 
 const Subtitle = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const Panel = styled.section`
@@ -125,7 +126,7 @@ const StatusBadge = styled.span<{ $state: 'up' | 'down' | 'unknown' }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $state }) => $state === 'up' ? theme.colors.primarySoft : $state === 'down' ? theme.colors.dangerSoft : theme.colors.raised};
   color: ${({ theme, $state }) => $state === 'up' ? theme.colors.primary : $state === 'down' ? theme.colors.danger : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const UptimeBadge = styled.span<{ $state: 'normal' | 'slow' | 'unknown' }>`
@@ -134,7 +135,7 @@ const UptimeBadge = styled.span<{ $state: 'normal' | 'slow' | 'unknown' }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $state }) => $state === 'slow' ? theme.colors.warningSoft : $state === 'normal' ? theme.colors.primarySoft : theme.colors.raised};
   color: ${({ theme, $state }) => $state === 'slow' ? theme.colors.warning : $state === 'normal' ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Notice = styled.div<{ $tone: 'warning' | 'surface' }>`
@@ -160,7 +161,7 @@ const NoticeTitle = styled.strong<{ $tone: 'warning' | 'surface' }>`
 `;
 const NoticeBody = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const ComponentRows = styled.div`display: flex; flex-direction: column; gap: 32px; width: 100%;`;
@@ -168,7 +169,7 @@ const ComponentRow = styled.div`display: flex; flex-direction: column; gap: 8px;
 const ComponentHeader = styled.div`display: flex; min-height: 26px; align-items: center; justify-content: space-between; gap: 16px;`;
 const ComponentName = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const UptimeTrack = styled.div`
   display: flex;
@@ -189,12 +190,12 @@ const UptimeScale = styled.div`
   display: flex;
   justify-content: space-between;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const UptimePercent = styled.span`color: ${({ theme }) => theme.colors.muted};`;
 const HistoryDivider = styled.div`width: 100%; height: 1px; background: ${({ theme }) => theme.colors.border};`;
 const Legend = styled.div`display: flex; flex-wrap: wrap; gap: 16px;`;
-const LegendItem = styled.span`display: inline-flex; align-items: center; gap: 8px; color: ${({ theme }) => theme.colors.muted}; font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;`;
+const LegendItem = styled.span`display: inline-flex; align-items: center; gap: 8px; color: ${({ theme }) => theme.colors.muted}; ${font('caption')}`;
 const LegendSwatch = styled.span<{ $state: 'normal' | 'slow' | 'incident' | 'maintenance' }>`
   width: 8px; height: 8px; flex: 0 0 8px; border-radius: 2px;
   background: ${({ theme, $state }) => $state === 'normal' ? theme.colors.primary
@@ -204,7 +205,7 @@ const LegendSwatch = styled.span<{ $state: 'normal' | 'slow' | 'incident' | 'mai
 const HistoryNote = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const IncidentList = styled.div`display: flex; flex-direction: column; width: 100%;`;
 const IncidentRow = styled.div`
@@ -228,17 +229,17 @@ const IncidentTitle = styled.strong`
 `;
 const IncidentDescription = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const IncidentDate = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Footer = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 interface HealthState {

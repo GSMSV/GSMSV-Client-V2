@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { ModalSurface } from '../../../../shared/ui/feedback/ModalSurface';
 import { Octicon, type OcticonName } from '../../../../shared/ui/icons';
+import { font } from '../../../../shared/theme/typography';
 
 const Panel = styled.div<{ $wide: boolean }>`
   display: flex;
@@ -21,7 +22,7 @@ const Header = styled.header`
 
 const Title = styled.h2`
   margin: 0;
-  font: ${({ theme: { typography: { h2 } } }) => `${h2.weight} ${h2.size}px/${h2.lineHeight}px ${h2.family}`}, sans-serif;
+  ${font('h2')}
 `;
 
 export const DialogCopy = styled.p`
@@ -29,7 +30,7 @@ export const DialogCopy = styled.p`
   color: ${({ theme }) => theme.colors.muted};
   white-space: pre-line;
   overflow-wrap: anywhere;
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Actions = styled.div`

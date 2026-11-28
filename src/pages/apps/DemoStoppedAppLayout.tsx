@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import { Button } from '../../shared/ui/controls';
 import { LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
+import { font } from '../../shared/theme/typography';
 
 const PublicPage = styled.main`
   min-height: 100vh;
@@ -28,7 +29,7 @@ const PublicBrand = styled(Link)`
   align-items: center;
   gap: 12px;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
   text-decoration: none;
 
   img { display: block; width: 24px; height: 24px; }

@@ -7,6 +7,7 @@ import { Button } from '../../shared/ui/controls';
 import { ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Badge, Breadcrumb as WorkflowBreadcrumb, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Select, Subtitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
+import { font } from '../../shared/theme/typography';
 
 const Breadcrumb = styled(WorkflowBreadcrumb)`
   margin-bottom: 0;
@@ -120,7 +121,7 @@ const ConfirmPanel = styled.div`
 const ConfirmTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 const ConfirmCopy = styled.p`
   margin: 0;

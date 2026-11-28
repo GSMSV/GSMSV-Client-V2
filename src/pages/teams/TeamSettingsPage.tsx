@@ -15,6 +15,7 @@ import type { TeamMember } from '../../entities/team';
 import { isDemoFixtureMode, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { AccountDialog, DialogCopy } from '../../features/settings/demo-account/ui/AccountDialog';
 import { getDemoDisbandResources } from '../../features/settings/demo-account/model/approveTeamDisband';
+import { font } from '../../shared/theme/typography';
 
 const TransferDemoTeamLeader = lazy(() => import('../../features/settings/demo-account/ui/DemoTeamWithdrawalActions').then(module => ({ default: module.TransferDemoTeamLeader })));
 const DemoTeamDisbandRequest = lazy(() => import('../../features/settings/demo-account/ui/DemoTeamWithdrawalActions').then(module => ({ default: module.DemoTeamDisbandRequest })));
@@ -53,12 +54,12 @@ const Heading = styled.header`
 const TitleBlock = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
 const Title = styled.h1`
   margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 const Subtitle = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
   overflow-wrap: anywhere;
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 const RoleName = styled.strong`color: ${({ theme }) => theme.colors.primary}; font-weight: 500;`;
 
@@ -72,17 +73,17 @@ const Panel = styled.section`
 `;
 const PanelTitle = styled.h2`
   margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 const Muted = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const MemberTable = styled.div`display: flex; flex-direction: column; width: 100%;`;
 const TableHeader = styled.div`
   display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 1fr) minmax(140px, .7fr) minmax(160px, .8fr);
   gap: 12px; padding: 12px 16px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.raised};
-  color: ${({ theme }) => theme.colors.faint}; font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  color: ${({ theme }) => theme.colors.faint}; ${font('caption')}
 
   @container team-settings (max-width: 1040px) {
     display: none;
@@ -91,7 +92,7 @@ const TableHeader = styled.div`
 const MemberRow = styled.div`
   display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 1fr) minmax(140px, .7fr) minmax(160px, .8fr);
   gap: 12px; align-items: center; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  color: ${({ theme }) => theme.colors.text}; font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  color: ${({ theme }) => theme.colors.text}; ${font('bodySmall')}
 
   @container team-settings (max-width: 1040px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -140,7 +141,7 @@ const InviteHeader = styled.div`
 const InviteForm = styled.form`display: flex; flex-direction: column; gap: 12px; width: 100%;`;
 const Hint = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted}; white-space: pre-line;
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const InvitationList = styled.ul`display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none;`;
 const InvitationRow = styled.li`
@@ -159,11 +160,11 @@ const InvitationCopy = styled.div`
 `;
 const InvitationEmail = styled.strong`
   overflow-wrap: anywhere; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const InvitationMeta = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const InviteRowActions = styled.div`
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-top: 8px;
@@ -214,7 +215,7 @@ const DangerActions = styled.div`
 `;
 const InlineError = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps 엔지니어', member: '일반 팀원' };

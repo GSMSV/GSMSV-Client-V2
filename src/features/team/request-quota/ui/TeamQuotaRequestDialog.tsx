@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Button, SelectField, TextareaField } from '../../../../shared/ui/controls';
 import { ModalSurface } from '../../../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../../../shared/ui/icons';
+import { font } from '../../../../shared/theme/typography';
 
 const Panel = styled.div`
   display: flex;
@@ -21,14 +22,14 @@ const Header = styled.header`
 
 const Title = styled.h2`
   margin: 0;
-  font: ${({ theme: { typography: { h2 } } }) => `${h2.weight} ${h2.size}px/${h2.lineHeight}px ${h2.family}`}, sans-serif;
+  ${font('h2')}
 `;
 
 const Copy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
   white-space: pre-line;
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Actions = styled.div`
@@ -46,7 +47,7 @@ const FieldStack = styled.form`
 const Error = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme: { typography: { caption } } }) => `${caption.weight} ${caption.size}px/${caption.lineHeight}px ${caption.family}`}, sans-serif;
+  ${font('caption')}
 `;
 
 const tiers = [

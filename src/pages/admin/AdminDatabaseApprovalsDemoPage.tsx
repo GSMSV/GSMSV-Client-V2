@@ -12,6 +12,7 @@ import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoP
 import { Alert, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { AdminCount, AdminCriteria, AdminSegment, AdminSegmented, AdminStat, AdminStats, AdminStatusText, AdminTab, AdminTabs, AdminTabsRow } from './adminDemoUi';
+import { font } from '../../shared/theme/typography';
 
 const ApprovalCopy = styled.div`
   display: flex;
@@ -30,7 +31,7 @@ const RequestDescription = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.field};
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   overflow-wrap: anywhere;
 `;
 const DisabledValue = styled.div`
@@ -41,7 +42,7 @@ const DisabledValue = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.field};
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const ApprovalTable = styled(Table)`
   min-width: 800px;

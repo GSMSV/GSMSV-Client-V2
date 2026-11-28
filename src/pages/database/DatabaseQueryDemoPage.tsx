@@ -10,6 +10,7 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { DatabaseTab, DatabaseTabs } from './DatabaseTabs';
 import { DemoOnlyGate, Breadcrumb, Card, CardHeader, Heading, PageStack, SectionTitle, Subtitle, Table, TableWrap, Title, TitleGroup, WorkflowLayout } from '../demo-workflows/ui/WorkflowLayout';
+import { font } from '../../shared/theme/typography';
 
 const EditorFrame = styled.div`
   display: flex;
@@ -18,7 +19,7 @@ const EditorFrame = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   outline: 1px solid transparent;
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
   &:focus-within { outline-color: ${({ theme }) => theme.colors.primary}; }
 `;
 const LineNumbers = styled.span`
@@ -44,7 +45,7 @@ const Editor = styled.textarea`
 const QueryHint = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const PageBreadcrumb = styled(Breadcrumb)`
   margin: 0;
@@ -78,14 +79,14 @@ const FooterNote = styled.div`
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const FooterTitle = styled.span`
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
 `;
 const ResultHeading = styled.div`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 // Figma 45 results table column split (id · name · email · created_at).
 const userColumnWidths = ['14%', '40%', '18%', '28%'];

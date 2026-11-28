@@ -12,6 +12,7 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
+import { font } from '../../shared/theme/typography';
 
 const Page = styled.div`
   display: flex;
@@ -29,7 +30,7 @@ const Breadcrumb = styled.button`
   border: 0;
   background: transparent;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
   cursor: pointer;
   &:hover { color: ${({ theme }) => theme.colors.text}; }
   &:disabled { opacity: 1; cursor: not-allowed; }
@@ -38,11 +39,11 @@ const Breadcrumb = styled.button`
 const Heading = styled.section`display: flex; flex-direction: column; gap: 8px; width: 100%;`;
 const Title = styled.h1`
   margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 const Subtitle = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 const Summary = styled.section`
   display: flex; align-items: stretch; gap: 16px; width: 100%;
@@ -55,13 +56,13 @@ const FlexibleUsageCard = styled(UsageCard)`
 const Section = styled.section`display: flex; flex-direction: column; gap: 16px; width: 100%;`;
 const SectionTitle = styled.h2`
   margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 const Card = styled.section`display: flex; width: 100%; flex-direction: column; gap: 16px; padding: 24px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};`;
 const NotFoundHeader = styled.div`display: flex; align-items: center; gap: 12px; color: ${({ theme }) => theme.colors.primary};`;
 const NotFoundTitle = styled.h2`
   margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 const InfoRow = styled.div`
   display: flex; min-height: 44px; align-items: center; gap: 16px; width: 100%;
@@ -75,28 +76,28 @@ const InfoActions = styled.div`
 `;
 const Label = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 const PlainValue = styled.span`
   overflow-wrap: anywhere; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const EditorHeader = styled.div`
   display: flex; align-items: center; gap: 12px; color: ${({ theme }) => theme.colors.primary};
 `;
 const Code = styled.div`
   display: flex; gap: 16px; overflow-x: auto; padding: 16px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.sidebar}; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 `;
 const LineNumbers = styled.span`flex: 0 0 28px; color: ${({ theme }) => theme.colors.faint}; white-space: pre; user-select: none;`;
 const CodeLines = styled.code`min-width: 0; flex: 1 1 auto; font: inherit; white-space: pre;`;
 const CodeHelp = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const HelpText = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const ActionRow = styled.div`display: flex; justify-content: flex-end;`;
 const TallErrorCard = styled(ErrorCard)`height: 276px;`;

@@ -5,6 +5,7 @@ import type { DemoProfile } from '../../../../entities/profile';
 import { Button } from '../../../../shared/ui/controls';
 import { Octicon } from '../../../../shared/ui/icons';
 import { AccountDialog, DialogCopy } from './AccountDialog';
+import { font } from '../../../../shared/theme/typography';
 
 const ConnectionRow = styled.div`
   display: flex;
@@ -26,11 +27,11 @@ const ConnectionCopy = styled.div`
   flex: 1;
   flex-direction: column;
   gap: ${({ theme }) => theme.space[4]}px;
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
 
   span:first-child {
     color: ${({ theme }) => theme.colors.faint};
-    font: ${({ theme: { typography: { label } } }) => `${label.weight} ${label.size}px/${label.lineHeight}px ${label.family}`}, sans-serif;
+    ${font('label')}
   }
 `;
 
