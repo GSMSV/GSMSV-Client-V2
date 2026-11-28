@@ -1,6 +1,3 @@
-/** 앱이 끝내 화면을 그리지 못해도 오래된 정적 마크업이 계속 남지 않게, 이 시간이 지나면 걷어 낸다. */
-const prerenderSafetyTimeoutMs = 10_000;
-
 /**
  * /docs는 빌드 시 프리렌더한 HTML(scripts/prerender.mjs)로 내려온다. 정적 마크업은 빈 #root 바로 앞의
  * #prerender에 있고, CSS는 <head>의 <style data-prerender-style>에 있다. 앱 쪽에서는 지금과 똑같이
@@ -12,6 +9,8 @@ const prerenderSafetyTimeoutMs = 10_000;
  * - #root에 글자가 생기는(화면 코드가 도착해 실제 내용이 그려진) 첫 변경에서 #prerender와 프리렌더 CSS를
  *   지운다. MutationObserver 콜백은 React 커밋 직후 마이크로태스크로 실행되어 다음 페인트 전에 끝나므로,
  *   빈 화면이나 두 화면이 겹친 상태가 그려지지 않는다.
+ * - 시간 제한으로 먼저 걷어 내지 않는다. 앱이 늦게 뜨면 그동안 정적 문서가 그대로 보이는 편이 빈 화면보다
+ *   낫고, 앱이 오류 화면을 그려도 #root에 글자가 생기므로 그때 넘어간다.
  */
 export function handOffPrerenderedPage(container: HTMLElement) {
   document.querySelectorAll<HTMLElement>('[data-prerender-default]').forEach(element => {
@@ -25,14 +24,10 @@ export function handOffPrerenderedPage(container: HTMLElement) {
   if (!prerendered) return;
 
   const observer = new MutationObserver(() => {
-    if (container.textContent?.trim()) discard();
-  });
-  const timer = window.setTimeout(discard, prerenderSafetyTimeoutMs);
-  function discard() {
+    if (!container.textContent?.trim()) return;
     observer.disconnect();
-    window.clearTimeout(timer);
-    prerendered?.remove();
+    prerendered.remove();
     document.querySelectorAll('style[data-prerender-style]').forEach(style => style.remove());
-  }
+  });
   observer.observe(container, { childList: true, subtree: true, characterData: true });
 }
