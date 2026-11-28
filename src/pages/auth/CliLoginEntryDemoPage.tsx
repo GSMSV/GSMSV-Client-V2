@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getDemoCliRequest, getDemoCliRequestByCode, isDemoCliRequestExpired, normalizeCliCode, reissueDemoCliRequest } from '../../entities/demo-workflows';
-import { isDemoMode } from '../../shared/demo';
+import { isDemoMode, isDemoStateKey } from '../../shared/demo';
 import { Button, TextField } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { CliLoginFrame } from './CliLoginFrame';
@@ -45,7 +45,7 @@ export function CliCodeForm({ initialCode = '', initialError = '' }: { initialCo
 
   useEffect(() => {
     function sync(event: StorageEvent) {
-      if (!event.key || event.key === 'gsmsv.demo.state.v1.auth.cliRequest') {
+      if (!event.key || isDemoStateKey(event.key, 'auth.cliRequest')) {
         setRequest(getDemoCliRequest());
         setNow(Date.now());
       }
