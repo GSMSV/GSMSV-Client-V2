@@ -6,6 +6,7 @@ import { getSessionUser } from '../entities/session';
 import { isDemoMode } from '../shared/demo';
 import { ensureWorkspaceSession } from '../shared/demo/model/ensureWorkspaceSession';
 import { GlobalStateDialogs } from '../widgets/student-shell';
+import { useRouteFocus } from '../shared/lib';
 
 const DesignSystemPage = lazy(() => import('../pages/design-system/DesignSystemPage'));
 const PersonalResourcesPage = lazy(() => import('../pages/home/PersonalResourcesPage'));
@@ -241,6 +242,7 @@ const routes: RouteObject[] = [
 ];
 
 function AppRoot() {
+  useRouteFocus();
   return (
     <>
       <Outlet />
