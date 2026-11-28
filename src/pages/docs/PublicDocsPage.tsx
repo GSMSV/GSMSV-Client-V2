@@ -300,6 +300,8 @@ export default function PublicDocsPage() {
 
   return (
     <Screen>
+      <title>이용 안내 · GSMSV</title>
+      <meta name="description" content="GSMSV VM SSH 접속 방법, 자원 사용 정책, 자주 묻는 질문을 안내합니다." />
       <Header>
         <HeaderLeft>
           <Brand href="/" aria-label="GSM SV 홈"><BrandLogo src="/assets/gsmsv-logo.svg" alt="" /><BrandName>GSM SV</BrandName></Brand>

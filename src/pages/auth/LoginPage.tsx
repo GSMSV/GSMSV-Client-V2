@@ -235,6 +235,7 @@ export function LoginPage() {
 
   return (
     <Screen>
+      <title>로그인 · GSMSV</title>
       <IntroductionPanel aria-hidden="true" />
       <BrandMark src="/assets/gsmsv-logo.svg" alt="" aria-hidden="true" />
       <Content aria-labelledby="login-title">

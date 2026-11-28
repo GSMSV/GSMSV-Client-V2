@@ -1,0 +1,6 @@
+# 공개 안내 페이지만 색인합니다. 나머지는 로그인 후 쓰는 콘솔 화면입니다.
+User-agent: *
+Allow: /docs
+Allow: /status
+Allow: /llms.txt
+Disallow: /
