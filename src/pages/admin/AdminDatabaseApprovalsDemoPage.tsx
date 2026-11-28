@@ -12,7 +12,7 @@ import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoP
 import { Alert, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { AdminCount, AdminCriteria, AdminSegment, AdminSegmented, AdminStat, AdminStats, AdminStatusText, AdminTab, AdminTabs, AdminTabsRow } from './adminDemoUi';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const ApprovalCopy = styled.div`
   display: flex;

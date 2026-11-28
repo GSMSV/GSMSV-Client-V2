@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { Button, NavigationItem } from '../../shared/ui/controls';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 /**
  * Figma 14-02/14-03, 15-05/15-06 … 50-02/50-03: 머리글과 탭은 그대로 두고

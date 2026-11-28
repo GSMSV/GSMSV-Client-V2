@@ -13,7 +13,7 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { extendApp } from '../../features/app/view-app/api/extendApp';
 import { getApp, type AppDetail, type AppEnvironment } from '../../features/app/view-app/api/getApp';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Page = styled.div`
   display: flex;

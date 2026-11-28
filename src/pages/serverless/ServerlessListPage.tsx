@@ -10,7 +10,7 @@ import { ServerlessShell } from '../../widgets/serverless-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { ServerlessFunctionLimitDialog } from './ServerlessFunctionLimitDialog';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Page = styled.div`
   box-sizing: border-box;

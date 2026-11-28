@@ -13,7 +13,7 @@ import { Actions, Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, DetailTab
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { describeDemoVmTeamRoles, findDeletedDemoVm, formatKoreanDemoDate } from './vmDemoHelpers';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Heading = styled.div`
   display: flex;

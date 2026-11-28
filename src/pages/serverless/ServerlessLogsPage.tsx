@@ -6,7 +6,7 @@ import { Banner } from '../../shared/ui/feedback';
 import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../shared/ui/icons';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export type ServerlessLogsTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
 export type ServerlessRunResult = 'success' | 'failure' | 'timeout';

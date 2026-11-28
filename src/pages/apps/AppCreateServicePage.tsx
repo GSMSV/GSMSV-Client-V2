@@ -11,7 +11,7 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 type DemoServiceModules = {
   team: typeof import('../../entities/team/demo');

@@ -5,7 +5,7 @@ import { Banner, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { isDemoFixtureMode } from '../../shared/demo';
 import { ServerlessStateCard, StateCopy, StateField, StateFieldError, StateFieldLabel, StateFieldValue } from './ServerlessStateCard';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export type ServerlessRuntime = 'javascript' | 'typescript' | 'python';
 

@@ -8,7 +8,7 @@ import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Page = styled.div`
   display: flex;

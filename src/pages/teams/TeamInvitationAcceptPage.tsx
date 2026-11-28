@@ -9,7 +9,7 @@ import { getApiUrl } from '../../shared/api';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Screen = styled.main`
   display: flex;

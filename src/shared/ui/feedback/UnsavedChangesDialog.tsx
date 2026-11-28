@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { Button } from '../controls';
 import { Octicon } from '../icons';
 import { ModalSurface } from './ModalSurface';
-import { font } from '../../theme/typography';
+import { font } from '../../theme';
 
 const Panel = styled.div`
   display: flex;

@@ -8,7 +8,7 @@ import { Octicon } from '../../../shared/ui/icons';
 import { ResourceSearchPanel } from '../../../features/global-resource-search';
 import { NotificationPanel } from '../../notification-panel';
 import { StudentProfile } from './StudentProfile';
-import { font } from '../../../shared/theme/typography';
+import { font } from '../../../shared/theme';
 
 const Header = styled.header<{ $showBottomBorder: boolean }>`
   display: flex;

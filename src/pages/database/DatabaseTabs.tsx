@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 // Figma "Navigation / default · active" (URL tabs on Database 44–47).
 export const DatabaseTabs = styled.nav`

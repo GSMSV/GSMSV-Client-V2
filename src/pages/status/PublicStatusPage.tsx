@@ -7,7 +7,7 @@ import { isDemoMode } from '../../shared/demo/model/demoMode';
 import { Button } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const AUTO_REFRESH_INTERVAL_MS = 60_000;
 

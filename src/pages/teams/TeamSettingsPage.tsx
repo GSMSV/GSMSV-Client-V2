@@ -15,7 +15,7 @@ import type { TeamMember } from '../../entities/team';
 import { isDemoFixtureMode, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { AccountDialog, DialogCopy } from '../../features/settings/demo-account/ui/AccountDialog';
 import { getDemoDisbandResources } from '../../features/settings/demo-account/model/approveTeamDisband';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const TransferDemoTeamLeader = lazy(() => import('../../features/settings/demo-account/ui/DemoTeamWithdrawalActions').then(module => ({ default: module.TransferDemoTeamLeader })));
 const DemoTeamDisbandRequest = lazy(() => import('../../features/settings/demo-account/ui/DemoTeamWithdrawalActions').then(module => ({ default: module.DemoTeamDisbandRequest })));

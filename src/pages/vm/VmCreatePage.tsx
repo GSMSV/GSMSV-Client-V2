@@ -15,7 +15,7 @@ import {
   Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, Fact, FactLabel, FactValue, Field, Hint, InlineFact,
   Input, OsSelector, PrimaryButton, Row, Stack, Surface, SurfaceTitle, Textarea, Title,
 } from './VmDemoPrimitives';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Steps = styled.nav`
   display: flex;

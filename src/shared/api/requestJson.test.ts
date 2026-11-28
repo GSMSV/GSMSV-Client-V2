@@ -8,7 +8,7 @@ function json(status: number, body: unknown) {
 }
 
 let handler: Handler;
-const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => Promise.resolve(handler(String(input), init ?? {})));
+const fetchMock = vi.fn<typeof fetch>((input: RequestInfo | URL, init?: RequestInit) => Promise.resolve(handler(String(input), init ?? {})));
 
 beforeEach(() => {
   fetchMock.mockClear();

@@ -10,7 +10,7 @@ import { Banner, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { AdminStat, AdminStats } from './adminDemoUi';
 import { Alert, Card, CardHeader, Field, Heading, Hint, Input, Muted, PageStack, SectionTitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const InfoGrid = styled.div`
   display: grid;

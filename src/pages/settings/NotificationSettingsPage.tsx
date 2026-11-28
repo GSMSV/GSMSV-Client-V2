@@ -9,7 +9,7 @@ import { NotificationSettingsPanel } from '../../features/settings/notification-
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { UnsavedChangesDialog } from '../../shared/ui/feedback';
 import { logout } from '../../features/auth/logout/api/logout';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Page = styled.div`
   display: flex;
