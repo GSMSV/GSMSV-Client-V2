@@ -3,3 +3,5 @@ dist/
 *.local
 .env*
 !.env.example
+test-results/
+playwright-report/

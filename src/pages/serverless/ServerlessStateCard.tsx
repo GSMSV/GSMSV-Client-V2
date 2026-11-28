@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export type ServerlessStateTone = 'primary' | 'warning' | 'danger';
 

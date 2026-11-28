@@ -7,7 +7,7 @@ import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { Breadcrumb, DemoPage, DemoShell, FactValue, Heading, Hint, Row, StatusText, Surface, SurfaceTitle, Table, TableWrap } from './VmDemoPrimitives';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Title = styled.h1`
   margin: 0;

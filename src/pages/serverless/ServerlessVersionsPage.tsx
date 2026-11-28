@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { Button, NavigationItem } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export type ServerlessVersionTab = '코드' | '버전' | 'Trigger' | '환경변수' | '테스트' | 'Logs';
 

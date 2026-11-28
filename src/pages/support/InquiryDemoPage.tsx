@@ -7,7 +7,7 @@ import { Button } from '../../shared/ui/controls';
 import { ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Badge, Breadcrumb as WorkflowBreadcrumb, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Select, Subtitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 
 const Breadcrumb = styled(WorkflowBreadcrumb)`

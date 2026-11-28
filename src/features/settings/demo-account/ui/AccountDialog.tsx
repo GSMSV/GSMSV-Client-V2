@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { ModalSurface } from '../../../../shared/ui/feedback/ModalSurface';
 import { Octicon, type OcticonName } from '../../../../shared/ui/icons';
-import { font } from '../../../../shared/theme/typography';
+import { font } from '../../../../shared/theme';
 
 const Panel = styled.div<{ $wide: boolean }>`
   display: flex;

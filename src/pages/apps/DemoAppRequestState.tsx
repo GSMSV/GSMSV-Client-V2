@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { simulateDemoRequest } from '../../shared/demo';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export type DemoAppRequestStatus = 'loading' | 'error' | 'ready';
 

@@ -12,7 +12,7 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { DeleteConfirmDialog } from '../../shared/ui/feedback/DeleteConfirmDialog';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Page = styled.div`
   display: flex;

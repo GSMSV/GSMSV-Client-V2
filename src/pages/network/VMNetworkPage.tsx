@@ -33,7 +33,7 @@ import { VmUnavailablePage } from '../vm/VmUnavailablePage';
 import { findDeletedDemoVm } from '../vm/vmDemoHelpers';
 import { useOverlayDismiss } from '../vm/useOverlayDismiss';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Page = styled.div`
   display: flex;

@@ -14,7 +14,7 @@ import { mobileNavigationMedia, useResponsiveNavigation } from '../../shared/ui/
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { NotificationPanel } from '../../widgets/notification-panel';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Layout = styled.div`
   display: flex;

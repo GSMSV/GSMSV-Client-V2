@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { formatCronExecution, getNextCronExecution, validateCronExpression, type DemoServerlessTrigger } from '../../../../entities/serverless';
 import { Button, SelectField, TextField } from '../../../../shared/ui/controls';
 import { Octicon } from '../../../../shared/ui/icons';
-import { font } from '../../../../shared/theme/typography';
+import { font } from '../../../../shared/theme';
 
 type TriggerType = DemoServerlessTrigger['type'];
 type TriggerDraft = Omit<DemoServerlessTrigger, 'id'>;

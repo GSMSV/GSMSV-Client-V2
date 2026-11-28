@@ -8,7 +8,7 @@ import { isDemoMode } from '../../../shared/demo';
 import { logout } from '../../../features/auth/logout/api/logout';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
-import { font } from '../../../shared/theme/typography';
+import { font } from '../../../shared/theme';
 
 const Profile = styled.div`
   position: relative;

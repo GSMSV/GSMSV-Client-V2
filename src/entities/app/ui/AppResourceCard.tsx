@@ -3,7 +3,7 @@ import { getAppStatusDisplay } from '../model/getAppStatusDisplay';
 import type { AppListItem } from '../model/types';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
-import { font } from '../../../shared/theme/typography';
+import { font } from '../../../shared/theme';
 
 const Card = styled.article<{ $demo: boolean }>`
   display: flex;

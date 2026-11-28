@@ -6,7 +6,7 @@ import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { isDemoMode } from '../../shared/demo';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { listDemoTeams } from '../../entities/team/demo';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export const DemoPage = styled.div`
   display: flex;
