@@ -9,7 +9,7 @@ import { NotificationSettingsPanel } from '../../features/settings/notification-
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { UnsavedChangesDialog } from '../../shared/ui/feedback';
 import { logout } from '../../features/auth/logout/api/logout';
-import { font } from '../../shared/theme';
+import { Caption, Description, PageTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -24,28 +24,10 @@ const Page = styled.div`
   }
 `;
 
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const TitleBlock = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
@@ -158,9 +140,9 @@ export default function NotificationSettingsPage() {
       onLogoutRequest={requestLogout}
     >
       <Page>
-        <Breadcrumb>설정 / 알림 설정</Breadcrumb>
+        <Caption>설정 / 알림 설정</Caption>
         <TitleBlock>
-          <Title>알림 설정</Title>
+          <PageTitle>알림 설정</PageTitle>
           <Description>계약된 알림 그룹의 이메일 및 Discord 수신 여부를 관리합니다.</Description>
         </TitleBlock>
         <NotificationSettingsPanel showChannelBanner disabled={logoutPending} onUnsavedInputChange={setHasChanges} />

@@ -8,6 +8,7 @@ import { Button } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
+import { Caption, Lead, PageTitle, TitleGroup, TitleGroup as NoticeCopy } from '../../shared/ui/typography';
 
 const AUTO_REFRESH_INTERVAL_MS = 60_000;
 
@@ -85,18 +86,6 @@ const Heading = styled.header`
   gap: 8px;
 `;
 
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
-`;
-
 const Panel = styled.section`
   display: flex;
   width: 100%;
@@ -154,7 +143,6 @@ const NoticeIcon = styled.span<{ $tone: 'warning' | 'surface' }>`
   color: ${({ theme, $tone }) => $tone === 'warning' ? theme.colors.warning : theme.colors.muted};
 `;
 
-const NoticeCopy = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
 const NoticeTitle = styled.strong<{ $tone: 'warning' | 'surface' }>`
   color: ${({ theme, $tone }) => $tone === 'warning' ? theme.colors.warning : theme.colors.text};
   font: 500 14px/20px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
@@ -222,7 +210,6 @@ const IncidentIcon = styled.span<{ $ongoing?: boolean }>`
   align-self: center;
   color: ${({ theme, $ongoing }) => $ongoing ? theme.colors.warning : theme.colors.muted};
 `;
-const IncidentCopy = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
 const IncidentTitle = styled.strong`
   color: ${({ theme }) => theme.colors.text};
   font: 500 14px/20px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
@@ -232,12 +219,6 @@ const IncidentDescription = styled.span`
   ${font('bodySmall')}
 `;
 const IncidentDate = styled.span`
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
-const Footer = styled.p`
-  margin: 0;
   color: ${({ theme }) => theme.colors.faint};
   ${font('caption')}
 `;
@@ -367,10 +348,10 @@ export default function PublicStatusPage() {
       <Content>
         <CenterColumn>
           <Heading>
-            <Title>GSM SV 서비스 상태</Title>
-            <Subtitle>
+            <PageTitle>GSM SV 서비스 상태</PageTitle>
+            <Lead>
               {demoMode ? '2026.09.30 14:32 기준 · 1분마다 갱신됩니다' : health.checkedAt ? `${formatCheckedAt(health.checkedAt)} 기준 · 1분마다 갱신됩니다` : 'API 상태를 확인합니다. · 1분마다 갱신됩니다'}
-            </Subtitle>
+            </Lead>
           </Heading>
 
           {demoScenario ? <Banner
@@ -425,14 +406,14 @@ export default function PublicStatusPage() {
             <IncidentList>
               {demoMode && demoData ? demoData.incidents.map(incident => <IncidentRow key={incident.title}>
                 <IncidentIcon $ongoing={incident.ongoing} aria-hidden="true"><Octicon name={incident.icon} size={20} /></IncidentIcon>
-                <IncidentCopy><IncidentTitle>{incident.title}</IncidentTitle><IncidentDescription>{incident.description}</IncidentDescription><IncidentDate>{incident.date}</IncidentDate></IncidentCopy>
+                <TitleGroup><IncidentTitle>{incident.title}</IncidentTitle><IncidentDescription>{incident.description}</IncidentDescription><IncidentDate>{incident.date}</IncidentDate></TitleGroup>
               </IncidentRow>) : <IncidentRow>
-                <IncidentCopy><IncidentTitle>이력 데이터를 확인할 수 없습니다</IncidentTitle><IncidentDescription>장애·점검 이력 API가 아직 연결되지 않았습니다.</IncidentDescription></IncidentCopy>
+                <TitleGroup><IncidentTitle>이력 데이터를 확인할 수 없습니다</IncidentTitle><IncidentDescription>장애·점검 이력 API가 아직 연결되지 않았습니다.</IncidentDescription></TitleGroup>
               </IncidentRow>}
             </IncidentList>
           </Panel>
 
-          <Footer>이 페이지는 GSM SV와 분리된 서버에서 운영됩니다. 장애 소식은 GSM SV Discord 공지 채널에서도 알립니다.</Footer>
+          <Caption>이 페이지는 GSM SV와 분리된 서버에서 운영됩니다. 장애 소식은 GSM SV Discord 공지 채널에서도 알립니다.</Caption>
         </CenterColumn>
       </Content>
     </Screen>

@@ -11,12 +11,7 @@ import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
 import { font } from '../../shared/theme';
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
+import { PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const StatusLine = styled.p`
   margin: 4px 0 0;
@@ -55,12 +50,6 @@ const Percent = styled.span`
 
 const MetricCardWide = styled(MetricCard)`
   min-height: 338px;
-`;
-
-const MetricHeading = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const GraphLine = styled.polyline`
@@ -215,7 +204,7 @@ export function VmMonitoringPage() {
   return <DemoShell activeItem="home" scopeLabel={vm.owner === 'team' ? `${teamName} · 일반 팀원` : '내 Resources'} teamScopeId={routeTeamId} userName={vm.owner === 'team' ? '윤채원' : '김지민'}>
     <DemoPage>
       <Breadcrumb>{vm.owner === 'team' ? `${teamName} / 팀 Resources` : '워크스페이스 / 내 Resources'}</Breadcrumb>
-      <Heading><div><Title>{vm.name}</Title><StatusLine><StatusText $status={vm.status}>{vm.status === 'running' ? '실행 중' : vm.status === 'queued' ? '생성 대기 중' : '정지됨'}</StatusText> · Resource 사용 기록</StatusLine></div></Heading>
+      <Heading><div><PageTitle>{vm.name}</PageTitle><StatusLine><StatusText $status={vm.status}>{vm.status === 'running' ? '실행 중' : vm.status === 'queued' ? '생성 대기 중' : '정지됨'}</StatusText> · Resource 사용 기록</StatusLine></div></Heading>
       <DetailTabs vmId={vm.id} active="Monitoring" teamId={vm.teamId} networkVmGrn={vm.grn} actions={<RangeButtons>
         {(['6시간', '24시간'] as const).map(value => <Button key={value} variant={range === value ? 'primary' : 'secondary'} icon={range === value ? <Octicon name="clock" /> : undefined} onClick={() => setRange(value)}>{value}</Button>)}
         <Button variant="secondary" icon={<Octicon name="sync" />} onClick={reloadHistory}>새로고침</Button>
@@ -230,10 +219,10 @@ export function VmMonitoringPage() {
       </BannerCopy><Button variant="secondary" icon={<Octicon name="sync" />} onClick={reloadHistory}>기록 다시 불러오기</Button><Button variant="primary" disabled={!canStart} title={!canStart ? '팀장 또는 DevOps만, 만료되지 않은 VM을 시작할 수 있습니다.' : undefined} icon={<Octicon name="play" />} onClick={startVm}>VM 시작</Button></Banner>}
       {notice && <Hint role="status">{notice}</Hint>}
       {vm.status === 'queued' ? <Banner><Octicon name="clock" size={20} /><BannerCopy><strong>아직 사용 기록이 없습니다</strong><span>VM이 실행된 뒤 사용 기록을 확인할 수 있습니다.</span></BannerCopy></Banner> : <Grid2>
-        <MetricCardWide><MetricHeading>CPU 사용률</MetricHeading><ValueRow><Value>{sample.cpu + (refresh % 3)}</Value><Percent>%</Percent></ValueRow><ChartGraph range={range} variant="cpu" /><DataGrid><Hint>{sample.interval} · 최대 {sample.cpuMaximum}% · 할당 {vm.cpu} vCPU</Hint></DataGrid></MetricCardWide>
-        <MetricCardWide><MetricHeading>메모리 사용률</MetricHeading><ValueRow><Value>{sample.memory}</Value><Percent>%</Percent></ValueRow><ChartGraph range={range} variant="memory" /><DataGrid><Hint>현재 {sample.memoryGb.toFixed(2)} GB / {vm.memory} GB · 최대 {sample.memoryMaximum}%</Hint></DataGrid></MetricCardWide>
-        <MetricCardWide><MetricHeading>Network</MetricHeading><ValueRow><Value>{sample.network}</Value><Percent>MB/s</Percent></ValueRow><ChartGraph range={range} variant="network" /><DataGrid><Hint>수신 {sample.receive} MB/s · 송신 {sample.send} MB/s · Network 전송량</Hint></DataGrid></MetricCardWide>
-        <MetricCardWide><MetricHeading>디스크 I/O</MetricHeading><ValueRow><Value>{sample.disk}</Value><Percent>MB/s</Percent></ValueRow><ChartGraph range={range} variant="disk" /><DataGrid><Hint>읽기 {sample.read} MB/s · 쓰기 {sample.write} MB/s · 디스크 처리량</Hint></DataGrid></MetricCardWide>
+        <MetricCardWide><SectionTitle>CPU 사용률</SectionTitle><ValueRow><Value>{sample.cpu + (refresh % 3)}</Value><Percent>%</Percent></ValueRow><ChartGraph range={range} variant="cpu" /><DataGrid><Hint>{sample.interval} · 최대 {sample.cpuMaximum}% · 할당 {vm.cpu} vCPU</Hint></DataGrid></MetricCardWide>
+        <MetricCardWide><SectionTitle>메모리 사용률</SectionTitle><ValueRow><Value>{sample.memory}</Value><Percent>%</Percent></ValueRow><ChartGraph range={range} variant="memory" /><DataGrid><Hint>현재 {sample.memoryGb.toFixed(2)} GB / {vm.memory} GB · 최대 {sample.memoryMaximum}%</Hint></DataGrid></MetricCardWide>
+        <MetricCardWide><SectionTitle>Network</SectionTitle><ValueRow><Value>{sample.network}</Value><Percent>MB/s</Percent></ValueRow><ChartGraph range={range} variant="network" /><DataGrid><Hint>수신 {sample.receive} MB/s · 송신 {sample.send} MB/s · Network 전송량</Hint></DataGrid></MetricCardWide>
+        <MetricCardWide><SectionTitle>디스크 I/O</SectionTitle><ValueRow><Value>{sample.disk}</Value><Percent>MB/s</Percent></ValueRow><ChartGraph range={range} variant="disk" /><DataGrid><Hint>읽기 {sample.read} MB/s · 쓰기 {sample.write} MB/s · 디스크 처리량</Hint></DataGrid></MetricCardWide>
       </Grid2>}
       </>}
       <Fact><FactLabel>기록 확인</FactLabel><FactValue>시간은 KST 기준입니다. VM을 정지해도 이전 사용 기록을 확인할 수 있습니다.</FactValue></Fact>

@@ -8,38 +8,13 @@ import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary } from '../../shared/ui/layout/ResourceListLayout';
+import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary } from '../../shared/ui/layout';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { font } from '../../shared/theme';
+import { Breadcrumb, Description, Description as EmptyCopy, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const TEAM_APP_LIMIT = 4;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
-const HeadingCopy = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
 
 const CreateNote = styled.p`
   margin: -12px 0 0;
@@ -60,12 +35,6 @@ const Section = styled.section`
   gap: 16px;
 `;
 
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-`;
-
 const EmptySurface = styled.div`
   display: flex;
   min-height: 180px;
@@ -83,12 +52,6 @@ const EmptySurface = styled.div`
 const EmptyTitle = styled.strong`
   color: ${({ theme }) => theme.colors.text};
   ${font('title')}
-`;
-
-const EmptyCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const ScopeError = styled.p`
@@ -226,10 +189,10 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
       <ResourceListPage>
         <Breadcrumb>{teamScope?.name ?? '팀'} / Apps</Breadcrumb>
         <ResourceListHeading as="section">
-          <HeadingCopy>
-            <Title>Apps</Title>
+          <TitleGroup>
+            <PageTitle>Apps</PageTitle>
             <Description>{teamScope ? `${teamScope.name} 팀에서 관리하는 Apps입니다.` : '팀 Apps를 불러오고 있습니다.'}</Description>
-          </HeadingCopy>
+          </TitleGroup>
           <Button variant="primary" icon={<Octicon name="plus" size={16} />} disabled={!team.value || (team.value.status !== 'approved' && !(demoMode && team.value.status === 'pending')) || (demoMode && team.value.my_role === 'member') || apps.loading || apps.error || !apps.value || appCount >= TEAM_APP_LIMIT} onClick={() => navigate(`/teams/${encodeURIComponent(teamId)}/apps/new`)} title={team.value && team.value.status !== 'approved' ? '팀이 승인되면 앱을 만들 수 있어요' : appCount >= TEAM_APP_LIMIT ? '팀 Apps 생성 한도에 도달했습니다.' : undefined}>새 앱</Button>
         </ResourceListHeading>
         {team.value && team.value.status !== 'approved' && <CreateNote role="note">팀이 승인되면 앱을 만들 수 있어요</CreateNote>}

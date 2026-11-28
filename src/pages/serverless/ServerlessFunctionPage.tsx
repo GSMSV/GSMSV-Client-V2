@@ -6,6 +6,8 @@ import { Button, NavigationItem, SegmentedControl, Switch } from '../../shared/u
 import { Octicon } from '../../shared/ui/icons';
 import type { ServerlessRuntime } from './ServerlessCreatePage';
 import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Caption, Caption as RuntimeHelp, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessFunctionTab = '코드' | '버전' | 'Trigger' | '환경변수' | '테스트' | 'Logs';
 
@@ -62,39 +64,11 @@ const defaultCode = `export default async function handler(request, env) {
 
 const tabs: ServerlessFunctionTab[] = ['코드', '버전', 'Trigger', '환경변수', '테스트', 'Logs'];
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
   align-items: flex-end;
   gap: 24px;
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
 `;
 
 const Title = styled.h1`
@@ -104,12 +78,6 @@ const Title = styled.h1`
   ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const TabsRow = styled.div`
@@ -197,12 +165,6 @@ const Control = styled.div`
   [role='radio'] { border-radius: ${({ theme }) => theme.radii.base}px; }
 `;
 
-const RuntimeHelp = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const ToggleRow = styled.div`
   display: flex;
   min-height: 40px;
@@ -222,24 +184,12 @@ const ToggleTitle = styled.strong`
   ${font('label')}
 `;
 
-const ToggleDescription = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const EditorHeader = styled.div`
   display: flex;
   min-height: 42px;
   align-items: center;
   gap: 12px;
   color: ${({ theme }) => theme.colors.primary};
-`;
-
-const EditorTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const CodeEditor = styled.div`
@@ -398,12 +348,12 @@ export function ServerlessFunctionPage({
   };
 
   return (
-    <Page data-node-id="52:3378">
+    <PageContainer data-node-id="52:3378">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title title={name}>{name}</Title>
-          <Description>{description}</Description>
+          <Lead>{description}</Lead>
         </TitleGroup>
       </Heading>
 
@@ -500,7 +450,7 @@ export function ServerlessFunctionPage({
         <ToggleRow>
           <ToggleCopy>
             <ToggleTitle>함수 활성화</ToggleTitle>
-            <ToggleDescription>끄면 HTTP 호출 · 예약 실행 · 수동 실행이 모두 멈춥니다.</ToggleDescription>
+            <Caption>끄면 HTTP 호출 · 예약 실행 · 수동 실행이 모두 멈춥니다.</Caption>
           </ToggleCopy>
           <Switch label="" ariaLabel="함수 활성화" checked={active} disabled={!onToggleActive} onChange={toggleActive} />
         </ToggleRow>
@@ -509,7 +459,7 @@ export function ServerlessFunctionPage({
       <Panel aria-labelledby="code-editor-title">
         <EditorHeader>
           <Octicon name="code" size={16} aria-hidden="true" />
-          <EditorTitle id="code-editor-title">{runtime === 'python' ? 'main.py' : runtime === 'typescript' ? 'index.ts' : 'index.js'}</EditorTitle>
+          <SectionTitle id="code-editor-title">{runtime === 'python' ? 'main.py' : runtime === 'typescript' ? 'index.ts' : 'index.js'}</SectionTitle>
         </EditorHeader>
         <CodeEditor>
           <LineNumbers aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')}</LineNumbers>
@@ -558,6 +508,6 @@ export function ServerlessFunctionPage({
           confirmDisabled={!onDelete}
         />
       </DeleteOverlay>}
-    </Page>
+    </PageContainer>
   );
 }

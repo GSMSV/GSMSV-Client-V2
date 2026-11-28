@@ -33,6 +33,7 @@ import {
   StudentShell,
   type StudentNavigationKey,
 } from "../../widgets/student-shell";
+import { TitleGroup } from '../../shared/ui/typography';
 
 const Page = styled.div`
   box-sizing: border-box;
@@ -70,12 +71,6 @@ const Heading = styled.header`
     flex-direction: column;
     gap: 12px;
   }
-`;
-const TitleBlock = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
 `;
 const Title = styled.h1`
   margin: 0;
@@ -561,12 +556,12 @@ export function DemoAppOverviewPage() {
       <Page>
         <Breadcrumb>Apps</Breadcrumb>
         <Heading>
-          <TitleBlock>
+          <TitleGroup>
             <PageTitle>{app.name}</PageTitle>
             <Subtitle>
               {app.repository} · {app.branch}
             </Subtitle>
-          </TitleBlock>
+          </TitleGroup>
         </Heading>
         <Tabs>
           <Tab $active>개요</Tab>
@@ -872,12 +867,12 @@ export function DemoAppSettingsPage() {
       <Page>
         <Breadcrumb>Apps</Breadcrumb>
         <Heading>
-          <TitleBlock>
+          <TitleGroup>
             <PageTitle>{app.name}</PageTitle>
             <Subtitle>
               {app.repository} · {app.branch}
             </Subtitle>
-          </TitleBlock>
+          </TitleGroup>
         </Heading>
         <Tabs>
           <Tab
@@ -1177,12 +1172,12 @@ export function DemoAddServicePage() {
       <Page>
         <Breadcrumb>Apps / {app.name}</Breadcrumb>
         <Heading>
-          <TitleBlock>
+          <TitleGroup>
             <Title>서비스 추가</Title>
             <Subtitle>
               {app.repository} · {app.branch}
             </Subtitle>
-          </TitleBlock>
+          </TitleGroup>
         </Heading>
         <ServiceActions>
           <Button

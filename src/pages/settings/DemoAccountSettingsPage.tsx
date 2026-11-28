@@ -13,6 +13,7 @@ import { Octicon } from '../../shared/ui/icons';
 import { NotificationSettingsPanel } from '../../features/settings/notification-settings';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
+import { Caption } from '../../shared/ui/typography';
 
 const Content = styled.div`border-top: 1px solid ${({ theme }) => theme.colors.border};`;
 const Page = styled.div`
@@ -27,11 +28,6 @@ const Page = styled.div`
   @media (max-width: 600px) {
     padding: 24px 16px;
   }
-`;
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 const PageHeading = styled.header`display: flex; flex-direction: column; gap: ${({ theme }) => theme.space[8]}px;`;
 const Title = styled.h1`
@@ -267,7 +263,7 @@ export default function DemoAccountSettingsPage() {
   >
     <Content>
       <Page>
-        <Breadcrumb>설정</Breadcrumb>
+        <Caption>설정</Caption>
         <PageHeading><Title>계정 설정</Title><Intro>DataGSM 계정 정보와 프로필 사진을 확인하세요.</Intro></PageHeading>
         {loadStatus !== 'ready' ? <>
           <SettingsStateCard status={loadStatus} height={150} compact onRetry={retryLoad} />

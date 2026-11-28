@@ -8,6 +8,7 @@ import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { prepareDemoFirstVisit } from '../demo/prepareDemoFirstVisit';
 import { font } from '../../shared/theme';
+import { Breadcrumb, SectionTitle } from '../../shared/ui/typography';
 
 const Screen = styled.main`
   position: relative;
@@ -105,12 +106,6 @@ const RoleCard = styled.section`
   @media (max-width: 480px) { padding: 20px 16px; }
 `;
 
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-`;
-
 const RoleOption = styled.div`
   display: grid;
   width: 100%;
@@ -150,13 +145,6 @@ const RoleDescription = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
   ${font('bodySmall')}
-`;
-
-const LastUsed = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const RoleActions = styled.div`
@@ -237,13 +225,13 @@ export default function RoleSelectionDemoPage() {
         </Heading>
 
         <RoleCard aria-labelledby="role-card-title">
-          <CardTitle id="role-card-title">내 역할</CardTitle>
+          <SectionTitle id="role-card-title">내 역할</SectionTitle>
           <RoleOption>
             <RoleIcon aria-hidden="true"><Octicon name="person" size={20} /></RoleIcon>
             <RoleContent>
               <RoleName>일반 사용자</RoleName>
               <RoleDescription>개인 VM과 Serverless 함수를 만들고 관리합니다.</RoleDescription>
-              {lastRole === 'user' && <LastUsed>마지막으로 사용한 역할</LastUsed>}
+              {lastRole === 'user' && <Breadcrumb>마지막으로 사용한 역할</Breadcrumb>}
               <RoleActions>
                 <RoleButton
                   $width={selectedRole === 'user' ? 93 : 160}
@@ -266,7 +254,7 @@ export default function RoleSelectionDemoPage() {
             <RoleContent>
               <RoleName>관리자</RoleName>
               <RoleDescription>인프라와 전체 VM, 팀 승인과 문의를 관리합니다.</RoleDescription>
-              {lastRole === 'admin' && <LastUsed>마지막으로 사용한 역할</LastUsed>}
+              {lastRole === 'admin' && <Breadcrumb>마지막으로 사용한 역할</Breadcrumb>}
               <RoleActions>
                 <RoleButton
                   $width={selectedRole === 'admin' ? 93 : 133}

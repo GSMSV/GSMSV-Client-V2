@@ -12,6 +12,7 @@ import { AdminCount, AdminStatusText, AdminTab, AdminTabs, AdminTabsRow } from '
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme';
+import { DialogTitle } from '../../shared/ui/typography';
 
 const OverwritePanel = styled.div`
   box-sizing: border-box;
@@ -20,11 +21,6 @@ const OverwritePanel = styled.div`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-`;
-const OverwriteTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
 `;
 const OverwriteTitleRow = styled.div`
   display: flex;
@@ -219,7 +215,7 @@ export default function AdminInquiriesDemoPage() {
     </>}
     {showOverwrite && selected?.status === '답변 완료' && <ModalSurface labelledBy="inquiry-overwrite-title" onDismiss={() => setShowOverwrite(false)}>
       <OverwritePanel aria-labelledby="inquiry-overwrite-title" aria-describedby="inquiry-overwrite-copy">
-        <OverwriteTitleRow><span aria-hidden="true"><Octicon name="pencil" size={20} /></span><OverwriteTitle id="inquiry-overwrite-title">기존 답변을 덮어쓰시겠습니까?</OverwriteTitle></OverwriteTitleRow>
+        <OverwriteTitleRow><span aria-hidden="true"><Octicon name="pencil" size={20} /></span><DialogTitle id="inquiry-overwrite-title">기존 답변을 덮어쓰시겠습니까?</DialogTitle></OverwriteTitleRow>
         <OverwriteCopy id="inquiry-overwrite-copy">이미 답변한 문의입니다. 새 답변을 등록하면 현재 답변이 바뀝니다. 내용을 확인한 뒤 등록하세요.</OverwriteCopy>
         <Hint>· 이전 답변은 관리자만 볼 수 있게 보관됩니다.</Hint>
         <OverwriteFieldLabel>문의<ExistingQuestion>{selected.title}</ExistingQuestion></OverwriteFieldLabel>

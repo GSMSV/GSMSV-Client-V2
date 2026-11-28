@@ -34,6 +34,7 @@ import { findDeletedDemoVm } from '../vm/vmDemoHelpers';
 import { useOverlayDismiss } from '../vm/useOverlayDismiss';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
+import { DialogTitle, Lead, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -58,18 +59,6 @@ const Heading = styled.section`
   display: flex;
   flex-direction: column;
   gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const Tabs = styled.nav`
@@ -145,12 +134,6 @@ const SectionHeading = styled.div`
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const SectionActions = styled.div`
@@ -289,12 +272,6 @@ const Dialog = styled.section`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
   box-shadow: 0 16px 48px #0006;
-`;
-
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
 `;
 
 const DialogCopy = styled.p`
@@ -769,8 +746,8 @@ export default function VMNetworkPage() {
       <Page>
         <Breadcrumb to={teamId ? `/teams/${encodeURIComponent(teamId)}` : '/'}>{teamId && demoVm?.owner === 'team' ? `${demoVm.teamName ?? '팀'} / 팀 Resources` : '워크스페이스 / 내 Resources'}</Breadcrumb>
         <Heading>
-          <Title>{demoVm?.name ?? 'VM Network'}</Title>
-          <Subtitle>{demoVm ? (demoVm.status === 'running' ? '실행 중 · ' : demoVm.status === 'stopped' ? '정지됨 · ' : '생성 대기 중 · ') : ''}외부 접속과 트래픽 규칙 관리</Subtitle>
+          <PageTitle>{demoVm?.name ?? 'VM Network'}</PageTitle>
+          <Lead>{demoVm ? (demoVm.status === 'running' ? '실행 중 · ' : demoVm.status === 'stopped' ? '정지됨 · ' : '생성 대기 중 · ') : ''}외부 접속과 트래픽 규칙 관리</Lead>
         </Heading>
         <Tabs aria-label="VM navigation">
           <Tab to={demoNavigationAvailable ? resourceBase : fallbackNetworkPath} aria-disabled={!demoNavigationAvailable} title={!demoNavigationAvailable ? 'VM 개요 API 계약이 없어 이 화면은 아직 연결되지 않았습니다.' : undefined} onClick={!demoNavigationAvailable ? event => event.preventDefault() : undefined}>개요</Tab>

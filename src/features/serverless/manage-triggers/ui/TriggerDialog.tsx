@@ -4,6 +4,7 @@ import { formatCronExecution, getNextCronExecution, validateCronExpression, type
 import { Button, SelectField, TextField } from '../../../../shared/ui/controls';
 import { Octicon } from '../../../../shared/ui/icons';
 import { font } from '../../../../shared/theme';
+import { Description } from '../../../../shared/ui/typography';
 
 type TriggerType = DemoServerlessTrigger['type'];
 type TriggerDraft = Omit<DemoServerlessTrigger, 'id'>;
@@ -64,12 +65,6 @@ const Title = styled.h2<{ $error: boolean }>`
   margin: 0;
   color: ${({ theme, $error }) => $error ? theme.colors.danger : theme.colors.text};
   ${font('h2')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const Notes = styled.ul`

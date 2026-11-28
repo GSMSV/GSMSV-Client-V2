@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Octicon, type OcticonName } from '../../../shared/ui/icons';
 import { font } from '../../../shared/theme';
+import { DialogTitle } from '../../../shared/ui/typography';
 
 export type StatePanelTone = 'primary' | 'warning' | 'danger' | 'neutral';
 
@@ -22,12 +23,6 @@ const Heading = styled.div<{ $tone: StatePanelTone }>`
   color: ${({ theme, $tone }) => $tone === 'primary' ? theme.colors.primary : $tone === 'warning' ? theme.colors.warning : $tone === 'danger' ? theme.colors.danger : theme.colors.text};
 
   svg { flex: none; }
-`;
-
-const Title = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
 `;
 
 export const StatePanelCopy = styled.p`
@@ -62,7 +57,7 @@ export function StatePanel({ titleId, icon, tone = 'primary', title, children, a
 }) {
   return (
     <Panel>
-      <Heading $tone={tone}><Octicon name={icon} size={24} aria-hidden="true" /><Title id={titleId}>{title}</Title></Heading>
+      <Heading $tone={tone}><Octicon name={icon} size={24} aria-hidden="true" /><DialogTitle id={titleId}>{title}</DialogTitle></Heading>
       {children}
       {actions && <Actions>{actions}</Actions>}
       {footer}

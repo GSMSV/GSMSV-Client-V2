@@ -11,6 +11,7 @@ import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { ServerlessFunctionLimitDialog } from './ServerlessFunctionLimitDialog';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
 import { font } from '../../shared/theme';
+import { Breadcrumb, Description as Metadata, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const Page = styled.div`
   box-sizing: border-box;
@@ -25,13 +26,6 @@ const Page = styled.div`
   @media (max-width: 600px) { padding: 16px; }
 `;
 
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.div`
   display: flex;
   width: 100%;
@@ -43,25 +37,6 @@ const Heading = styled.div`
     align-items: flex-start;
     flex-wrap: wrap;
   }
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const SummaryRow = styled.section`
@@ -90,12 +65,6 @@ const Section = styled.section`
   width: 100%;
   flex-direction: column;
   gap: 16px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const Cards = styled.div`
@@ -154,12 +123,6 @@ const FunctionName = styled.h3`
 
 const CardDescription = styled.p`
   min-height: 22px;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
-const Metadata = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
   ${font('bodySmall')}
@@ -333,8 +296,8 @@ export default function ServerlessListPage() {
         <Breadcrumb>Serverless</Breadcrumb>
         <Heading>
           <TitleGroup>
-            <Title>Serverless</Title>
-            <Description>서버 관리 없이 필요한 코드를 실행하세요.</Description>
+            <PageTitle>Serverless</PageTitle>
+            <Lead>서버 관리 없이 필요한 코드를 실행하세요.</Lead>
           </TitleGroup>
           <Button
             variant="primary"

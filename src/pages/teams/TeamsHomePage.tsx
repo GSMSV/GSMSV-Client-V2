@@ -17,6 +17,7 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
+import { Breadcrumb, Caption, Lead, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   box-sizing: border-box;
@@ -30,13 +31,6 @@ const Page = styled.div`
 
   @media (max-width: 960px) { padding: 24px; }
   @media (max-width: 600px) { padding: 16px; gap: 20px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const Heading = styled.div`
@@ -58,18 +52,6 @@ const TitleBlock = styled.div`
   flex: 1 1 auto;
   flex-direction: column;
   gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const MemberCount = styled.strong`
@@ -109,12 +91,6 @@ const SectionHeading = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const QuotaRows = styled.div`
@@ -299,12 +275,6 @@ const ServiceCardLabel = styled.div`
 const ServiceCount = styled.strong`
   color: ${({ theme }) => theme.colors.faint};
   ${font('h2')}
-`;
-
-const MutedCaption = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const BottomGrid = styled.div`
@@ -651,7 +621,7 @@ function TeamAppsCard({ teamId }: { teamId: string }) {
     <ServiceCard>
       <ServiceCardLabel><Octicon name="code" size={16} />Apps</ServiceCardLabel>
       <ServiceCount aria-busy={loading}>{count ?? '—'} / —</ServiceCount>
-      <MutedCaption role="status">{loading ? '사용량을 불러오는 중…' : count === null ? '사용량 정보 없음' : '등록된 Apps · 전체 한도 정보 없음'}</MutedCaption>
+      <Caption role="status">{loading ? '사용량을 불러오는 중…' : count === null ? '사용량 정보 없음' : '등록된 Apps · 전체 한도 정보 없음'}</Caption>
     </ServiceCard>
   );
 }
@@ -895,7 +865,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
       <Page>
         <Breadcrumb>{scopeLabel} / 팀 Resources</Breadcrumb>
         <Heading>
-          <TitleBlock><Title>{selectedSummary?.name ?? '팀'}</Title><Subtitle>팀 Resources · 팀원 정보를 불러오는 중입니다</Subtitle></TitleBlock>
+          <TitleBlock><PageTitle>{selectedSummary?.name ?? '팀'}</PageTitle><Lead>팀 Resources · 팀원 정보를 불러오는 중입니다</Lead></TitleBlock>
         </Heading>
         <SkeletonStack aria-label="팀 정보를 불러오는 중입니다" aria-busy="true">
           <LoadingCard height={205} />
@@ -909,7 +879,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     content = (
       <Page>
         <Breadcrumb>{scopeLabel} / 팀 Resources</Breadcrumb>
-        <Heading><TitleBlock><Title>{selectedSummary?.name ?? '팀'}</Title><Subtitle>팀 정보를 확인할 수 없습니다.</Subtitle></TitleBlock></Heading>
+        <Heading><TitleBlock><PageTitle>{selectedSummary?.name ?? '팀'}</PageTitle><Lead>팀 정보를 확인할 수 없습니다.</Lead></TitleBlock></Heading>
         <ErrorCard onRetry={retry} />
         <Button variant="secondary" onClick={() => navigate('/teams')}>팀 목록</Button>
       </Page>
@@ -943,8 +913,8 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
         <Breadcrumb>{currentTeam.name} / 팀 정보</Breadcrumb>
         <Heading>
           <TitleBlock>
-            <Title>{currentTeam.name}</Title>
-            <Subtitle>승인 대기 중 · 내 역할 {role || '확인 중'}</Subtitle>
+            <PageTitle>{currentTeam.name}</PageTitle>
+            <Lead>승인 대기 중 · 내 역할 {role || '확인 중'}</Lead>
           </TitleBlock>
           <Actions>
             <Button variant="secondary" icon={<Octicon name="gear" size={16} />} onClick={() => navigate(teamSettingsPath)}>팀 설정</Button>
@@ -958,9 +928,9 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
           description={`${requestedAt ? `${requestedAt}에 신청했습니다. ` : ''}승인되면 팀 할당량이 정해지고 VM·Database·Serverless·Apps를 만들 수 있습니다. 팀원 초대와 팀장 넘기기는 지금도 할 수 있습니다.`}
         />
         <PendingStats>
-          <PendingStat><PendingStatLabel><Octicon name="people" size={16} />팀원</PendingStatLabel><PendingStatValue>{currentTeam.members.length}명</PendingStatValue><MutedCaption>초대 대기 <MemberCount>{invitedMembers.length}명</MemberCount></MutedCaption></PendingStat>
-          <PendingStat><PendingStatLabel><Octicon name="server" size={16} />팀 VM</PendingStatLabel><PendingStatValue>0개</PendingStatValue><MutedCaption>승인 후 만들 수 있습니다</MutedCaption></PendingStat>
-          <PendingStat><PendingStatLabel><Octicon name="cpu" size={16} />팀 할당량</PendingStatLabel><PendingStatValue>승인 대기</PendingStatValue><MutedCaption>관리자가 승인할 때 정합니다</MutedCaption></PendingStat>
+          <PendingStat><PendingStatLabel><Octicon name="people" size={16} />팀원</PendingStatLabel><PendingStatValue>{currentTeam.members.length}명</PendingStatValue><Caption>초대 대기 <MemberCount>{invitedMembers.length}명</MemberCount></Caption></PendingStat>
+          <PendingStat><PendingStatLabel><Octicon name="server" size={16} />팀 VM</PendingStatLabel><PendingStatValue>0개</PendingStatValue><Caption>승인 후 만들 수 있습니다</Caption></PendingStat>
+          <PendingStat><PendingStatLabel><Octicon name="cpu" size={16} />팀 할당량</PendingStatLabel><PendingStatValue>승인 대기</PendingStatValue><Caption>관리자가 승인할 때 정합니다</Caption></PendingStat>
         </PendingStats>
         <QuotaPanel aria-label="팀원">
           <SectionTitle>팀원</SectionTitle>
@@ -996,8 +966,8 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
         <Breadcrumb>{currentTeam.name} / 팀 Resources</Breadcrumb>
         <Heading>
           <TitleBlock>
-            <Title>{currentTeam.name}</Title>
-            <Subtitle>팀 Resources · 내 역할 {role || '확인 중'} · 팀원 <MemberCount>{currentTeam.members.length + invitedMembers.length}명</MemberCount></Subtitle>
+            <PageTitle>{currentTeam.name}</PageTitle>
+            <Lead>팀 Resources · 내 역할 {role || '확인 중'} · 팀원 <MemberCount>{currentTeam.members.length + invitedMembers.length}명</MemberCount></Lead>
             {warningText && <TeamWarning>{warningText}</TeamWarning>}
           </TitleBlock>
           <Actions>
@@ -1047,7 +1017,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
           <SectionTitle>팀 서비스</SectionTitle>
           <ServiceCards>
             <TeamDatabaseCard key={currentTeam.id} teamId={currentTeam.id} />
-            <ServiceCard><ServiceCardLabel><Octicon name="zap" size={16} />Serverless</ServiceCardLabel><ServiceCount>— / —</ServiceCount><MutedCaption>사용량 정보 없음</MutedCaption></ServiceCard>
+            <ServiceCard><ServiceCardLabel><Octicon name="zap" size={16} />Serverless</ServiceCardLabel><ServiceCount>— / —</ServiceCount><Caption>사용량 정보 없음</Caption></ServiceCard>
             <TeamAppsCard key={currentTeam.id} teamId={currentTeam.id} />
           </ServiceCards>
         </ServiceSection>
