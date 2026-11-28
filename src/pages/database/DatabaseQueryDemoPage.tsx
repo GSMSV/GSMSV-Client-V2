@@ -10,7 +10,7 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { DatabaseTab, DatabaseTabs } from './DatabaseTabs';
 import { DemoOnlyGate, Breadcrumb, Card, CardHeader, Heading, PageStack, SectionTitle, Subtitle, Table, TableWrap, Title, TitleGroup, WorkflowLayout } from '../demo-workflows/ui/WorkflowLayout';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const EditorFrame = styled.div`
   display: flex;

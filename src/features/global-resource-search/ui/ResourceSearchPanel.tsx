@@ -5,7 +5,7 @@ import { LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { isDemoMode } from '../../../shared/demo';
 import { loadResourceSearch, type SearchableResource } from '../api/loadResourceSearch';
-import { font } from '../../../shared/theme/typography';
+import { font } from '../../../shared/theme';
 
 const Panel = styled.aside`
   position: absolute;

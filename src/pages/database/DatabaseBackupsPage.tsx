@@ -11,7 +11,7 @@ import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard } from '../../share
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 
 const Page = styled.div`

@@ -12,7 +12,7 @@ import { simulateDemoRequest } from '../../shared/demo';
 import { Octicon } from '../../shared/ui/icons';
 import { NotificationSettingsPanel } from '../../features/settings/notification-settings';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Content = styled.div`border-top: 1px solid ${({ theme }) => theme.colors.border};`;
 const Page = styled.div`

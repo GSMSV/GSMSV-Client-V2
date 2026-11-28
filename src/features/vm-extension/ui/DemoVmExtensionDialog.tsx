@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { Button, TextareaField } from '../../../shared/ui/controls';
 import { ModalSurface } from '../../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../../shared/ui/icons';
-import { font } from '../../../shared/theme/typography';
+import { font } from '../../../shared/theme';
 
 const Panel = styled.div`
   display: flex;

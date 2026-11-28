@@ -18,7 +18,7 @@ import { UsageCard } from '../../shared/ui/data-display';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 
 const Page = styled.div`

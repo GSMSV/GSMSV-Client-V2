@@ -10,7 +10,7 @@ import { Banner, UnsavedChangesDialog } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode } from '../../shared/demo';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const DemoAccountSettingsPage = lazy(() => import('./DemoAccountSettingsPage'));
 

@@ -11,7 +11,7 @@ import { listDemoTeams } from '../../../entities/team/demo';
 import { listNotifications } from '../../../entities/notification';
 import { Button } from '../../../shared/ui/controls';
 import { NotificationPanel } from '../../../widgets/notification-panel';
-import { font } from '../../../shared/theme/typography';
+import { font } from '../../../shared/theme';
 
 const AdminLayout = styled.div`
   display: flex;

@@ -7,7 +7,7 @@ import { Button, SelectField, TextField } from '../../shared/ui/controls';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { StatusBadge } from '../../shared/ui/feedback/StatusBadge';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 interface NodeVmState {
   loading: boolean;

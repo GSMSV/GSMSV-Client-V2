@@ -10,7 +10,7 @@ import { Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, DetailTabs, Fact, 
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Title = styled.h1`
   margin: 0;

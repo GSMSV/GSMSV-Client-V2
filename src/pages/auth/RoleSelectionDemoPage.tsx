@@ -7,7 +7,7 @@ import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { prepareDemoFirstVisit } from '../demo/prepareDemoFirstVisit';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const Screen = styled.main`
   position: relative;

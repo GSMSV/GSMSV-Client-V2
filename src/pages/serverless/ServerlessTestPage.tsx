@@ -6,7 +6,7 @@ import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../shared/ui/icons';
 import { isDemoFixtureMode } from '../../shared/demo';
 import { ServerlessStateCard, StateCopy, StateField, StateFieldLabel, StateFieldValue } from './ServerlessStateCard';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export type ServerlessTestTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
 

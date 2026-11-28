@@ -13,7 +13,7 @@ import { ApiRequestError } from '../../../shared/api';
 import { Button } from '../../../shared/ui/controls';
 import { LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../../shared/ui/icons';
-import { font } from '../../../shared/theme/typography';
+import { font } from '../../../shared/theme';
 
 const Panel = styled.aside<{ $top: number; $right: number; $anchorToTrigger: boolean }>`
   position: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'absolute' : 'fixed'};

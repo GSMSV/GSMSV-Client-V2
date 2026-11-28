@@ -5,7 +5,7 @@ import { getNotificationSettings, updateNotificationSettings, type NotificationS
 import { Button, Switch } from '../../../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../../../shared/ui/feedback';
 import { Octicon } from '../../../../shared/ui/icons';
-import { font } from '../../../../shared/theme/typography';
+import { font } from '../../../../shared/theme';
 
 const Panel = styled.section`
   display: flex;

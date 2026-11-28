@@ -11,7 +11,7 @@ import { isDemoMode, readDemoState, writeDemoState } from '../../shared/demo';
 import { Button, TextField, TextareaField } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 
 const Screen = styled.div`

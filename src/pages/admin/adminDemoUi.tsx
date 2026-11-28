@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 // Figma 27·29·30·49 관리자 화면에서 함께 쓰는 탭·상태 필터·지표 카드·상태 글자.
 

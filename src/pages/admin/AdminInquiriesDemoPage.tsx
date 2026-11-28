@@ -11,7 +11,7 @@ import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { AdminCount, AdminStatusText, AdminTab, AdminTabs, AdminTabsRow } from './adminDemoUi';
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const OverwritePanel = styled.div`
   box-sizing: border-box;

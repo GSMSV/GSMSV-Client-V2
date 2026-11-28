@@ -11,7 +11,7 @@ import { Octicon } from '../../shared/ui/icons';
 import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary } from '../../shared/ui/layout/ResourceListLayout';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const TEAM_APP_LIMIT = 4;
 

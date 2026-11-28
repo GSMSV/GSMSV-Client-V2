@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { Button } from '../../shared/ui/controls';
 import { LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 const PublicPage = styled.main`
   min-height: 100vh;

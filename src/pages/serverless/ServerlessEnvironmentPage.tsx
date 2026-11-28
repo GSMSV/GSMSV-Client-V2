@@ -4,7 +4,7 @@ import { Button, Switch } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import type { ServerlessFunctionTab } from './ServerlessFunctionPage';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export interface ServerlessEnvironmentVariable {
   name: string;

@@ -5,7 +5,7 @@ import { DeleteConfirmDialog } from '../../shared/ui/feedback';
 import { Button, NavigationItem, SegmentedControl, Switch } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import type { ServerlessRuntime } from './ServerlessCreatePage';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export type ServerlessFunctionTab = '코드' | '버전' | 'Trigger' | '환경변수' | '테스트' | 'Logs';
 

@@ -5,7 +5,7 @@ import { TriggerDialog } from '../../features/serverless/manage-triggers';
 import { Button, Switch } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { font } from '../../shared/theme/typography';
+import { font } from '../../shared/theme';
 
 export type ServerlessTriggerTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
 

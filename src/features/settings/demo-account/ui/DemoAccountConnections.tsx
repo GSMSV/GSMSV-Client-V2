@@ -5,7 +5,7 @@ import type { DemoProfile } from '../../../../entities/profile';
 import { Button } from '../../../../shared/ui/controls';
 import { Octicon } from '../../../../shared/ui/icons';
 import { AccountDialog, DialogCopy } from './AccountDialog';
-import { font } from '../../../../shared/theme/typography';
+import { font } from '../../../../shared/theme';
 
 const ConnectionRow = styled.div`
   display: flex;
