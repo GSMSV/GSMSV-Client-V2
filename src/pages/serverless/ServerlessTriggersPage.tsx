@@ -6,6 +6,8 @@ import { Button, Switch } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Caption, Caption as Eyebrow, DialogTitle, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessTriggerTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
 
@@ -40,27 +42,6 @@ export interface ServerlessTriggersPageProps {
   onConnectDomain?: (domain: string) => void;
 }
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
@@ -68,13 +49,6 @@ const Heading = styled.header`
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
 `;
 
 const Title = styled.h1`
@@ -85,12 +59,6 @@ const Title = styled.h1`
   ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const TabsRow = styled.nav`
@@ -160,12 +128,6 @@ const SurfaceHeading = styled.header`
   @media (max-width: 520px) { flex-wrap: wrap; }
 `;
 
-const SurfaceTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-`;
-
 const Actions = styled.div`
   display: flex;
   align-items: center;
@@ -198,12 +160,6 @@ const AddressValue = styled.div`
   gap: 4px;
 `;
 
-const Eyebrow = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const Value = styled.p`
   overflow: hidden;
   margin: 0;
@@ -211,12 +167,6 @@ const Value = styled.p`
   ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Helper = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const Table = styled.div`
@@ -327,12 +277,6 @@ const DomainDialog = styled.div`
   box-shadow: 0 12px 16px rgba(0, 0, 0, 0.45);
 `;
 
-const DomainDialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
-`;
-
 const DomainDialogCopy = styled.div`
   display: flex;
   flex-direction: column;
@@ -419,12 +363,12 @@ export function ServerlessTriggersPage({
   };
 
   return (
-    <Page data-node-id="52:3715">
+    <PageContainer data-node-id="52:3715">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title>{functionName}</Title>
-          <Subtitle>함수를 호출할 주소와 실행 일정을 관리하세요.</Subtitle>
+          <Lead>함수를 호출할 주소와 실행 일정을 관리하세요.</Lead>
         </TitleGroup>
       </Heading>
 
@@ -465,7 +409,7 @@ export function ServerlessTriggersPage({
 
       <Surface data-node-id="52:3851">
         <SurfaceHeading>
-          <SurfaceTitle>호출 주소</SurfaceTitle>
+          <SectionTitle>호출 주소</SectionTitle>
           <Actions>
           <Button variant="secondary" icon={<Octicon name="sync" size={16} />} disabled={!onRegenerateUrl} onClick={() => setConfirmUrlRegeneration(true)}>호출 주소 재발급</Button>
             <Button variant="secondary" icon={<Octicon name="play" size={16} />} disabled={!onTest} onClick={onTest}>테스트하기</Button>
@@ -490,7 +434,7 @@ export function ServerlessTriggersPage({
               {' · 오늘 실행 '}
               {dailyExecutions ? `${formatNumber(dailyExecutions.used)} / ${formatNumber(dailyExecutions.limit)}회` : '—'}
             </Value>
-            <Helper>동시 실행을 넘는 요청은 429로 거절합니다. 하루 실행은 내 함수 전체를 합해 세요.</Helper>
+            <Caption>동시 실행을 넘는 요청은 429로 거절합니다. 하루 실행은 내 함수 전체를 합해 세요.</Caption>
           </AddressValue>
         </AddressRow>
 
@@ -506,7 +450,7 @@ export function ServerlessTriggersPage({
 
       <Surface data-node-id="52:3785">
         <SurfaceHeading>
-          <SurfaceTitle>연결된 Trigger</SurfaceTitle>
+          <SectionTitle>연결된 Trigger</SectionTitle>
         </SurfaceHeading>
         <Table role="table" aria-label="연결된 Trigger">
           <TableHeader role="row">
@@ -545,7 +489,7 @@ export function ServerlessTriggersPage({
 
       <Surface data-node-id="589:6130">
         <SurfaceHeading>
-          <SurfaceTitle>사용자 지정 도메인</SurfaceTitle>
+          <SectionTitle>사용자 지정 도메인</SectionTitle>
           <Button variant="secondary" icon={<Octicon name="link" size={16} />} disabled={!onConnectDomain} onClick={openDomainDialog}>도메인 연결</Button>
         </SurfaceHeading>
         <AddressRow>
@@ -553,14 +497,14 @@ export function ServerlessTriggersPage({
           <DomainValue>
             <Eyebrow>연결된 도메인</Eyebrow>
             <Value>{domain === undefined ? '—' : domain ?? '아직 연결하지 않았습니다'}</Value>
-            <Helper>함수마다 도메인 1개를 연결할 수 있습니다. DNS TXT 레코드로 소유를 확인한 뒤 연결하고, 인증서는 자동으로 발급합니다.</Helper>
+            <Caption>함수마다 도메인 1개를 연결할 수 있습니다. DNS TXT 레코드로 소유를 확인한 뒤 연결하고, 인증서는 자동으로 발급합니다.</Caption>
           </DomainValue>
         </AddressRow>
       </Surface>
       {dialogType && onAddTrigger && <TriggerDialog type={dialogType} onAdd={onAddTrigger} onClose={closeTriggerDialog} />}
       {domainDialog === 'input' && <DomainOverlay onMouseDown={event => { if (event.currentTarget === event.target) closeDomainDialog(); }}>
         <DomainDialog as="form" role="dialog" aria-modal="true" aria-labelledby="domain-connect-title" onSubmit={submitDomain}>
-          <DomainDialogTitle id="domain-connect-title">도메인 연결</DomainDialogTitle>
+          <DialogTitle id="domain-connect-title">도메인 연결</DialogTitle>
           <DomainDialogCopy>
             <span>연결할 도메인을 입력하세요.</span>
             <span>DNS TXT 레코드로 소유를 확인한 뒤 연결하고, 인증서는 자동으로 발급합니다.</span>
@@ -576,7 +520,7 @@ export function ServerlessTriggersPage({
       </DomainOverlay>}
       {domainDialog === 'verification-error' && <DomainOverlay onMouseDown={event => { if (event.currentTarget === event.target) closeDomainDialog(); }}>
         <DomainDialog role="alertdialog" aria-modal="true" aria-labelledby="domain-verification-title">
-          <DomainDialogTitle id="domain-verification-title">Domain을 확인하지 못했습니다</DomainDialogTitle>
+          <DialogTitle id="domain-verification-title">Domain을 확인하지 못했습니다</DialogTitle>
           <DomainDialogCopy>
             <span>· {domainDraft}의 TXT 레코드를 찾지 못했습니다.</span>
             <span>· 레코드를 추가한 뒤 반영되기까지 시간이 걸릴 수 있습니다.</span>
@@ -589,7 +533,7 @@ export function ServerlessTriggersPage({
       </DomainOverlay>}
       {confirmUrlRegeneration && <DomainOverlay onMouseDown={event => { if (event.currentTarget === event.target) setConfirmUrlRegeneration(false); }}>
         <DomainDialog role="alertdialog" aria-modal="true" aria-labelledby="serverless-url-regeneration-title">
-          <DomainDialogTitle id="serverless-url-regeneration-title">호출 주소를 재발급하시겠습니까?</DomainDialogTitle>
+          <DialogTitle id="serverless-url-regeneration-title">호출 주소를 재발급하시겠습니까?</DialogTitle>
           <DomainDialogCopy>
             <span>· 지금 주소는 바로 막힙니다.</span>
             <span>· 이 주소를 쓰는 곳을 새 주소로 바꿔 주세요.</span>
@@ -600,6 +544,6 @@ export function ServerlessTriggersPage({
           </DomainDialogActions>
         </DomainDialog>
       </DomainOverlay>}
-    </Page>
+    </PageContainer>
   );
 }

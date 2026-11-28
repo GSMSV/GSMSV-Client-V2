@@ -124,7 +124,6 @@
   "fsd/public-api | src/features/auth/logout | This slice is missing a public API.",
   "fsd/public-api | src/features/auth/start-login | This slice is missing a public API.",
   "fsd/public-api | src/pages/demo-workflows | This slice is missing a public API.",
-  "fsd/public-api | src/shared/ui/layout | This top-level folder in shared/ui is missing a public API.",
   "fsd/repetitive-naming | src/features/app | Repetitive word \"app\" in slice names.",
   "fsd/segments-by-purpose | src/features/app/create-app/service | This segment's name should describe the purpose of its contents, not what the contents are."
 ]

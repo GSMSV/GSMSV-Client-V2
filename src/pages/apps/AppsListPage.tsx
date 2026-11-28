@@ -10,41 +10,16 @@ import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout/ResourceListLayout';
+import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
+import { Breadcrumb, Description, Description as DialogCopy, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const HeadingGroup = styled.section`
   display: flex;
   width: 100%;
   flex-direction: column;
   gap: 8px;
-`;
-
-const TitleBlock = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const FlexibleUsageCard = styled(UsageCard)`
@@ -73,12 +48,6 @@ const Section = styled.section`
   width: 100%;
   flex-direction: column;
   gap: 16px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const EmptySurface = styled.div`
@@ -138,12 +107,6 @@ const DialogTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
   ${font('h2')}
-`;
-
-const DialogCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const DialogActions = styled.div`
@@ -326,10 +289,10 @@ export default function AppsListPage() {
         <Breadcrumb>Apps</Breadcrumb>
         <HeadingGroup>
           <ResourceListHeading>
-            <TitleBlock>
-              <Title>Apps</Title>
+            <TitleGroup>
+              <PageTitle>Apps</PageTitle>
               <Description>GitHub 저장소를 연결하면 빌드해서 띄워 주는 웹 앱입니다.</Description>
-            </TitleBlock>
+            </TitleGroup>
             <Button variant="primary" icon={<Octicon name="plus" size={16} />} onClick={openCreateApp}>새 앱</Button>
           </ResourceListHeading>
         </HeadingGroup>

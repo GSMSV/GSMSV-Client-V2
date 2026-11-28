@@ -20,6 +20,7 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
+import { Caption, Description as DialogCopy, DialogTitle, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -51,25 +52,6 @@ const Heading = styled.div`
   }
 `;
 
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
-`;
-
 const Actions = styled.div`
   display: flex;
   flex: 0 0 auto;
@@ -96,12 +78,6 @@ const FormCard = styled.section`
   padding: 24px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
-`;
-
-const FormTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const FormSection = styled.div`
@@ -158,12 +134,6 @@ const Field = styled.input`
   &:focus { border-color: ${({ theme }) => theme.colors.primary}; }
 `;
 
-const Help = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const Notice = styled.div`
   display: flex;
   align-items: flex-start;
@@ -216,18 +186,6 @@ const DialogHeader = styled.header`
   align-items: center;
   gap: 12px;
   color: ${({ theme }) => theme.colors.warning};
-`;
-
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
-`;
-
-const DialogCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const DialogLine = styled.span`
@@ -500,8 +458,8 @@ export default function DatabaseCreatePage() {
         <Breadcrumb>Database</Breadcrumb>
         <Heading>
           <TitleGroup>
-            <Title>새 Database 발급</Title>
-            <Description>{demo ? '엔진과 이름을 정하면 바로 발급됩니다.' : '엔진과 이름을 정하면 발급 요청을 보냅니다.'}</Description>
+            <PageTitle>새 Database 발급</PageTitle>
+            <Lead>{demo ? '엔진과 이름을 정하면 바로 발급됩니다.' : '엔진과 이름을 정하면 발급 요청을 보냅니다.'}</Lead>
           </TitleGroup>
           <Actions>
             <Button variant="secondary" icon={<Octicon name="x" size={16} />} onClick={() => navigate(listPath)}>취소</Button>
@@ -555,7 +513,7 @@ export default function DatabaseCreatePage() {
         {databases.error && <ErrorCard onRetry={() => setRetryKey(value => value + 1)} />}
 
         <FormCard>
-          <FormTitle>Database 정보</FormTitle>
+          <SectionTitle>Database 정보</SectionTitle>
           <FormSection>
             <Label>엔진</Label>
             <EngineChoices role="group" aria-label="Database 엔진">
@@ -581,8 +539,8 @@ export default function DatabaseCreatePage() {
               onChange={event => { setName(event.target.value); setNameError(''); }}
               onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void submit(); } }}
             />
-            <Help id="database-name-help">{demo ? 'Database를 알아볼 이름입니다. 서버에는 db-로 시작하는 id로 만들어집니다.' : '1~30자. 앞뒤 공백은 저장 전에 제거됩니다. 이름은 발급 후에도 설정에서 바꿀 수 있습니다.'}</Help>
-            {nameError && <Help id="database-name-error" role="alert">{nameError}</Help>}
+            <Caption id="database-name-help">{demo ? 'Database를 알아볼 이름입니다. 서버에는 db-로 시작하는 id로 만들어집니다.' : '1~30자. 앞뒤 공백은 저장 전에 제거됩니다. 이름은 발급 후에도 설정에서 바꿀 수 있습니다.'}</Caption>
+            {nameError && <Caption id="database-name-error" role="alert">{nameError}</Caption>}
           </FormSection>
         </FormCard>
       </Page>

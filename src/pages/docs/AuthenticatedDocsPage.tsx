@@ -9,6 +9,7 @@ import { Button } from '../../shared/ui/controls';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
+import { Caption, Lead, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -23,28 +24,10 @@ const Page = styled.div`
   }
 `;
 
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const TitleBlock = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Intro = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
 `;
 
 const TopicBar = styled.nav`
@@ -125,12 +108,6 @@ const Card = styled.section`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
   scroll-margin-top: 24px;
-`;
-
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const Steps = styled.ol`
@@ -418,10 +395,10 @@ export default function AuthenticatedDocsPage() {
       onOpenNotifications={() => undefined}
     >
       <Page>
-        <Breadcrumb>Docs</Breadcrumb>
+        <Caption>Docs</Caption>
         <TitleBlock>
-          <Title>Docs</Title>
-          <Intro>처음 만드는 VM부터 SSH 접속까지, 필요한 내용을 찾아보세요.</Intro>
+          <PageTitle>Docs</PageTitle>
+          <Lead>처음 만드는 VM부터 SSH 접속까지, 필요한 내용을 찾아보세요.</Lead>
         </TitleBlock>
         <TopicBar aria-label="Docs 주제">
           {docsTopics.map(item => <Topic
@@ -450,7 +427,7 @@ export default function AuthenticatedDocsPage() {
         </InfoBanner>
 
         <Card aria-labelledby="topic-steps-title">
-          <CardTitle id="topic-steps-title">{topic.stepsTitle}</CardTitle>
+          <SectionTitle id="topic-steps-title">{topic.stepsTitle}</SectionTitle>
           <Steps>
             {topic.steps.map(step => <Step key={step.title}>
               <StepIcon><Octicon name={step.icon} size={20} aria-hidden="true" /></StepIcon>
@@ -460,7 +437,7 @@ export default function AuthenticatedDocsPage() {
         </Card>
 
         <Card id="faq" aria-labelledby="faq-title">
-          <CardTitle id="faq-title">자주 묻는 질문</CardTitle>
+          <SectionTitle id="faq-title">자주 묻는 질문</SectionTitle>
           <FaqList>
             <FaqItem open>
               <FaqQuestion>SSH 연결이 되지 않습니다<Octicon name="chevron-down" size={16} aria-hidden="true" /></FaqQuestion>
@@ -474,7 +451,7 @@ export default function AuthenticatedDocsPage() {
         </Card>
 
         <Card aria-labelledby="feedback-title">
-          <CardTitle id="feedback-title">문제가 해결됐습니까?</CardTitle>
+          <SectionTitle id="feedback-title">문제가 해결됐습니까?</SectionTitle>
           <FeedbackBody>
             <Octicon name="question" size={16} aria-hidden="true" />
             <FeedbackCopy>

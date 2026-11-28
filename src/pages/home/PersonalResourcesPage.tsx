@@ -16,6 +16,7 @@ import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
+import { Breadcrumb, Caption, Description, Description as CardDescription, DialogTitle, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -35,13 +36,6 @@ const Page = styled.div`
   }
 `;
 
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.div`
   display: flex;
   align-items: flex-end;
@@ -53,12 +47,6 @@ const Heading = styled.div`
     flex-direction: column;
     gap: 12px;
   }
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
 `;
 
 const Notice = styled.section`
@@ -83,12 +71,6 @@ const Section = styled.section`
   width: 100%;
   flex-direction: column;
   gap: 16px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const Cards = styled.div`
@@ -139,12 +121,6 @@ const CardName = styled.h3`
   ${font('h2')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const CardDescription = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const CardFooter = styled.div`
@@ -340,22 +316,10 @@ const FirstVisitCard = styled(Card)`
   padding: 24px;
 `;
 
-const FirstVisitLead = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const FirstVisitTitle = styled.h3`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
   ${font('h2')}
-`;
-
-const FirstVisitQuota = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const FirstVisitActions = styled(CardActions)`
@@ -366,12 +330,6 @@ const FirstVisitActions = styled(CardActions)`
 const DocsPanel = styled(Card)`
   min-height: 256px;
   padding: 24px;
-`;
-
-const DocsTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h2')}
 `;
 
 const DocsRow = styled.div`
@@ -950,7 +908,7 @@ export default function PersonalResourcesPage() {
       <Page>
         <Breadcrumb>워크스페이스 / 내 Resources</Breadcrumb>
         <Heading>
-          <Title>{showFirstVisit ? '첫 프로젝트를 시작해 보시겠습니까?' : '내 Resources'}</Title>
+          <PageTitle>{showFirstVisit ? '첫 프로젝트를 시작해 보시겠습니까?' : '내 Resources'}</PageTitle>
           {!showFirstVisit && <Button variant="secondary" icon={<Octicon name="plus" size={16} />} disabled={personalVmCreateDisabled} title={personalVmCreateReason ?? (!demoMode ? 'VM API 계약이 확인된 뒤 사용할 수 있습니다' : undefined)} onClick={() => navigate('/vms/new')}>VM 만들기</Button>}
         </Heading>
 
@@ -1031,22 +989,22 @@ export default function PersonalResourcesPage() {
           </Notice>
           <FirstVisitCards>
             <FirstVisitCard>
-              <CardActions><IconBox><Octicon name="server" size={20} /></IconBox><FirstVisitLead>가상머신</FirstVisitLead></CardActions>
+              <CardActions><IconBox><Octicon name="server" size={20} /></IconBox><Caption>가상머신</Caption></CardActions>
               <FirstVisitTitle>VM에서 자유롭게 개발하기</FirstVisitTitle>
               <CardDescription>Linux Ubuntu 22.04 LTS·Ubuntu Server 환경을 만들고 SSH로 접속하세요.</CardDescription>
-              <FirstVisitQuota>개인 할당량 vCPU 4 · RAM 8GB · SSD 30GB · 아직 모두 남아 있습니다</FirstVisitQuota>
+              <Description>개인 할당량 vCPU 4 · RAM 8GB · SSD 30GB · 아직 모두 남아 있습니다</Description>
               <FirstVisitActions><Button variant="primary" disabled={personalVmCreateDisabled} title={personalVmCreateReason} onClick={() => navigate('/vms/new')}>첫 VM 만들기</Button></FirstVisitActions>
             </FirstVisitCard>
             <FirstVisitCard>
-              <CardActions><IconBox><Octicon name="code" size={20} /></IconBox><FirstVisitLead>Serverless</FirstVisitLead></CardActions>
+              <CardActions><IconBox><Octicon name="code" size={20} /></IconBox><Caption>Serverless</Caption></CardActions>
               <FirstVisitTitle>코드를 함수로 실행하기</FirstVisitTitle>
               <CardDescription>HTTP 요청이나 정해진 시간에 JavaScript·TypeScript 함수를 실행하세요.</CardDescription>
-              <FirstVisitQuota>사용자당 함수 최대 5개</FirstVisitQuota>
+              <Description>사용자당 함수 최대 5개</Description>
               <FirstVisitActions><Button variant="primary" onClick={() => navigate('/serverless/new')}>Serverless 시작하기</Button></FirstVisitActions>
             </FirstVisitCard>
           </FirstVisitCards>
           <DocsPanel>
-            <DocsTitle>VM이 처음이라면 이런 Docs부터</DocsTitle>
+            <DialogTitle>VM이 처음이라면 이런 Docs부터</DialogTitle>
             <DocsRow>
               <Octicon name="key" size={20} aria-hidden="true" />
               <DocsCopy><strong>SSH 키 등록</strong><CardDescription>키를 등록해 VM에 편리하게 접속하세요.</CardDescription></DocsCopy>

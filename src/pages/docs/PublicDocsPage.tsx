@@ -13,6 +13,7 @@ import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
+import { Lead, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Screen = styled.div`
   min-height: 100vh;
@@ -111,14 +112,6 @@ const Breadcrumb = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.faint}; font-size: 12px; line-height: 18px;
 `;
 const PageHeading = styled.header`display: flex; flex-direction: column; gap: 8px;`;
-const Title = styled.h1`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-const Intro = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  ${font('body')}
-`;
 const LoginNotice = styled.section`
   display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface}; color: ${({ theme }) => theme.colors.muted};
@@ -132,9 +125,6 @@ const NoticeTitle = styled.strong`
 const Card = styled.section`
   display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};
   scroll-margin-top: 20px;
-`;
-const CardTitle = styled.h2`
-  margin: 0; color: ${({ theme }) => theme.colors.text}; ${font('title')}
 `;
 const TableWrap = styled.div`overflow-x: auto;`;
 const Table = styled.table`
@@ -345,25 +335,25 @@ export default function PublicDocsPage() {
             {article === 'ssh' ? <MobileArticle>
               <Breadcrumb>Docs / 시작하기</Breadcrumb>
               <PageHeading>
-                <Title>SSH로 접속하기</Title>
-                <Intro>Instance 개요에서 내 접속 명령을 복사하면 빠르게 시작할 수 있습니다. 먼저 VM이 실행 중인지 확인하세요.</Intro>
+                <PageTitle>SSH로 접속하기</PageTitle>
+                <Lead>Instance 개요에서 내 접속 명령을 복사하면 빠르게 시작할 수 있습니다. 먼저 VM이 실행 중인지 확인하세요.</Lead>
               </PageHeading>
               <Card id="ssh-steps">
-                <CardTitle>접속 순서</CardTitle>
+                <SectionTitle>접속 순서</SectionTitle>
                 <TimelineItem><TimelineIcon><Octicon name="clock" size={20} /></TimelineIcon><TimelineCopy><strong>1. 초기 설정이 끝날 때까지 기다리세요</strong><span>설정 중 배지가 사라지면 SSH 계정을 사용할 수 있습니다. 보통 약 3분이 걸립니다.</span></TimelineCopy></TimelineItem>
                 <TimelineItem><TimelineIcon><Octicon name="copy" size={20} /></TimelineIcon><TimelineCopy><strong>2. 개요의 SSH 명령을 복사하세요</strong><span>외부 SSH 포트는 VM마다 다릅니다. 개요에 표시되는 현재 포트로 접속하세요.</span></TimelineCopy></TimelineItem>
                 <TimelineItem><TimelineIcon><Octicon name="terminal" size={20} /></TimelineIcon><TimelineCopy><strong>3. 터미널에서 실행하고 인증하세요</strong><span>비밀번호 또는 등록한 SSH 키를 사용해 접속하세요.</span></TimelineCopy></TimelineItem>
               </Card>
               <Card id="ssh-faq">
-                <CardTitle>연결이 되지 않으면</CardTitle>
+                <SectionTitle>연결이 되지 않으면</SectionTitle>
                 <TimelineItem><TimelineIcon><Octicon name="question" size={20} /></TimelineIcon><TimelineCopy><strong>SSH 연결이 되지 않습니다</strong><span>VM 상태와 SSH 기본 포트가 있는지 확인하세요. 포트가 없다면 Network에서 기본 포트를 복원하세요.</span></TimelineCopy></TimelineItem>
                 <TimelineItem><TimelineIcon><Octicon name="question" size={20} /></TimelineIcon><TimelineCopy><strong>기간을 연장하면 VM이 자동으로 시작됩니까?</strong><span>만료 후 연장한 VM은 시작 버튼을 눌러 다시 실행해야 합니다.</span></TimelineCopy></TimelineItem>
               </Card>
             </MobileArticle> : <MobileArticle>
               <Breadcrumb>Docs / 정책</Breadcrumb>
               <PageHeading>
-                <Title>VM 사용 기간과 연장</Title>
-                <Intro>개인 VM과 팀 VM의 첫 사용 기간, 연장 방법, 만료 후 처리를 설명합니다. 2026.09.30 수정</Intro>
+                <PageTitle>VM 사용 기간과 연장</PageTitle>
+                <Lead>개인 VM과 팀 VM의 첫 사용 기간, 연장 방법, 만료 후 처리를 설명합니다. 2026.09.30 수정</Lead>
               </PageHeading>
               {signedIn ? <LoginNotice>
                 <Octicon name="person" size={16} aria-hidden="true" />
@@ -383,7 +373,7 @@ export default function PublicDocsPage() {
                 <Button variant="primary" onClick={() => signIn()} icon={<Octicon name="sign-in" size={16} />}>DataGSM으로 로그인</Button>
               </LoginNotice>}
               <Card id="overview">
-                <CardTitle>사용 기간 한눈에 보기</CardTitle>
+                <SectionTitle>사용 기간 한눈에 보기</SectionTitle>
                 <TableWrap><Table><thead><tr><th>항목</th><th>개인 VM</th><th>팀 VM</th></tr></thead>
                   <tbody>
                     <tr><td>첫 사용 기간</td><td>생성 완료부터 7일</td><td>생성 완료부터 30일</td></tr>
@@ -394,14 +384,14 @@ export default function PublicDocsPage() {
                   </tbody></Table></TableWrap>
               </Card>
               <Card id="expiration">
-                <CardTitle>만료되면 어떻게 됩니까?</CardTitle>
+                <SectionTitle>만료되면 어떻게 됩니까?</SectionTitle>
                 <TimelineItem><TimelineIcon><Octicon name="bell" size={20} /></TimelineIcon><TimelineCopy><strong>만료 3일 전부터</strong><span>매일 09:00에 알림을 보내고 VM 화면에 경고 배너를 띄웁니다.</span></TimelineCopy></TimelineItem>
                 <TimelineItem><TimelineIcon><Octicon name="stop" size={20} /></TimelineIcon><TimelineCopy><strong>만료 시각</strong><span>VM을 정상 종료합니다. 2분 안에 꺼지지 않으면 강제로 정지합니다.</span></TimelineCopy></TimelineItem>
                 <TimelineItem><TimelineIcon><Octicon name="clock" size={20} /></TimelineIcon><TimelineCopy><strong>정지 후 3일</strong><span>이 기간에 연장하면 삭제 예약이 취소됩니다. 연장한 뒤 「시작」으로 다시 켭니다.</span></TimelineCopy></TimelineItem>
                 <TimelineItem><TimelineIcon><Octicon name="trashcan" size={20} /></TimelineIcon><TimelineCopy><strong>만료 3일 후</strong><span>VM, Snapshot, 외부 접속 포트, HTTPS Domain이 함께 삭제됩니다. 삭제 예고와 자동 삭제는 이메일과 Discord로도 알립니다.</span></TimelineCopy></TimelineItem>
               </Card>
               <Card id="feedback">
-                <FeedbackHead><CardTitle>도움이 됐습니까?</CardTitle><FeedbackButtons>
+                <FeedbackHead><SectionTitle>도움이 됐습니까?</SectionTitle><FeedbackButtons>
                   <Button variant="secondary" aria-pressed={feedback === 'yes'} onClick={() => setFeedback('yes')} icon={<Octicon name="check" size={16} />}>예</Button>
                   <Button variant="secondary" aria-pressed={feedback === 'no'} onClick={() => {
                     setFeedback('no');
@@ -417,7 +407,7 @@ export default function PublicDocsPage() {
       </Layout>
       {demoMode && inquiryOpen && <ModalSurface labelledBy="docs-inquiry-title" onDismiss={dismissInquiry}>
         <FeedbackDialog>
-          <CardTitle id="docs-inquiry-title">문서가 도움이 되지 않았습니까?</CardTitle>
+          <SectionTitle id="docs-inquiry-title">문서가 도움이 되지 않았습니까?</SectionTitle>
           <p>보던 문서 링크를 함께 보냅니다. 어떤 점이 헷갈렸는지 알려주세요.</p>
           <TextField label="첨부된 문서" readOnly value={articleTitle} />
           <TextareaField label="문의 내용" maxLength={500} value={inquiryDraft} error={inquiryError} onChange={event => {

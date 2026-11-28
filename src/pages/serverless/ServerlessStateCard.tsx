@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
+import { Caption } from '../../shared/ui/typography';
 
 export type ServerlessStateTone = 'primary' | 'warning' | 'danger';
 
@@ -82,12 +83,6 @@ const Actions = styled.footer`
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-`;
-
-const Caption = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 export interface ServerlessStateCardProps {

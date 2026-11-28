@@ -14,6 +14,7 @@ import { Button } from '../../../shared/ui/controls';
 import { LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../../shared/ui/icons';
 import { font } from '../../../shared/theme';
+import { Caption, Description, SectionTitle } from '../../../shared/ui/typography';
 
 const Panel = styled.aside<{ $top: number; $right: number; $anchorToTrigger: boolean }>`
   position: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'absolute' : 'fixed'};
@@ -53,12 +54,6 @@ const IconWrap = styled.span`
   color: ${({ theme }) => theme.colors.primary};
 `;
 
-const Title = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-`;
-
 const CloseButton = styled.button`
   display: inline-grid;
   width: 32px;
@@ -73,18 +68,6 @@ const CloseButton = styled.button`
 
   &:hover { background: ${({ theme }) => theme.colors.overlayHover}; color: ${({ theme }) => theme.colors.text}; }
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
-const UnreadFootnote = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const List = styled.ul`
@@ -395,7 +378,7 @@ export function NotificationPanel({ open, onClose, top = 66, right = 24, anchorT
       tabIndex={-1}
     >
       <Heading>
-        <TitleGroup><IconWrap><Octicon name="bell" size={24} /></IconWrap><Title>알림</Title></TitleGroup>
+        <TitleGroup><IconWrap><Octicon name="bell" size={24} /></IconWrap><SectionTitle>알림</SectionTitle></TitleGroup>
         <CloseButton type="button" aria-label="알림 닫기" onClick={onClose}><Octicon name="x" size={16} /></CloseButton>
       </Heading>
       <Description>
@@ -475,7 +458,7 @@ export function NotificationPanel({ open, onClose, top = 66, right = 24, anchorT
         </Actions>
       )}
       {state.loaded && !state.loading && !state.error && state.items.length > 0 && state.unreadCount === 0 && (
-        <UnreadFootnote role="status">읽지 않은 알림이 없습니다.</UnreadFootnote>
+        <Caption role="status">읽지 않은 알림이 없습니다.</Caption>
       )}
     </Panel>
   );

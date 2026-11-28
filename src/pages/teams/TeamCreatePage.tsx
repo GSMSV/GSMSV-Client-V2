@@ -11,6 +11,7 @@ import { StudentShell } from '../../widgets/student-shell';
 import { getSessionUser } from '../../entities/session';
 import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
 import { font } from '../../shared/theme';
+import { Caption, Caption as Breadcrumb, Description, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -21,28 +22,10 @@ const Page = styled.div`
   padding: 40px;
 `;
 
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
 const Intro = styled.header`
   display: flex;
   flex-direction: column;
   gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
 `;
 
 const FormCard = styled.form`
@@ -61,12 +44,6 @@ const CardHeading = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-`;
-
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
 `;
 
 const CardDescription = styled.p`
@@ -107,12 +84,6 @@ const Purpose = styled.textarea`
 
   &:focus { border: 2px solid ${({ theme }) => theme.colors.primary}; }
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
-`;
-
-const Hint = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
 `;
 
 const ErrorMessage = styled.p`
@@ -307,14 +278,14 @@ export default function TeamCreatePage() {
       <Page>
         <Breadcrumb>팀 / 새 팀</Breadcrumb>
         <Intro>
-          <Title>팀 만들기</Title>
-          <Subtitle>친구와 함께 VM을 관리할 팀을 만듭니다. 관리자가 승인하면 팀 VM을 만들 수 있습니다.</Subtitle>
+          <PageTitle>팀 만들기</PageTitle>
+          <Description>친구와 함께 VM을 관리할 팀을 만듭니다. 관리자가 승인하면 팀 VM을 만들 수 있습니다.</Description>
         </Intro>
 
         {pageLoad.status !== 'ready' ? <DemoPagePlaceholder status={pageLoad.status} onRetry={pageLoad.retry} rows={[280, [235, 235]]} label="팀 만들기 화면을 불러오는 중" /> : <>
         <FormCard onSubmit={submit} noValidate>
           <CardHeading>
-            <CardTitle>팀 정보</CardTitle>
+            <SectionTitle>팀 정보</SectionTitle>
             <Button type="submit" icon={<Octicon name="people" size={16} />} disabled={submitting}>
               {submitting ? '팀 만드는 중…' : '팀 만들기'}
             </Button>
@@ -344,7 +315,7 @@ export default function TeamCreatePage() {
                 disabled={submitting}
                 aria-describedby="team-purpose-hint"
               />
-              <Hint id="team-purpose-hint">관리자가 팀 할당량을 정할 때 참고합니다.</Hint>
+              <Caption id="team-purpose-hint">관리자가 팀 할당량을 정할 때 참고합니다.</Caption>
             </TextAreaGroup>
           </Fields>
         </FormCard>
