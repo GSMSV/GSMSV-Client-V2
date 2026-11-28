@@ -8,7 +8,15 @@ import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { prepareDemoFirstVisit } from '../demo/prepareDemoFirstVisit';
 import { font } from '../../shared/theme';
-import { Breadcrumb, SectionTitle } from '../../shared/ui/typography';
+import { SectionTitle } from '../../shared/ui/typography';
+
+/** 마지막으로 고른 역할 표시. 위치 표시(Breadcrumb)와 CSS는 같지만 뜻이 달라 따로 둔다. */
+const LastUsed = styled.p`
+  width: 100%;
+  margin: 0;
+  color: ${({ theme }) => theme.colors.faint};
+  ${font('caption')}
+`;
 
 const Screen = styled.main`
   position: relative;
@@ -231,7 +239,7 @@ export default function RoleSelectionDemoPage() {
             <RoleContent>
               <RoleName>일반 사용자</RoleName>
               <RoleDescription>개인 VM과 Serverless 함수를 만들고 관리합니다.</RoleDescription>
-              {lastRole === 'user' && <Breadcrumb>마지막으로 사용한 역할</Breadcrumb>}
+              {lastRole === 'user' && <LastUsed>마지막으로 사용한 역할</LastUsed>}
               <RoleActions>
                 <RoleButton
                   $width={selectedRole === 'user' ? 93 : 160}
@@ -254,7 +262,7 @@ export default function RoleSelectionDemoPage() {
             <RoleContent>
               <RoleName>관리자</RoleName>
               <RoleDescription>인프라와 전체 VM, 팀 승인과 문의를 관리합니다.</RoleDescription>
-              {lastRole === 'admin' && <Breadcrumb>마지막으로 사용한 역할</Breadcrumb>}
+              {lastRole === 'admin' && <LastUsed>마지막으로 사용한 역할</LastUsed>}
               <RoleActions>
                 <RoleButton
                   $width={selectedRole === 'admin' ? 93 : 133}
