@@ -22,7 +22,9 @@ function runSteiger() {
 const diagnostics = JSON.parse(runSteiger());
 const keys = [...new Set(diagnostics.map(diagnostic => {
   const path = relative(process.cwd(), diagnostic.location.path).split(sep).join('/');
-  return `${diagnostic.ruleName} | ${path} | ${diagnostic.message}`;
+  // insignificant-slice 메시지의 참조 slice 이름은 OS마다 파일 탐색 순서에 따라 달라지므로 비교에서 뺀다.
+  const message = diagnostic.ruleName === 'fsd/insignificant-slice' ? '' : diagnostic.message;
+  return `${diagnostic.ruleName} | ${path} | ${message}`;
 }))].sort();
 
 if (update || !existsSync(baselinePath)) {
