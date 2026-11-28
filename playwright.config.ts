@@ -1,7 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // 여러 worktree에서 동시에 돌려도 서로의 서버를 쓰지 않도록 포트를 바꿀 수 있다(E2E_PORT).
-const port = Number(process.env.E2E_PORT ?? 4173);
+const port = Number(process.env.E2E_PORT || 4173);
+// 잘못된 값은 기본 포트로 조용히 바꾸지 않고 바로 알린다(엉뚱한 서버를 검사하지 않게).
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error(`E2E_PORT must be a port number (1-65535), got "${process.env.E2E_PORT}"`);
+}
 
 /**
  * 리팩터링 회귀 검사용 스모크 테스트. 빌드한 앱을 `vite preview`로 띄우고
