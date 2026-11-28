@@ -308,6 +308,11 @@ function defaultVmDraft(owner: VmOwner): VmDraft {
   return isDemoFixtureMode() ? fixtureDraft : { ...fixtureDraft, name: '', purpose: '' };
 }
 
+/** Workspace VMs get a distinct mock SSH port derived from their sequence suffix. */
+function mockSshPort(vmId: string): number {
+  return 32200 + (Number(vmId.match(/-(\d+)$/)?.[1] ?? 0) % 1000);
+}
+
 const queueDurationMs = 15_000;
 const setupDurationMs = 5_000;
 
@@ -352,7 +357,7 @@ export function getDemoVmState(): DemoVmState {
       createdAt: formatDemoVmDate(completedAt),
       expiresAt: formatDemoVmDate(expiresAt),
       internalIp: isDemoFixtureMode() ? '10.20.0.' + (100 + vm.requestedAtMs % 100) : '',
-      sshPort: vm.owner === 'team' ? 32117 : 32104,
+      sshPort: isDemoFixtureMode() ? (vm.owner === 'team' ? 32117 : 32104) : mockSshPort(vm.id),
       password: 'gsvm-demo-' + vm.requestedAtMs.toString(36),
     };
   });

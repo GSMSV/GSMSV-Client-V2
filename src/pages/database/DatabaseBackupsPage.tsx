@@ -259,7 +259,7 @@ export default function DatabaseBackupsPage() {
           id: preRestoreId,
           kind: 'pre_restore',
           created_at: new Date().toISOString(),
-          size_mb: detail.value.storage.used_gb * 128,
+          size_mb: detail.value.storage.used_gb * 1024,
           expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
         });
         if (!savedPreRestoreBackup) throw new Error('Pre-restore backup could not be saved');

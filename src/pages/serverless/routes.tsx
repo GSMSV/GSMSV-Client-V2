@@ -232,7 +232,7 @@ export function ServerlessFunctionRoute() {
           if (codeError) {
             const versionCopy = currentVersion ? ` 지금 ${currentVersion.label}은 그대로입니다.` : '';
             return {
-              title: runtime === 'python' ? 'Python 오류로 저장하지 않았습니다' : 'TypeScript 오류로 저장하지 않았습니다',
+              title: `${runtime === 'python' ? 'Python' : runtime === 'typescript' ? 'TypeScript' : 'JavaScript'} 오류로 저장하지 않았습니다`,
               description: `${getDemoServerlessFileName(runtime)} ${codeError.line}번째 줄의 형식 오류를 고쳐 주세요.${versionCopy}`,
             };
           }

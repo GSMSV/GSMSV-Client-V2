@@ -271,6 +271,9 @@ function DatabaseQuery({ databaseId }: { databaseId: string }) {
         setResultColumns([]);
         setResultCount(0);
         setRan(true);
+      }).catch(() => {
+        setError('쿼리를 실행하지 못했습니다. 다시 시도해 주세요.');
+        setRan(true);
       }).finally(() => setExecuting(false));
       return;
     }

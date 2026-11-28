@@ -79,7 +79,7 @@ describe('fresh interactive workspace', () => {
     created.vm.requestedAtMs = Date.now() - 30_000;
     expect(saveDemoVmState(created.state)).toBe(true);
     const ready = getDemoVmState().vms[0];
-    expect(ready.sshPort).toBe(32104);
+    expect(ready.sshPort).toBe(32201);
     expect(ready.sshUser).toBe('ubuntu');
     expect(ready.internalIp).toBe('');
     expect(ready.password).toMatch(/^gsvm-demo-/);

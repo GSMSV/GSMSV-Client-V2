@@ -370,7 +370,7 @@ export async function executeDemoServerlessTest(id: string, payload: string): Pr
       fn.runs.unshift({ id: crypto.randomUUID(), result: 'failure', startedAt: timestamp, path: '수동', duration: '실패', outputLines: [simulated.error.message, `    at ${simulated.error.location}`] });
       return { kind: 'runtime-error', error: simulated.error } as const;
     }
-    const parsedPayload: unknown = JSON.parse(payload);
+    const parsedPayload: unknown = (() => { try { return JSON.parse(payload); } catch { return null; } })();
     const body = parsedPayload && typeof parsedPayload === 'object' && !Array.isArray(parsedPayload)
       ? parsedPayload as { name?: string }
       : {};
