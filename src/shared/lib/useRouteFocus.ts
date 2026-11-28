@@ -10,13 +10,12 @@ const waitLimitMs = 3000;
  */
 export function useRouteFocus() {
   const { pathname } = useLocation();
-  const firstRender = useRef(true);
+  // 첫 진입 경로를 기억해 둔다. StrictMode가 effect를 두 번 실행해도 경로가 같으면 건너뛴다.
+  const lastPathname = useRef(pathname);
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (lastPathname.current === pathname) return;
+    lastPathname.current = pathname;
     const startedFocus = document.activeElement;
     const focusHeading = () => {
       if (document.querySelector('dialog[open], [role="dialog"]')) return true;
