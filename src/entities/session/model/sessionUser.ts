@@ -8,7 +8,7 @@ export interface SessionUser {
 
 const sessionUserKey = 'gsmsv.session.user';
 
-function isSessionUser(value: unknown): value is SessionUser {
+export function isSessionUser(value: unknown): value is SessionUser {
   if (!value || typeof value !== 'object') {
     return false;
   }

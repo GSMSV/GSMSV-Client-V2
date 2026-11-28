@@ -1,6 +1,7 @@
 import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../../shared/demo';
 import type { DatabaseQuota } from '../../quota/model/types';
 import type { DatabaseBackup, DatabaseCredentials, DatabaseDetail, DatabaseEngine, DatabaseSummary } from './types';
+import { createId } from '../../../shared/lib';
 
 export interface DemoDatabaseState {
   databases: DatabaseDetail[];
@@ -403,7 +404,7 @@ export function createDemoDatabase(
   const ownerInfo = owner
     ? { type: 'team' as const, id: owner.id, name: owner.name }
     : { type: 'user' as const, id: 'demo-student', name: '김지민' };
-  const id = `demo-${crypto.randomUUID()}`;
+  const id = `demo-${createId()}`;
   const now = new Date().toISOString();
   const dedicated = isolation === 'dedicated';
   const database: DatabaseDetail = {
@@ -429,7 +430,7 @@ export function createDemoDatabase(
   // 쓰기 금지는 소유자 전체 사용량이 실제로 한도를 넘을 때만 새 Database에도 걸린다.
   database.write_locked = database.storage.owner_total_used_gb > database.storage.owner_limit_gb;
   state.backups[database.grn] = [];
-  state.passwords[database.grn] = `demo-${crypto.randomUUID().slice(0, 18)}`;
+  state.passwords[database.grn] = `demo-${createId().slice(0, 18)}`;
   if (!saveDemoDatabaseState(state)) throw new Error('DEMO_DATABASE_SAVE_FAILED');
   setTimeout(() => { getDemoDatabaseState(); }, 2_000);
   return database;

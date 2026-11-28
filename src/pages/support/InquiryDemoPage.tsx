@@ -8,6 +8,7 @@ import { ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Badge, Breadcrumb as WorkflowBreadcrumb, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Select, Subtitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme/typography';
+import { createId } from '../../shared/lib';
 
 const Breadcrumb = styled(WorkflowBreadcrumb)`
   margin-bottom: 0;
@@ -191,7 +192,7 @@ export default function InquiryDemoPage() {
     const text = content.trim();
     if (!text || text.length > 500) { setNotice('문의 내용은 1~500자로 입력해 주세요.'); return; }
     const createdAt = new Date().toISOString().slice(0, 16).replaceAll('-', '.').replace('T', ' ');
-    const next: Inquiry = { id: `inquiry-${crypto.randomUUID()}`, title: text.length > 48 ? `${text.slice(0, 48)}…` : text, author: '김지민', studentId: '2107', createdAt, vmName, content: text, ...(article ? { source: { title: article, ...(articleUrl ? { url: articleUrl } : {}) } } : {}), reply: '', status: '대기 중', isMine: true };
+    const next: Inquiry = { id: `inquiry-${createId()}`, title: text.length > 48 ? `${text.slice(0, 48)}…` : text, author: '김지민', studentId: '2107', createdAt, vmName, content: text, ...(article ? { source: { title: article, ...(articleUrl ? { url: articleUrl } : {}) } } : {}), reply: '', status: '대기 중', isMine: true };
     const updated = [next, ...getDemoInquiries()];
     if (!saveDemoInquiries(updated)) { setNotice('질문을 등록하지 못했습니다. 다시 시도해 주세요.'); return; }
     setItems(updated);

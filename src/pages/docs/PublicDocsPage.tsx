@@ -12,6 +12,7 @@ import { Button, TextField, TextareaField } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { font } from '../../shared/theme/typography';
+import { createId } from '../../shared/lib';
 
 const Screen = styled.div`
   min-height: 100vh;
@@ -277,7 +278,7 @@ export default function PublicDocsPage() {
       return;
     }
     const item: Inquiry = {
-      id: `inquiry-${crypto.randomUUID()}`,
+      id: `inquiry-${createId()}`,
       title: message.length > 48 ? `${message.slice(0, 48)}…` : message,
       author: profile?.name ?? session.name,
       studentId: profile ? `${profile.grade}${profile.classNumber}${String(profile.studentNumber).padStart(2, '0')}` : '—',

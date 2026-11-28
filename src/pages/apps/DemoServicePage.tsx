@@ -36,6 +36,7 @@ import {
   StudentShell,
   type StudentNavigationKey,
 } from "../../widgets/student-shell";
+import { createId } from '../../shared/lib';
 
 const Page = styled.div`
   display: flex;
@@ -682,7 +683,7 @@ function ServiceDetail({ appId, serviceId }: { appId: string; serviceId: string 
       <Button variant="secondary" icon={<Octicon name="sync" size={16} />} disabled={!canManage || expired} onClick={() => {
         const current = service.deployments.find(item => item.status === "running");
         const deployment: DemoDeployment = current ?? {
-          id: crypto.randomUUID().slice(0, 7), status: "previous", commit: "재배포",
+          id: createId().slice(0, 7), status: "previous", commit: "재배포",
           author: user?.name ?? "김지민", at: formatDemoAppDate(Date.now()), message: "빌드 로그 보기",
         };
         setDialog({ kind: "deploy", deployment });

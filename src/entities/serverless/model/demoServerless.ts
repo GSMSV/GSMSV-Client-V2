@@ -1,6 +1,7 @@
 import { isDemoFixtureMode, readDemoState } from '../../../shared/demo';
 import { DemoServerlessStorageError, transactDemoServerlessState } from './demoServerlessStorage';
 import { validateCronExpression } from './cron';
+import { createId } from '../../../shared/lib';
 export type DemoServerlessRuntime = 'javascript' | 'typescript' | 'python';
 export interface DemoServerlessDraft { name: string; runtime: DemoServerlessRuntime; timeoutSeconds: 30 | 60; memoryMb: 128 | 256; description: string; code: string; }
 
@@ -298,7 +299,7 @@ function parseExpiry(value: string): number {
 }
 
 export function createDemoServerlessFunction(draft: DemoServerlessDraft): Promise<string> {
-  const id = crypto.randomUUID();
+  const id = createId();
   const fn: DemoServerlessFunction = { id, name: draft.name, description: draft.description, runtime: draft.runtime, timeoutSeconds: draft.timeoutSeconds, memoryMb: draft.memoryMb, code: draft.code, active: false, expiresAt: formatExpiry(Date.now() + 7 * 86_400_000), variables: [], triggers: [], versions: [], runs: [], testResult: null };
   return transactDemoServerlessState(getSeed(), normalizeState, state => {
     if (state.functions.filter(existing => !existing.teamId).length >= demoServerlessFunctionLimit) {
@@ -340,7 +341,7 @@ export async function addDemoServerlessTrigger(id: string, trigger: Omit<DemoSer
         if (fn.triggers.filter(item => item.type === 'Cron').length >= 3) return false;
         if (!validateCronExpression(trigger.schedule).valid) return false;
       }
-      fn.triggers.push({ ...trigger, id: crypto.randomUUID(), enabled: true });
+      fn.triggers.push({ ...trigger, id: createId(), enabled: true });
       return true;
     }).then(({ result }) => result ?? false);
   } catch (error) {
@@ -352,7 +353,7 @@ export async function addDemoServerlessTrigger(id: string, trigger: Omit<DemoSer
 }
 export function updateDemoServerlessTrigger(id: string, triggerId: string, enabled: boolean) { return mutate(id, fn => { fn.triggers = fn.triggers.map(item => item.id === triggerId ? { ...item, enabled } : item); }); }
 export function deleteDemoServerlessTrigger(id: string, triggerId: string) { return mutate(id, fn => { fn.triggers = fn.triggers.filter(item => item.id !== triggerId); }); }
-export function regenerateDemoServerlessUrl(id: string) { return mutate(id, fn => { fn.publicUrl = `https://${crypto.randomUUID().slice(0, 12)}.example.com`; }); }
+export function regenerateDemoServerlessUrl(id: string) { return mutate(id, fn => { fn.publicUrl = `https://${createId().slice(0, 12)}.example.com`; }); }
 export async function executeDemoServerlessTest(id: string, payload: string): Promise<DemoServerlessTestExecution> {
   const { result } = await transactDemoServerlessState(getSeed(), normalizeState, state => {
     const fn = state.functions.find(item => item.id === id);
@@ -364,10 +365,10 @@ export async function executeDemoServerlessTest(id: string, payload: string): Pr
     if (simulated) {
       state.executionsToday += 1;
       if (simulated.kind === 'timeout') {
-        fn.runs.unshift({ id: crypto.randomUUID(), result: 'timeout', startedAt: timestamp, path: '수동', duration: `${fn.timeoutSeconds}초`, outputLines: [`Task timed out after ${fn.timeoutSeconds} seconds`] });
+        fn.runs.unshift({ id: createId(), result: 'timeout', startedAt: timestamp, path: '수동', duration: `${fn.timeoutSeconds}초`, outputLines: [`Task timed out after ${fn.timeoutSeconds} seconds`] });
         return { kind: 'timeout', timeoutSeconds: fn.timeoutSeconds, memoryMb: fn.memoryMb } as const;
       }
-      fn.runs.unshift({ id: crypto.randomUUID(), result: 'failure', startedAt: timestamp, path: '수동', duration: '실패', outputLines: [simulated.error.message, `    at ${simulated.error.location}`] });
+      fn.runs.unshift({ id: createId(), result: 'failure', startedAt: timestamp, path: '수동', duration: '실패', outputLines: [simulated.error.message, `    at ${simulated.error.location}`] });
       return { kind: 'runtime-error', error: simulated.error } as const;
     }
     const parsedPayload: unknown = (() => { try { return JSON.parse(payload); } catch { return null; } })();
@@ -380,7 +381,7 @@ export async function executeDemoServerlessTest(id: string, payload: string): Pr
     state.executionsToday += 1;
     const execution: DemoServerlessTestResult = { responseJson: JSON.stringify({ message: fn.runtime === 'python' ? 'ok' : message, ...(fn.runtime === 'python' ? { service: fn.name } : {}) }, null, 2), statusLabel: '성공', statusMessage: '함수가 정상적으로 응답했습니다', pathLabel: '수동 실행', pathCaption: `오늘 실행 ${state.executionsToday.toLocaleString('ko-KR')} / ${state.dailyLimit.toLocaleString('ko-KR')}회에 포함됩니다`, durationLabel: '182ms', durationCaption: '메모리 46MB 사용', logs: `Greeting sent ${name}`, timestampLabel: timestamp, dailyExecutionsUsed: state.executionsToday };
     fn.testResult = execution;
-    fn.runs.unshift({ id: crypto.randomUUID(), result: 'success', startedAt: timestamp, path: '수동', duration: '182ms', outputLines: execution.logs.split('\n') });
+    fn.runs.unshift({ id: createId(), result: 'success', startedAt: timestamp, path: '수동', duration: '182ms', outputLines: execution.logs.split('\n') });
     return { kind: 'executed', result: execution } as const;
   });
   return result ?? { kind: 'missing' };

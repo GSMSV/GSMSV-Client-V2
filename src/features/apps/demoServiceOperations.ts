@@ -7,6 +7,7 @@ import {
   type DemoManagedApp,
   type DemoManagedService,
 } from "../../entities/app/demo";
+import { createId } from '../../shared/lib';
 
 export const shellDuration = 60 * 60_000;
 
@@ -27,7 +28,7 @@ export function activateDemoDeployment(appId: string, serviceId: string, deploym
   const failure = rollback ? undefined : demoDeploymentFailure(service);
   const next: DemoDeployment = {
     ...deployment,
-    id: deployment.status === "running" ? crypto.randomUUID() : deployment.id,
+    id: deployment.status === "running" ? createId() : deployment.id,
     commitId: deployment.commitId ?? deployment.id,
     status: failure ? "failed" : "running",
     failure,

@@ -1,6 +1,7 @@
 export {
   clearSessionUser,
   getSessionUser,
+  isSessionUser,
   saveSessionUser,
   type SessionUser,
   type SessionUserRole,

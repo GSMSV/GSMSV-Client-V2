@@ -11,6 +11,7 @@ import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard, RevealableSecret }
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
+import { createId } from '../../shared/lib';
 
 // 을/를: Hangul batchim, otherwise the usual reading of a trailing Latin letter or digit.
 function objectParticle(word: string) {
@@ -232,7 +233,7 @@ export default function DatabaseSettingsPage(){
     try{
       if(isDemoMode()){
         const demo=await import('../../entities/database/demo');
-        const password=`demo-${crypto.randomUUID().slice(0,18)}`;
+        const password=`demo-${createId().slice(0,18)}`;
         if (!demo.setDemoDatabasePassword(value.grn,password)) throw new Error('Database password could not be saved');
         if(value.owner.type==='team'){
           // 교체 시점의 팀원을 기록해 '비밀번호 교체를 권합니다' 배너를 닫는다.
@@ -255,10 +256,10 @@ export default function DatabaseSettingsPage(){
       if(isDemoMode()){
         const demo=await import('../../entities/database/demo');
         if(!demo.deleteDemoDatabase(value.grn))throw new Error('Database not found');
-        setDeleteOperation({operation:{id:`demo-op-${crypto.randomUUID()}`,type:'delete',status:'queued'},resource:{grn:value.grn,status:'deleting'}});
+        setDeleteOperation({operation:{id:`demo-op-${createId()}`,type:'delete',status:'queued'},resource:{grn:value.grn,status:'deleting'}});
         setShowDeleteDialog(false);setConfirmName('');deleteIdempotencyKey.current=null;return;
       }
-      const result=await deleteDatabase(value.grn,confirmName,{idempotencyKey:deleteIdempotencyKey.current??crypto.randomUUID()});setDeleteOperation(result);setShowDeleteDialog(false);setConfirmName('');deleteIdempotencyKey.current=null;
+      const result=await deleteDatabase(value.grn,confirmName,{idempotencyKey:deleteIdempotencyKey.current??createId()});setDeleteOperation(result);setShowDeleteDialog(false);setConfirmName('');deleteIdempotencyKey.current=null;
     }
     catch{setDeleteError(true);}
     finally{setDeleting(false);}
@@ -296,7 +297,7 @@ export default function DatabaseSettingsPage(){
           {rotationError&&<FormError role="alert">비밀번호를 교체하지 못했습니다. 다시 시도해 주세요.</FormError>}
         </Card>
         <Card>
-          <CardHeader><CardTitle>Database 삭제</CardTitle>{value.permissions.delete&&<Button variant="danger" icon={<Octicon name="trashcan" size={16}/>} disabled={Boolean(deleteOperation)} onClick={()=>{setDeleteError(false);setConfirmName('');deleteIdempotencyKey.current=crypto.randomUUID();setShowDeleteDialog(true);}}>Database 삭제</Button>}</CardHeader>
+          <CardHeader><CardTitle>Database 삭제</CardTitle>{value.permissions.delete&&<Button variant="danger" icon={<Octicon name="trashcan" size={16}/>} disabled={Boolean(deleteOperation)} onClick={()=>{setDeleteError(false);setConfirmName('');deleteIdempotencyKey.current=createId();setShowDeleteDialog(true);}}>Database 삭제</Button>}</CardHeader>
           <InfoRow><InfoIcon><Octicon name="alert" size={16}/></InfoIcon><InfoText><InfoLabel>삭제하면</InfoLabel><InfoTitle>Database와 접속 계정이 지워집니다</InfoTitle><InfoDescription>백업 파일은 7일 동안 남고, 그 안에 문의하면 되살릴 수 있습니다. 연결된 함수의 DB 연결도 풀립니다.</InfoDescription></InfoText></InfoRow>
         </Card>
         {deleteOperation&&<Banner title="삭제 작업을 시작했습니다" description={`작업 상태: ${deleteOperation.operation.status} · 작업 ID: ${deleteOperation.operation.id}. 삭제 완료를 의미하지 않습니다.`} tone="warning" icon={<Octicon name="clock" size={20}/>}/>}

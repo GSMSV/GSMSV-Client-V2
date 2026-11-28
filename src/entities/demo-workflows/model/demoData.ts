@@ -1,6 +1,7 @@
 import { getDemoProfile } from '../../profile';
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
 import { getDemoVmState } from '../../vm/model/demoVmStore';
+import { createId } from '../../../shared/lib';
 
 export type WorkflowStatus = '대기 중' | '검토 중' | '답변 완료' | '승인 완료' | '거절';
 
@@ -267,7 +268,7 @@ export function reissueDemoCliRequest(): CliLoginRequest | null {
   const { previous = [], ...current } = getDemoCliRequest();
   if (current.status === '확인 대기' && !isDemoCliRequestExpired(current)) return current;
 
-  const random = crypto.randomUUID().slice(0, 8).toUpperCase();
+  const random = createId().slice(0, 8).toUpperCase();
   const request: StoredCliLoginRequest = {
     ...demoCliRequest,
     code: random.slice(0, 4) + '-' + random.slice(4),
