@@ -3,7 +3,7 @@ import { useBlocker, useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { clearSessionUser, getSessionUser } from '../../entities/session';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
-import { logout } from '../../features/auth/logout/api/logout';
+import { logout } from '../../features/auth/logout';
 import { NotificationSettingsPanel } from '../../features/settings/notification-settings';
 import { Button } from '../../shared/ui/controls';
 import { Banner, UnsavedChangesDialog } from '../../shared/ui/feedback';

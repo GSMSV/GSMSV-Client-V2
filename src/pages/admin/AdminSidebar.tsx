@@ -1,6 +1,6 @@
 import { matchPath, type Location, type NavigateFunction } from 'react-router';
 import type { OcticonName } from '../../shared/ui/icons';
-import type { useResponsiveNavigation } from '../../shared/ui/controls/useResponsiveNavigation';
+import type { useResponsiveNavigation } from '../../shared/ui/controls';
 import { icon } from './infrastructureModel';
 import { Brand, BrandText, Divider, Logo, Navigation, NavigationItem, Sidebar, SidebarFooter, WorkspaceLabel } from './infrastructureStyles';
 

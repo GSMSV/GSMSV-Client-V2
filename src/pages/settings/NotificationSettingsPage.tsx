@@ -8,7 +8,7 @@ import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/tea
 import { NotificationSettingsPanel } from '../../features/settings/notification-settings';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { UnsavedChangesDialog } from '../../shared/ui/feedback';
-import { logout } from '../../features/auth/logout/api/logout';
+import { logout } from '../../features/auth/logout';
 import { Caption, Description, PageTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`

@@ -1,7 +1,7 @@
 import type { KeyboardEventHandler, RefObject } from 'react';
 import styled from 'styled-components';
 import { Button, NavigationItem } from '../../../shared/ui/controls';
-import { mobileNavigationMedia } from '../../../shared/ui/controls/useResponsiveNavigation';
+import { mobileNavigationMedia } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 
 export type StudentNavigationKey =

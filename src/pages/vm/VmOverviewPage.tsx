@@ -7,7 +7,7 @@ import { DemoVmExtensionDialog, useDemoVmExtension } from '../../features/vm-ext
 import { getDemoTeam } from '../../entities/team/demo';
 import { isDemoFixtureMode, isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Actions, Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, DetailTabs, Facts, Grid2, Hint, InlineFact, MetricCard, MetricLabel, MetricValue, Row, Surface, SurfaceTitle } from './VmDemoPrimitives';
 import { VmUnavailablePage } from './VmUnavailablePage';

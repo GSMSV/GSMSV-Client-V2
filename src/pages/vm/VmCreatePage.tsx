@@ -8,7 +8,7 @@ import { TeamQuotaRequestDialog } from '../../features/team/request-quota';
 import { recordDemoVmCreateFailure } from '../../entities/home';
 import { consumeDemoFailure, isDemoMode } from '../../shared/demo';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Button, SliderField, StepConnector, StepIndicator } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import {

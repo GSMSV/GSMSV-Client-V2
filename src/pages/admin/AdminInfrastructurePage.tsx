@@ -9,7 +9,7 @@ import { ApiRequestError } from '../../shared/api';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { DemoPagePlaceholder } from '../demo-workflows/ui/DemoPageState';
 import { Button } from '../../shared/ui/controls';
-import { useResponsiveNavigation } from '../../shared/ui/controls/useResponsiveNavigation';
+import { useResponsiveNavigation } from '../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { NotificationPanel } from '../../widgets/notification-panel';
 import { Breadcrumb, Lead, PageTitle, TitleGroup } from '../../shared/ui/typography';

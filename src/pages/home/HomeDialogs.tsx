@@ -1,5 +1,5 @@
 import { Button } from '../../shared/ui/controls';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { formatGraduationDate, type CancelDialogState, type GraduationNotice } from './homeModel';
 import { GraduationCount, WorkDialog, WorkDialogActions, WorkDialogTitle } from './styles';

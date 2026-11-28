@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { Button } from '../../shared/ui/controls';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { Banner } from '../../shared/ui/feedback';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
 import { font } from '../../shared/theme';
