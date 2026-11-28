@@ -39,4 +39,21 @@ export const GlobalStyle = createGlobalStyle`
   a {
     color: inherit;
   }
+
+  /* 라우트 이동 뒤 스크린 리더가 새 화면 제목부터 읽도록 h1에 옮긴 포커스는 테두리를 그리지 않는다. */
+  [data-route-focus]:focus {
+    outline: none;
+  }
+
+  /* 움직임 줄이기를 켠 사용자에게는 애니메이션과 전환 효과를 사실상 끈다. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 `;

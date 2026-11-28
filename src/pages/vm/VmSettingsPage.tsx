@@ -13,7 +13,7 @@ import { Breadcrumb, DemoPage, DemoShell, DetailTabs, FactValue, Heading, Hint, 
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
-import { useOverlayDismiss } from './useOverlayDismiss';
+import { useOverlayDismiss } from '../../shared/lib';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 import { Description, Description as ResizeCopy, DialogTitle, DialogTitle as ResizeTitle, PageTitle } from '../../shared/ui/typography';
