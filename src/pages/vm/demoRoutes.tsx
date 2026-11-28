@@ -1,32 +1,40 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import { useParams, type RouteObject } from 'react-router';
-import VMNetworkPage from '../network/VMNetworkPage';
-import { VmCreatePage, type VmCreateStep } from './VmCreatePage';
-import { VmMonitoringPage } from './VmMonitoringPage';
-import { VmOverviewPage } from './VmOverviewPage';
-import { VmSettingsPage } from './VmSettingsPage';
-import { VmSnapshotsPage } from './VmSnapshotsPage';
-import { TeamVmListPage } from './TeamVmListPage';
+import type { VmCreateStep } from './VmCreatePage';
+
+// 라우터는 첫 화면 전에 이 모듈을 불러오므로, 화면 코드는 들어갈 때 lazy로 받는다.
+const VmCreatePage = lazy(() => import('./VmCreatePage').then(module => ({ default: module.VmCreatePage })));
+const VmMonitoringPage = lazy(() => import('./VmMonitoringPage').then(module => ({ default: module.VmMonitoringPage })));
+const VmOverviewPage = lazy(() => import('./VmOverviewPage').then(module => ({ default: module.VmOverviewPage })));
+const VmSettingsPage = lazy(() => import('./VmSettingsPage').then(module => ({ default: module.VmSettingsPage })));
+const VmSnapshotsPage = lazy(() => import('./VmSnapshotsPage').then(module => ({ default: module.VmSnapshotsPage })));
+const TeamVmListPage = lazy(() => import('./TeamVmListPage').then(module => ({ default: module.TeamVmListPage })));
+const VMNetworkPage = lazy(() => import('../network/VMNetworkPage'));
+
+function screen(Page: ComponentType) {
+  return <Suspense fallback={null}><Page /></Suspense>;
+}
 
 function CreateRoute({ owner, step }: { owner: 'personal' | 'team'; step: VmCreateStep }) {
   const { teamId } = useParams<{ teamId: string }>();
-  return <VmCreatePage key={teamId ?? owner} owner={owner} step={step} />;
+  return <Suspense fallback={null}><VmCreatePage key={teamId ?? owner} owner={owner} step={step} /></Suspense>;
 }
 
 export const demoVmRoutes: RouteObject[] = [
   { path: '/vms/new', element: <CreateRoute owner="personal" step="spec" /> },
   { path: '/vms/new/details', element: <CreateRoute owner="personal" step="details" /> },
   { path: '/vms/new/review', element: <CreateRoute owner="personal" step="review" /> },
-  { path: '/vms/:vmId/monitoring', element: <VmMonitoringPage /> },
-  { path: '/vms/:vmId/snapshots', element: <VmSnapshotsPage /> },
-  { path: '/vms/:vmId/settings', element: <VmSettingsPage /> },
-  { path: '/vms/:vmId', element: <VmOverviewPage /> },
-  { path: '/teams/:teamId/vms', element: <TeamVmListPage /> },
+  { path: '/vms/:vmId/monitoring', element: screen(VmMonitoringPage) },
+  { path: '/vms/:vmId/snapshots', element: screen(VmSnapshotsPage) },
+  { path: '/vms/:vmId/settings', element: screen(VmSettingsPage) },
+  { path: '/vms/:vmId', element: screen(VmOverviewPage) },
+  { path: '/teams/:teamId/vms', element: screen(TeamVmListPage) },
   { path: '/teams/:teamId/vms/new', element: <CreateRoute owner="team" step="spec" /> },
   { path: '/teams/:teamId/vms/new/details', element: <CreateRoute owner="team" step="details" /> },
   { path: '/teams/:teamId/vms/new/review', element: <CreateRoute owner="team" step="review" /> },
-  { path: '/teams/:teamId/vms/:vmId/monitoring', element: <VmMonitoringPage /> },
-  { path: '/teams/:teamId/vms/:vmGrn/network', element: <VMNetworkPage /> },
-  { path: '/teams/:teamId/vms/:vmId/snapshots', element: <VmSnapshotsPage /> },
-  { path: '/teams/:teamId/vms/:vmId/settings', element: <VmSettingsPage /> },
-  { path: '/teams/:teamId/vms/:vmId', element: <VmOverviewPage /> },
+  { path: '/teams/:teamId/vms/:vmId/monitoring', element: screen(VmMonitoringPage) },
+  { path: '/teams/:teamId/vms/:vmGrn/network', element: screen(VMNetworkPage) },
+  { path: '/teams/:teamId/vms/:vmId/snapshots', element: screen(VmSnapshotsPage) },
+  { path: '/teams/:teamId/vms/:vmId/settings', element: screen(VmSettingsPage) },
+  { path: '/teams/:teamId/vms/:vmId', element: screen(VmOverviewPage) },
 ];
