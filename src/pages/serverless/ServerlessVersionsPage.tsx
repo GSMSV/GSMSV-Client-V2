@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import styled from 'styled-components';
 import { Button, NavigationItem } from '../../shared/ui/controls';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
 import { PageContainer } from '../../shared/ui/layout';

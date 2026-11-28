@@ -1,4 +1,4 @@
-import { canManageDemoVm, getDemoVmState } from '../../vm/model/demoVmStore';
+import { canManageDemoVm, getDemoVmState } from '../../vm';
 import { readDemoState, writeDemoState } from '../../../shared/demo';
 import { isDemoFixtureMode } from '../../../shared/demo';
 import type { DomainList, FirewallRule, FirewallRulePage, NetworkProtocol, PortForward, PortForwardList } from './types';

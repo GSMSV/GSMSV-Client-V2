@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { listNotifications } from '../../../entities/notification';
 import { Button } from '../../../shared/ui/controls';
-import { mobileNavigationMedia } from '../../../shared/ui/controls/useResponsiveNavigation';
+import { mobileNavigationMedia } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { ResourceSearchPanel } from '../../../features/global-resource-search';
 import { NotificationPanel } from '../../notification-panel';

@@ -1,20 +1,20 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { indexedDB } from 'fake-indexeddb';
-import { getDemoVmDraft, getDemoVmState, isDemoVmSharedPoolBlocked, makeDemoVm, resetDemoVmDraft, saveDemoVmState } from '../../../entities/vm/model/demoVmStore';
-import { createDemoServerlessFunction, extendDemoServerlessFunction, getDemoServerlessState, loadDemoServerlessState } from '../../../entities/serverless/model/demoServerless';
+import { getDemoVmDraft, getDemoVmState, isDemoVmSharedPoolBlocked, makeDemoVm, resetDemoVmDraft, saveDemoVmState } from '../../../entities/vm';
+import { createDemoServerlessFunction, extendDemoServerlessFunction, getDemoServerlessState, loadDemoServerlessState } from '../../../entities/serverless';
 import { getDemoDatabaseState } from '../../../entities/database/model/demoDatabase';
 import { addDemoApp, demoPersonalAppOwner, getDemoAppSummaries, getDemoApps } from '../../../entities/app/model/demoAppState';
-import { getDemoProfile } from '../../../entities/profile/model/demoProfile';
-import { isDemoWorkspaceFirstVisit } from '../../../entities/home/model/demoHome';
-import { selectDemoRole } from '../../../features/auth/select-demo-role/model/selectDemoRole';
-import { getDemoAccountRecords, getDemoAccounts } from '../../../entities/demo-workflows/model/demoData';
+import { getDemoProfile } from '../../../entities/profile';
+import { isDemoWorkspaceFirstVisit } from '../../../entities/home';
+import { selectDemoRole } from '../../../features/auth/select-demo-role';
+import { getDemoAccountRecords, getDemoAccounts } from '../../../entities/demo-workflows';
 import { listDemoTeams } from '../../../entities/team/demo';
 import { findDemoStudentAccount, getDemoTeam, setDemoTeamApproval } from '../../../entities/team/demo';
-import { createDemoTeamRequest } from '../../../features/team/create-team/model/createDemoTeamRequest';
+import { createDemoTeamRequest } from '../../../features/team/create-team';
 import { getDefaultDemoAppSourceDraft, getDemoInstalledRepositories, installDemoRepository } from '../../../features/apps/createDemoAppDraft';
-import { getDemoInquiries, getDemoDbRequests, getDemoTeamRequests, getDemoAdminVms, getDemoAdminGrantCandidates } from '../../../entities/demo-workflows/model/demoData';
+import { getDemoInquiries, getDemoDbRequests, getDemoTeamRequests, getDemoAdminVms, getDemoAdminGrantCandidates } from '../../../entities/demo-workflows';
 import { getDemoInfraSnapshot, setDemoAdminVmPower } from '../../../entities/infra-node/demo';
-import { listNotifications } from '../../../entities/notification/api/notifications';
+import { listNotifications } from '../../../entities/notification';
 
 function visitWorkspace() {
   const data = new Map<string, string>();

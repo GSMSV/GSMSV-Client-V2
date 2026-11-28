@@ -1,9 +1,9 @@
-import type { AppSummary } from '../../app/model/types';
-import type { MyQuota } from '../../quota/model/types';
-import type { TeamSummary } from '../../team/model/types';
+import type { AppSummary } from '../../app';
+import type { MyQuota } from '../../quota';
+import type { TeamSummary } from '../../team';
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
-import { getDemoVmState } from '../../vm/model/demoVmStore';
-import { getDemoServerlessFunctions } from '../../serverless/model/demoServerless';
+import { getDemoVmState } from '../../vm';
+import { getDemoServerlessFunctions } from '../../serverless';
 import { getDemoDatabaseState } from '../../database/model/demoDatabase';
 import { getDemoApps } from '../../app/model/demoAppState';
 
