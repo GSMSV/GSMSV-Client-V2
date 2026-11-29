@@ -179,7 +179,7 @@ const initialVmState: DemoVmState = {
       internalIp: '10.20.0.104',
       sshPort: 32104,
       sshUser: 'ubuntu',
-      password: '[REDACTED]',
+      password: '',
       autoSnapshots: true,
       snapshots: [
         { id: 'snapshot-auto', name: 'auto-20260929', kind: 'automatic', createdAt: '2026.09.29 00:01' },
@@ -232,7 +232,7 @@ const initialVmState: DemoVmState = {
       internalIp: '10.20.0.117',
       sshPort: 32117,
       sshUser: 'ubuntu',
-      password: '[REDACTED]',
+      password: '',
       autoSnapshots: true,
       snapshots: [],
     },
@@ -257,7 +257,7 @@ const initialVmState: DemoVmState = {
       internalIp: '10.20.0.118',
       sshPort: 32118,
       sshUser: 'ubuntu',
-      password: '[REDACTED]',
+      password: '',
       autoSnapshots: true,
       snapshots: [],
     },
@@ -356,7 +356,7 @@ export function getDemoVmState(): DemoVmState {
       internalIp: isDemoFixtureMode() ? '10.20.0.' + (100 + vm.requestedAtMs % 100) : '',
       sshPort: isDemoFixtureMode() ? (vm.owner === 'team' ? 32117 : 32104) : (configuredDemoSshTargets()[vm.sshSlot ?? -1]?.port ?? 0),
       sshUser: isDemoFixtureMode() ? vm.sshUser : (configuredDemoSshTargets()[vm.sshSlot ?? -1]?.user ?? '준비 중'),
-      password: isDemoFixtureMode() ? 'gsvm-demo-' + vm.requestedAtMs.toString(36) : (configuredDemoSshTargets()[vm.sshSlot ?? -1]?.password ?? ''),
+      password: isDemoFixtureMode() ? 'gsvm-demo-' + vm.requestedAtMs.toString(36) : '',
     };
   });
   if (!changed) return state;

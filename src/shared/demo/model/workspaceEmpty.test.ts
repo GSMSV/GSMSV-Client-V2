@@ -86,7 +86,7 @@ describe('fresh interactive workspace', () => {
     expect(() => makeDemoVm(state, draft, 'personal')).toThrow('사용자 VM용으로 준비된 4대');
   });
 
-  it('shows the assigned SSH port and display password after VM setup', () => {
+  it('shows the assigned SSH port without exposing SSH credentials after VM setup', () => {
     visitWorkspace();
     const draft = { name: 'my-vm', purpose: 'test', cpu: 1, memory: 1, disk: 10, os: 'Linux Ubuntu 22.04 LTS' as const };
     const created = makeDemoVm(getDemoVmState(), draft, 'personal');
@@ -96,8 +96,8 @@ describe('fresh interactive workspace', () => {
     expect(ready.sshPort).toBe(21141);
     expect(ready.sshUser).toBe('ubuntu');
     expect(ready.internalIp).toBe('');
-    expect(ready.password).toBeTruthy();
-    expect(getDemoInfraSnapshot().vmDetails[ready.grn].initialPassword).toBe(ready.password);
+    expect(ready.password).toBe('');
+    expect(getDemoInfraSnapshot().vmDetails[ready.grn].initialPassword).toBe('');
   });
 
   it('reuses a VM slot only after that VM is deleted', () => {

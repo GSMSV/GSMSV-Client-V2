@@ -1,4 +1,4 @@
-export interface DemoSshTarget { host: string; port: number; user: string; password?: string }
+export interface DemoSshTarget { host: string; port: number; user: string }
 export const demoVmPoolSize = 9;
 
 /**
@@ -13,15 +13,15 @@ export const demoVmPoolRoles: Record<DemoVmPoolRole, readonly number[]> = {
 };
 
 const suppliedDemoSshTargets: DemoSshTarget[] = [
-  { host: 'ssh.gsmsv.site', port: 21141, user: 'ubuntu', password: '[REDACTED]' },
-  { host: 'ssh.gsmsv.site', port: 21142, user: 'ubuntu', password: '[REDACTED]' },
-  { host: 'ssh.gsmsv.site', port: 21145, user: 'ubuntu', password: '[REDACTED]' },
-  { host: 'ssh.gsmsv.site', port: 21146, user: 'ubuntu', password: '[REDACTED]' },
-  { host: 'ssh.gsmsv.site', port: 21147, user: 'ubuntu', password: '[REDACTED]' },
-  { host: 'ssh.gsmsv.site', port: 21148, user: 'ubuntu', password: '[REDACTED]' },
-  { host: 'ssh.gsmsv.site', port: 21149, user: 'ubuntu', password: '[REDACTED]' },
-  { host: 'ssh.gsmsv.site', port: 27140, user: 'ubuntu', password: '[REDACTED]' },
-  { host: 'ssh.gsmsv.site', port: 27141, user: 'ubuntu', password: '[REDACTED]' },
+  { host: 'ssh.gsmsv.site', port: 21141, user: 'ubuntu' },
+  { host: 'ssh.gsmsv.site', port: 21142, user: 'ubuntu' },
+  { host: 'ssh.gsmsv.site', port: 21145, user: 'ubuntu' },
+  { host: 'ssh.gsmsv.site', port: 21146, user: 'ubuntu' },
+  { host: 'ssh.gsmsv.site', port: 21147, user: 'ubuntu' },
+  { host: 'ssh.gsmsv.site', port: 21148, user: 'ubuntu' },
+  { host: 'ssh.gsmsv.site', port: 21149, user: 'ubuntu' },
+  { host: 'ssh.gsmsv.site', port: 27140, user: 'ubuntu' },
+  { host: 'ssh.gsmsv.site', port: 27141, user: 'ubuntu' },
 ];
 
 export function parseDemoSshSlots(value: string | undefined): DemoSshTarget[] {
@@ -34,7 +34,7 @@ export function parseDemoSshSlots(value: string | undefined): DemoSshTarget[] {
         && typeof item.host === 'string' && /^(?:[a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+$/.test(item.host)
         && Number.isInteger(item.port) && item.port >= 1 && item.port <= 65535
         && typeof item.user === 'string' && /^[a-z_][a-z0-9_-]*$/i.test(item.user)
-        && (item.password === undefined || (typeof item.password === 'string' && item.password.length <= 128))))) return [];
+        && Object.keys(item).every((key) => ['host', 'port', 'user'].includes(key))))) return [];
     if (new Set(parsed.map(item => `${item.host.toLowerCase()}:${item.port}`)).size !== parsed.length) return [];
     return parsed;
   } catch {
