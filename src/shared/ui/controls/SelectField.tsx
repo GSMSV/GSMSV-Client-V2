@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import styled from 'styled-components';
+import { useDismissOnOutside } from '../../lib';
 import { Octicon } from '../icons';
 
 export interface SelectOption {
@@ -187,6 +188,7 @@ export function SelectField({
   const [open, setOpen] = useState(false);
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [activeValue, setActiveValue] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const selectedValue = value ?? internalValue;
   const selectedLabel = getOptionLabel(options, selectedValue);
@@ -200,6 +202,12 @@ export function SelectField({
     setActiveValue(null);
     triggerRef.current?.focus();
   };
+
+  useDismissOnOutside(rootRef, open, (reason) => {
+    setOpen(false);
+    setActiveValue(null);
+    if (reason === 'escape') triggerRef.current?.focus();
+  });
 
   const move = (direction: 1 | -1) => {
     const enabled = options.map((option, index) => (option.disabled ? -1 : index)).filter((i) => i >= 0);
@@ -232,7 +240,7 @@ export function SelectField({
   };
 
   return (
-    <Root>
+    <Root ref={rootRef}>
       {label && <Label id={`${id}-label`} htmlFor={id}>{label}</Label>}
       <Trigger
         ref={triggerRef}
@@ -366,6 +374,7 @@ export function Combobox({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
   const selectedValue = value ?? internalValue;
+  const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const filteredOptions = useMemo(
     () => options.filter((option) => option.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())),
@@ -380,6 +389,11 @@ export function Combobox({
     setOpen(false);
     setActiveIndex(-1);
   };
+
+  useDismissOnOutside(rootRef, open, () => {
+    setOpen(false);
+    setActiveIndex(-1);
+  });
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
@@ -405,7 +419,7 @@ export function Combobox({
   };
 
   return (
-    <Root>
+    <Root ref={rootRef}>
       {label && <Label id={`${id}-label`} htmlFor={id}>{label}</Label>}
       <ComboControl $open={open} $invalid={Boolean(error)} $disabled={disabled}>
         <ComboIcon aria-hidden="true"><Octicon name="search" size={16} /></ComboIcon>

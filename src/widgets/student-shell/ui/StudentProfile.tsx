@@ -236,7 +236,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
       onLogoutRequest();
       return;
     }
-    setOpen(false);
+    // 진행 상태와 실패 문구를 패널 안에서 보여 주므로, 로그아웃이 끝날 때까지 패널을 닫지 않는다.
     onRequestNavigation(() => { void completeLogout(); });
   };
 
@@ -253,6 +253,8 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
       void navigate('/login', { replace: true });
     } catch {
       setLogoutError(true);
+      // 이탈 확인 대화상자 등으로 패널이 닫혔어도 실패 문구가 보이도록 다시 연다.
+      setOpen(true);
     } finally {
       setLoggingOut(false);
       onLogoutPendingChange?.(false);
