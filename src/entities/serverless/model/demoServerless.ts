@@ -1,6 +1,7 @@
 import { isDemoFixtureMode, readDemoState } from '../../../shared/demo';
 import { DemoServerlessStorageError, transactDemoServerlessState } from './demoServerlessStorage';
 import { validateCronExpression } from './cron';
+import { formatServerlessExpiry, getServerlessExtendedExpiry } from './serverlessExpiry';
 import { createId } from '../../../shared/lib';
 export type DemoServerlessRuntime = 'javascript' | 'typescript' | 'python';
 export interface DemoServerlessDraft { name: string; runtime: DemoServerlessRuntime; timeoutSeconds: 30 | 60; memoryMb: 128 | 256; description: string; code: string; }
@@ -288,19 +289,16 @@ function version(fn: DemoServerlessFunction, state: DemoServerlessState, summary
   fn.versions = [{ id: currentId, label, savedAt: now, author: '김지민', changeSummary: summary, current: true, code: fn.code, runtime: fn.runtime, timeoutSeconds: fn.timeoutSeconds, memoryMb: fn.memoryMb }, ...fn.versions.map(item => ({ ...item, current: false }))].slice(0, 10);
 }
 
-function formatExpiry(timestamp: number): string {
-  const date = new Date(timestamp + 9 * 60 * 60 * 1000);
-  return `${date.getUTCFullYear()}. ${date.getUTCMonth() + 1}. ${date.getUTCDate()}.`;
-}
-
-function parseExpiry(value: string): number {
-  const match = /^(\d{4})\. (\d{1,2})\. (\d{1,2})\.$/.exec(value);
-  return match ? Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) - 9 * 60 * 60 * 1000 : NaN;
-}
+/**
+ * 사용 기간 계산에 쓰는 '지금'. Figma 목데이터(fixture)는 2026. 09. 29. 화면을 기준으로 만들어서
+ * 그 시각에 고정해야 만료까지 남은 날짜·연장 후 만료일이 시안과 맞는다.
+ */
+const fixtureNow = Date.parse('2026-09-29T14:34:12+09:00');
+export function getDemoServerlessNow(): number { return isDemoFixtureMode() ? fixtureNow : Date.now(); }
 
 export function createDemoServerlessFunction(draft: DemoServerlessDraft): Promise<string> {
   const id = createId();
-  const fn: DemoServerlessFunction = { id, name: draft.name, description: draft.description, runtime: draft.runtime, timeoutSeconds: draft.timeoutSeconds, memoryMb: draft.memoryMb, code: draft.code, active: false, expiresAt: formatExpiry(Date.now() + 7 * 86_400_000), variables: [], triggers: [], versions: [], runs: [], testResult: null };
+  const fn: DemoServerlessFunction = { id, name: draft.name, description: draft.description, runtime: draft.runtime, timeoutSeconds: draft.timeoutSeconds, memoryMb: draft.memoryMb, code: draft.code, active: false, expiresAt: formatServerlessExpiry(getDemoServerlessNow() + 7 * 86_400_000), variables: [], triggers: [], versions: [], runs: [], testResult: null };
   return transactDemoServerlessState(getSeed(), normalizeState, state => {
     if (state.functions.filter(existing => !existing.teamId).length >= demoServerlessFunctionLimit) {
       return { limit: true as const };
@@ -321,7 +319,7 @@ export function createDemoServerlessFunction(draft: DemoServerlessDraft): Promis
 export function saveDemoServerlessCode(id: string, code: string) { return mutate(id, (fn, state) => { fn.code = code; version(fn, state, '코드'); state.sequence += 1; }); }
 export function saveDemoServerlessSettings(id: string, settings: Pick<DemoServerlessFunction, 'runtime' | 'timeoutSeconds' | 'memoryMb'>) { return mutate(id, (fn, state) => { Object.assign(fn, settings); version(fn, state, '실행 설정'); state.sequence += 1; }); }
 export function setDemoServerlessActive(id: string, active: boolean) { return mutate(id, fn => { fn.active = active; }); }
-export function extendDemoServerlessFunction(id: string) { return mutate(id, fn => { fn.expiresAt = formatExpiry(Math.max(Date.now(), parseExpiry(fn.expiresAt) || 0) + 14 * 86_400_000); delete fn.suspended; }); }
+export function extendDemoServerlessFunction(id: string) { return mutate(id, fn => { fn.expiresAt = getServerlessExtendedExpiry(fn.expiresAt, getDemoServerlessNow()); delete fn.suspended; }); }
 export function deleteDemoServerlessFunction(id: string) { return transactDemoServerlessState(getSeed(), normalizeState, state => { state.functions = state.functions.filter(fn => fn.id !== id); }); }
 export function rollbackDemoServerlessVersion(id: string, versionId: string) { return mutate(id, (fn, state) => { const target = fn.versions.find(item => item.id === versionId); if (!target) return; fn.code = target.code; fn.runtime = target.runtime; fn.timeoutSeconds = target.timeoutSeconds; fn.memoryMb = target.memoryMb; version(fn, state, `버전 ${versionId} 복원`); state.sequence += 1; }); }
 export function addDemoServerlessVariable(id: string, variable: DemoServerlessVariable) { return mutate(id, fn => { fn.variables = [...fn.variables.filter(item => item.name !== variable.name), variable]; }); }
