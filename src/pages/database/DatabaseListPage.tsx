@@ -5,7 +5,7 @@ import { listDatabases, type DatabaseStatus, type DatabaseSummary } from '../../
 import { getMyDatabaseQuota, type DatabaseQuota } from '../../entities/quota';
 import { getSessionUser } from '../../entities/session';
 import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamSummary } from '../../entities/team';
-import { consumeDemoFailure, isDemoMode, waitForDemoLatency } from '../../shared/demo';
+import { consumeDemoFailure, DEMO_DATABASE_STATE_CHANGE_EVENT, isDemoMode, waitForDemoLatency } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
@@ -291,8 +291,8 @@ export default function DatabaseListPage() {
       setRetryKey(value => value + 1);
       setQuotaRetryKey(value => value + 1);
     };
-    window.addEventListener('gsmsv:demo-database-state-change', refresh);
-    return () => window.removeEventListener('gsmsv:demo-database-state-change', refresh);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
+    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
   }, [demoMode]);
 
   useEffect(() => {

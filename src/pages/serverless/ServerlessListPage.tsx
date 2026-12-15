@@ -7,7 +7,7 @@ import { UsageCard } from '../../shared/ui/data-display';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { ServerlessShell } from '../../widgets/serverless-shell';
-import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
+import { DEMO_SERVERLESS_STATE_CHANGE_EVENT, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { ServerlessFunctionLimitDialog } from './ServerlessFunctionLimitDialog';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
 import { font } from '../../shared/theme';
@@ -266,8 +266,8 @@ export default function ServerlessListPage() {
   useEffect(() => {
     if (!demoMode) return;
     const refresh = () => setRetryKey(value => value + 1);
-    window.addEventListener('gsmsv:demo-serverless-state-change', refresh);
-    return () => window.removeEventListener('gsmsv:demo-serverless-state-change', refresh);
+    window.addEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, refresh);
+    return () => window.removeEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, refresh);
   }, [demoMode]);
 
   const retry = () => {

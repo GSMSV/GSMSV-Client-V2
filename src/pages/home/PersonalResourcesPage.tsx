@@ -8,7 +8,7 @@ import { listMyTeams, type TeamSummary } from '../../entities/team';
 import type { DemoHomeState, DemoVmCreateFailure } from '../../entities/home';
 import type { DemoVm } from '../../entities/vm';
 import { DemoVmExtensionDialog, useDemoVmExtension } from '../../features/vm-extension';
-import { consumeDemoFailure, isDemoMode, simulateDemoRequest } from '../../shared/demo';
+import { consumeDemoFailure, DEMO_DATABASE_STATE_CHANGE_EVENT, DEMO_SERVERLESS_STATE_CHANGE_EVENT, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
@@ -162,11 +162,11 @@ export default function PersonalResourcesPage() {
   useEffect(() => {
     if (!demoMode) return;
     const refresh = () => setRetryKey(value => value + 1);
-    window.addEventListener('gsmsv:demo-database-state-change', refresh);
-    window.addEventListener('gsmsv:demo-serverless-state-change', refresh);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
+    window.addEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, refresh);
     return () => {
-      window.removeEventListener('gsmsv:demo-database-state-change', refresh);
-      window.removeEventListener('gsmsv:demo-serverless-state-change', refresh);
+      window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
+      window.removeEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, refresh);
     };
   }, [demoMode]);
 

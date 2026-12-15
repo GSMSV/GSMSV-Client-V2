@@ -1,4 +1,4 @@
-import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createDemoStore, DEMO_DATABASE_STATE_CHANGE_EVENT, DEMO_TEAM, DEMO_USER, isDemoFixtureMode } from '../../../shared/demo';
 import type { DatabaseQuota } from '../../quota';
 import type { DatabaseBackup, DatabaseCredentials, DatabaseDetail, DatabaseEngine, DatabaseSummary } from './types';
 import { createId } from '../../../shared/lib';
@@ -8,68 +8,55 @@ export interface DemoDatabaseState {
   backups: Record<string, DatabaseBackup[]>;
   passwords: Record<string, string>;
   deletedBackups?: Record<string, { databaseId: string; databaseName: string; owner: DatabaseDetail['owner']; deletedAt: string; expiresAt: string; backups: DatabaseBackup[] }>;
-  lockedFixtureInitialized?: boolean;
-  suspendedFixtureInitialized?: boolean;
-  welcomeFixtureInitialized?: boolean;
-  welcomeBackupsFixtureInitialized?: boolean;
-  /** 개인 상태 fixture를 팀 fixture로 옮긴 뒤 true. */
-  teamStateFixturesInitialized?: boolean;
   /** 비밀번호를 마지막으로 교체할 때 팀에 있던 사람들. 이후 나간 사람이 있으면 교체를 권한다. */
   knownMembers?: Record<string, string[]>;
   /** 쓰기 금지가 풀린 시각. 다시 용량이 늘거나 잠기면 지운다. */
   unlockedAt?: Record<string, string>;
 }
 
-const legacyWelcomeGrn = 'grn:gsmsv:database:demo-student:student-db';
-const welcomeGrn = 'grn:gsmsv:database:demo-student:welcome-db';
-const legacyLockedGrn = 'grn:gsmsv:database:demo-student:quota-locked-db';
-const legacySuspendedGrn = 'grn:gsmsv:database:demo-student:suspended-welcome-db';
-const teamGrn = 'grn:gsmsv:database:demo-team:connect-db';
-const teamSuspendedGrn = 'grn:gsmsv:database:demo-team:connect-legacy-db';
-const teamMemberViewGrn = 'grn:gsmsv:database:demo-team:connect-stats-db';
-const teamFixtureGrns = [teamSuspendedGrn, teamMemberViewGrn];
-const demoTeamMemberNames = ['김지민', '한도윤', '윤채원'];
+const welcomeGrn = `grn:gsmsv:database:${DEMO_USER.id}:welcome-db`;
+const teamGrn = `grn:gsmsv:database:${DEMO_TEAM.id}:connect-db`;
+const teamSuspendedGrn = `grn:gsmsv:database:${DEMO_TEAM.id}:connect-legacy-db`;
+const teamMemberViewGrn = `grn:gsmsv:database:${DEMO_TEAM.id}:connect-stats-db`;
+const demoTeamMemberNames = [DEMO_USER.name, '한도윤', '윤채원'];
 /** 쿼리 콘솔에서 INSERT·UPDATE 한 번이 늘리는(DELETE·TRUNCATE·DROP 한 번이 줄이는) 용량. */
 export const DEMO_DATABASE_WRITE_STEP_GB = 0.26;
 const fullPermissions = { view: true, view_credentials: true, update: true, rotate_password: true, delete: true, extend: true, read_backup: true, restore_backup: true };
 const memberPermissions = { view: true, view_credentials: true, update: false, rotate_password: false, delete: false, extend: true, read_backup: true, restore_backup: false };
 const demoDatabaseSeed: DemoDatabaseState = {
-  welcomeFixtureInitialized: true,
-  welcomeBackupsFixtureInitialized: true,
-  teamStateFixturesInitialized: true,
   knownMembers: { [teamGrn]: demoTeamMemberNames },
   unlockedAt: {},
   databases: [
     {
       grn: welcomeGrn, id: 'welcome-db', name: 'welcome-db',
-      owner: { type: 'user', id: 'demo-student', name: '김지민' },
+      owner: { type: 'user', id: DEMO_USER.id, name: DEMO_USER.name },
       engine: 'mysql', isolation: 'shared', status: 'active', write_locked: false,
       connection: { host: 'db-demo.gs-msv.local', port: 3306, database: 'welcome_db', username: 'welcome_user', tls: true },
       storage: { used_gb: 0.3, owner_total_used_gb: 0.3, owner_limit_gb: 1 }, max_connections: 10,
-      created_by: { name: '김지민' }, created_at: '2026-09-29T00:00:00.000Z', updated_at: '2026-10-01T04:00:00.000Z', expires_at: '2026-10-06T14:59:59.000Z',
+      created_by: { name: DEMO_USER.name }, created_at: '2026-09-29T00:00:00.000Z', updated_at: '2026-10-01T04:00:00.000Z', expires_at: '2026-10-06T14:59:59.000Z',
       permissions: { view: true, view_credentials: true, update: true, rotate_password: true, delete: true, extend: true, read_backup: true, restore_backup: true },
     },
     {
       grn: teamGrn, id: 'connect-db', name: 'connect-db',
-      owner: { type: 'team', id: 'demo-team', name: 'GSM Connect' },
+      owner: { type: 'team', id: DEMO_TEAM.id, name: DEMO_TEAM.name },
       engine: 'mysql', isolation: 'shared', status: 'active', write_locked: false,
       connection: { host: 'team-db-demo.gs-msv.local', port: 3306, database: 'connect_db', username: 'connect_admin', tls: true },
       storage: { used_gb: 7.4, owner_total_used_gb: 10.7, owner_limit_gb: 60 }, max_connections: 100,
-      created_by: { name: '김지민' }, created_at: '2026-10-03T00:00:00.000Z', updated_at: '2026-11-12T04:00:00.000Z', expires_at: '2026-12-31T14:59:59.000Z',
+      created_by: { name: DEMO_USER.name }, created_at: '2026-10-03T00:00:00.000Z', updated_at: '2026-11-12T04:00:00.000Z', expires_at: '2026-12-31T14:59:59.000Z',
       permissions: { ...fullPermissions },
     },
     {
       grn: teamSuspendedGrn, id: 'connect-legacy-db', name: 'connect-legacy-db',
-      owner: { type: 'team', id: 'demo-team', name: 'GSM Connect' },
+      owner: { type: 'team', id: DEMO_TEAM.id, name: DEMO_TEAM.name },
       engine: 'mysql', isolation: 'shared', status: 'suspended', write_locked: false,
       connection: { host: 'team-db-demo.gs-msv.local', port: 3306, database: 'connect_legacy_db', username: 'connect_legacy', tls: true },
       storage: { used_gb: 1.2, owner_total_used_gb: 10.7, owner_limit_gb: 60 }, max_connections: 100,
-      created_by: { name: '김지민' }, created_at: '2026-09-06T05:00:00.000Z', updated_at: '2026-10-06T05:00:00.000Z', expires_at: '2026-10-06T05:00:00.000Z',
+      created_by: { name: DEMO_USER.name }, created_at: '2026-09-06T05:00:00.000Z', updated_at: '2026-10-06T05:00:00.000Z', expires_at: '2026-10-06T05:00:00.000Z',
       permissions: { ...fullPermissions },
     },
     {
       grn: teamMemberViewGrn, id: 'connect-stats-db', name: 'connect-stats-db',
-      owner: { type: 'team', id: 'demo-team', name: 'GSM Connect' },
+      owner: { type: 'team', id: DEMO_TEAM.id, name: DEMO_TEAM.name },
       engine: 'mysql', isolation: 'shared', status: 'active', write_locked: false,
       connection: { host: 'team-db-demo.gs-msv.local', port: 3306, database: 'connect_stats_db', username: 'connect_stats', tls: true },
       storage: { used_gb: 2.1, owner_total_used_gb: 10.7, owner_limit_gb: 60 }, max_connections: 100,
@@ -102,9 +89,6 @@ const demoDatabaseSeed: DemoDatabaseState = {
 };
 
 const emptyDatabaseSeed: DemoDatabaseState = {
-  welcomeFixtureInitialized: true,
-  welcomeBackupsFixtureInitialized: true,
-  teamStateFixturesInitialized: true,
   knownMembers: {},
   unlockedAt: {},
   databases: [],
@@ -176,125 +160,31 @@ function syncDemoOwnerTotals(state: DemoDatabaseState): boolean {
   return changed;
 }
 
-export function getDemoDatabaseState(): DemoDatabaseState {
-  const fallback = isDemoFixtureMode() ? demoDatabaseSeed : emptyDatabaseSeed;
-  const value = readDemoState<unknown>('database.resources', clone(fallback));
-  if (!value || typeof value !== 'object') return clone(fallback);
+function isDemoDatabaseState(value: unknown): value is DemoDatabaseState {
+  if (!value || typeof value !== 'object') return false;
   const state = value as Partial<DemoDatabaseState>;
-  if (!Array.isArray(state.databases) || !state.backups || typeof state.backups !== 'object' || !state.passwords || typeof state.passwords !== 'object') {
-    return clone(fallback);
-  }
-  const validState = state as DemoDatabaseState;
-  let changed = false;
-  if (!validState.welcomeFixtureInitialized) {
-    const welcomeSeed = demoDatabaseSeed.databases.find(database => database.grn === welcomeGrn);
-    const legacyIndex = validState.databases.findIndex(database => database.grn === legacyWelcomeGrn || database.id === 'student-db');
-    const canonicalIndex = validState.databases.findIndex(database => database.grn === welcomeGrn || database.id === 'welcome-db');
-    const sourceIndex = legacyIndex >= 0 ? legacyIndex : canonicalIndex;
-    const source = sourceIndex >= 0 ? validState.databases[sourceIndex] : null;
-    if (welcomeSeed && source) {
-      const isLegacyWelcome = source.grn === legacyWelcomeGrn || source.id === 'student-db';
-      const canonical = {
-        ...source,
-        grn: welcomeGrn,
-        id: 'welcome-db',
-        name: isLegacyWelcome && source.name === 'student-db' ? 'welcome-db' : source.name,
-        engine: welcomeSeed.engine,
-        isolation: welcomeSeed.isolation,
-        connection: clone(welcomeSeed.connection),
-        storage: {
-          ...source.storage,
-          used_gb: isLegacyWelcome && source.storage.used_gb === 3.2 ? welcomeSeed.storage.used_gb : source.storage.used_gb,
-          owner_total_used_gb: isLegacyWelcome && source.storage.owner_total_used_gb === 3.2 ? welcomeSeed.storage.owner_total_used_gb : source.storage.owner_total_used_gb,
-          owner_limit_gb: isLegacyWelcome && source.storage.owner_limit_gb === 10 ? welcomeSeed.storage.owner_limit_gb : source.storage.owner_limit_gb,
-        },
-        created_at: isLegacyWelcome && source.created_at === '2026-10-01T00:00:00.000Z' ? welcomeSeed.created_at : source.created_at,
-        updated_at: isLegacyWelcome && source.updated_at === '2026-11-13T04:00:00.000Z' ? welcomeSeed.updated_at : source.updated_at,
-        expires_at: isLegacyWelcome && source.expires_at === '2026-12-31T14:59:59.000Z' ? welcomeSeed.expires_at : source.expires_at,
-        max_connections: welcomeSeed.max_connections,
-      };
-      validState.databases[sourceIndex] = canonical;
-      const duplicateIndex = validState.databases.findIndex((database, index) => index !== sourceIndex && (database.grn === welcomeGrn || database.id === 'welcome-db'));
-      if (duplicateIndex >= 0) validState.databases.splice(duplicateIndex, 1);
-      const staleSeedBackupIds = new Set(['student-db-daily-20261114', 'student-db-daily-20261113', 'welcome-db-daily-20261006', 'welcome-db-daily-20261005']);
-      const sourceBackups = (validState.backups[source.grn] ?? []).filter(backup => !staleSeedBackupIds.has(backup.id));
-      const canonicalBackups = (validState.backups[welcomeGrn] ?? []).filter(backup => !staleSeedBackupIds.has(backup.id));
-      const userBackups = [...sourceBackups, ...canonicalBackups];
-      validState.backups[welcomeGrn] = [
-        ...clone(demoDatabaseSeed.backups[welcomeGrn]),
-        ...new Map(userBackups.map(backup => [backup.id, backup])).values(),
-      ];
-      const sourcePassword = validState.passwords[source.grn];
-      validState.passwords[welcomeGrn] = isLegacyWelcome && sourcePassword === 'demo-local-pass-student'
-        ? 'demo-local-pass-welcome'
-        : sourcePassword ?? validState.passwords[welcomeGrn] ?? 'demo-local-pass-welcome';
-      if (source.grn !== welcomeGrn) {
-        delete validState.backups[source.grn];
-        delete validState.passwords[source.grn];
-      }
-    } else if (welcomeSeed) {
-      validState.databases.push(clone(welcomeSeed));
-      validState.backups[welcomeGrn] ??= clone(demoDatabaseSeed.backups[welcomeGrn]);
-      validState.passwords[welcomeGrn] ??= 'demo-local-pass-welcome';
-    }
-    validState.welcomeFixtureInitialized = true;
-    changed = true;
-  }
-  for (const database of validState.databases) {
-    if (database.grn === teamGrn && database.isolation === 'dedicated') {
-      database.isolation = 'shared';
-      changed = true;
-    }
-    if (database.permissions && typeof database.permissions === 'object' && typeof database.permissions.view_credentials !== 'boolean') {
-      database.permissions.view_credentials = true;
-      changed = true;
-    }
-    if (database.grn === welcomeGrn && database.max_connections === 30) {
-      database.max_connections = 10;
-      changed = true;
-    }
-  }
-  if (!validState.welcomeBackupsFixtureInitialized) {
-    const seedBackups = demoDatabaseSeed.backups[welcomeGrn] ?? [];
-    const seedIds = new Set(seedBackups.map(backup => backup.id));
-    const staleSeedIds = new Set(['student-db-daily-20261114', 'student-db-daily-20261113', 'welcome-db-daily-20261006', 'welcome-db-daily-20261005']);
-    const retainedBackups = (validState.backups[welcomeGrn] ?? []).filter(backup => !staleSeedIds.has(backup.id) && !seedIds.has(backup.id));
-    validState.backups[welcomeGrn] = [...clone(seedBackups), ...retainedBackups];
-    validState.welcomeBackupsFixtureInitialized = true;
-    changed = true;
-  }
-  if (!validState.teamStateFixturesInitialized) {
-    // 예전 개인 fixture(쓰기 금지·정지)는 목록에 나오지 않아 닿을 수 없었다.
-    // 개인 용량 상태는 쿼리 콘솔의 쓰기로 만들고, 정지·일반 팀원 상태는 팀 fixture로 옮긴다.
-    const legacyGrns = [legacyLockedGrn, legacySuspendedGrn];
-    validState.databases = validState.databases.filter(database => !legacyGrns.includes(database.grn));
-    for (const grn of legacyGrns) {
-      delete validState.backups[grn];
-      delete validState.passwords[grn];
-    }
-    for (const grn of teamFixtureGrns) {
-      const fixture = demoDatabaseSeed.databases.find(database => database.grn === grn);
-      if (fixture && !validState.databases.some(database => database.grn === grn)) validState.databases.push(clone(fixture));
-      validState.backups[grn] ??= clone(demoDatabaseSeed.backups[grn] ?? []);
-      validState.passwords[grn] ??= demoDatabaseSeed.passwords[grn];
-    }
-    validState.knownMembers = { [teamGrn]: [...demoTeamMemberNames], ...validState.knownMembers };
-    validState.unlockedAt ??= {};
-    validState.teamStateFixturesInitialized = true;
-    changed = true;
-  }
-  if (settleDemoDatabaseTransitions(validState, Date.now())) changed = true;
-  if (syncDemoOwnerTotals(validState)) changed = true;
-  if (changed) saveDemoDatabaseState(validState);
-  return validState;
+  return Array.isArray(state.databases)
+    && Boolean(state.backups) && typeof state.backups === 'object'
+    && Boolean(state.passwords) && typeof state.passwords === 'object';
+}
+
+const databaseStore = createDemoStore<DemoDatabaseState>({
+  slice: 'database.resources',
+  seed: () => isDemoFixtureMode() ? demoDatabaseSeed : emptyDatabaseSeed,
+  validate: isDemoDatabaseState,
+  event: DEMO_DATABASE_STATE_CHANGE_EVENT,
+});
+
+export function getDemoDatabaseState(): DemoDatabaseState {
+  const state = databaseStore.get();
+  let changed = settleDemoDatabaseTransitions(state, Date.now());
+  if (syncDemoOwnerTotals(state)) changed = true;
+  if (changed) saveDemoDatabaseState(state);
+  return state;
 }
 
 export function saveDemoDatabaseState(state: DemoDatabaseState): boolean {
-  const saved = writeDemoState('database.resources', state);
-  if (saved && typeof window !== 'undefined') {
-    window.dispatchEvent(new Event('gsmsv:demo-database-state-change'));
-  }
-  return saved;
+  return databaseStore.save(state);
 }
 
 export function listDemoDatabases(owner = 'me'): DatabaseSummary[] {
@@ -403,7 +293,7 @@ export function createDemoDatabase(
   const state = getDemoDatabaseState();
   const ownerInfo = owner
     ? { type: 'team' as const, id: owner.id, name: owner.name }
-    : { type: 'user' as const, id: 'demo-student', name: '김지민' };
+    : { type: 'user' as const, id: DEMO_USER.id, name: DEMO_USER.name };
   const id = `demo-${createId()}`;
   const now = new Date().toISOString();
   const dedicated = isolation === 'dedicated';
@@ -419,7 +309,7 @@ export function createDemoDatabase(
     connection: { host: dedicated ? 'team-db-demo.gs-msv.local' : 'db-demo.gs-msv.local', port: engine === 'mysql' ? 3306 : 5432, database: id.replaceAll('-', '_'), username: `${ownerInfo.id}_user`, tls: true },
     storage: { used_gb: 0, owner_total_used_gb: 0, owner_limit_gb: owner ? 60 : 1 },
     max_connections: dedicated ? 100 : 10,
-    created_by: { name: '김지민' },
+    created_by: { name: DEMO_USER.name },
     created_at: now,
     updated_at: now,
     expires_at: new Date(Date.now() + (dedicated ? 31 : 7) * 86_400_000).toISOString(),
