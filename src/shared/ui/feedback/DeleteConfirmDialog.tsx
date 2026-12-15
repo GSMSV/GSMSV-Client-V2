@@ -94,6 +94,8 @@ export interface DeleteConfirmDialogProps {
   className?: string;
   /**
    * 켜면 스스로 모달 대화상자(`ModalSurface`)로 뜬다. Esc와 `dismissOnBackdrop` 배경 클릭은 `onCancel`을 부른다.
+   * 열릴 때는 대화상자 자체에 포커스를 두어 입력 칸에 포커스 테두리가 바로 생기지 않게 하고(예전 오버레이와 같은 모습),
+   * Tab을 누르면 입력 칸으로 간다.
    * 끄면 패널만 그려서, 다른 대화상자 안에 넣거나 화면에 바로 놓을 수 있다.
    */
   modal?: boolean;
@@ -167,7 +169,7 @@ export function DeleteConfirmDialog({
 
   if (!modal) return panel;
   return (
-    <ModalSurface labelledBy={titleId} onDismiss={onCancel} dismissOnBackdrop={dismissOnBackdrop} backdrop={backdrop}>
+    <ModalSurface labelledBy={titleId} onDismiss={onCancel} dismissOnBackdrop={dismissOnBackdrop} backdrop={backdrop} initialFocus="dialog">
       {panel}
     </ModalSurface>
   );
