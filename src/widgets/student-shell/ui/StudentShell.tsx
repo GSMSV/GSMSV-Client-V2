@@ -62,11 +62,8 @@ export interface StudentShellProps {
   onSearch: () => void;
   onOpenNotifications: () => void;
   hasUnsavedInput?: boolean;
-  onLogoutPendingChange?: (pending: boolean) => void;
   onLogoutRequest?: () => void;
   disabledNavigationItems?: readonly StudentNavigationKey[];
-  sidebarActionsAtBottom?: boolean;
-  showTopbarDivider?: boolean;
 }
 
 export function StudentShell({
@@ -87,11 +84,8 @@ export function StudentShell({
   onSearch,
   onOpenNotifications,
   hasUnsavedInput = false,
-  onLogoutPendingChange,
   onLogoutRequest,
   disabledNavigationItems,
-  sidebarActionsAtBottom = false,
-  showTopbarDivider = true,
 }: StudentShellProps) {
   const navigate = useNavigate();
   const [logoutPending, setLogoutPending] = useState(false);
@@ -139,11 +133,6 @@ export function StudentShell({
     });
   };
 
-  const handleLogoutPendingChange = (pending: boolean) => {
-    setLogoutPending(pending);
-    onLogoutPendingChange?.(pending);
-  };
-
   return (
     <Layout>
       <StudentSidebar
@@ -159,7 +148,6 @@ export function StudentShell({
           'vm-create': 'VM 생성은 현재 운영 환경에서 제공되지 않습니다. 로컬 데모 모드에서 확인할 수 있습니다.',
           support: '문의 화면은 현재 운영 환경에서 제공되지 않습니다. 로컬 데모 모드에서 확인할 수 있습니다.',
         }}
-        actionsAtBottom={sidebarActionsAtBottom}
       />
       <MainColumn inert={navigation.open}>
         <StudentTopbar
@@ -178,9 +166,8 @@ export function StudentShell({
           onSearch={onSearch}
           onOpenNotifications={onOpenNotifications}
           onRequestNavigation={requestNavigation}
-          onLogoutPendingChange={handleLogoutPendingChange}
+          onLogoutPendingChange={setLogoutPending}
           onLogoutRequest={onLogoutRequest}
-          showBottomBorder={showTopbarDivider}
         />
         <PageContent>{children}</PageContent>
       </MainColumn>

@@ -1,5 +1,7 @@
 import { useId, type InputHTMLAttributes } from 'react';
 import styled from 'styled-components';
+import { font } from '../../theme';
+import { Field, FieldLabel, FieldMessage } from './Field';
 
 export interface SliderFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'defaultValue' | 'onChange'> {
   label: string;
@@ -15,13 +17,6 @@ export interface SliderFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
   onChange?: (value: number) => void;
 }
 
-const Root = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.space[8]}px;
-`;
-
 const LabelRow = styled.div`
   display: flex;
   align-items: baseline;
@@ -29,20 +24,9 @@ const LabelRow = styled.div`
   gap: ${({ theme }) => theme.space[16]}px;
 `;
 
-const Label = styled.label`
-  color: ${({ theme }) => theme.colors.muted};
-  font-family: ${({ theme }) => theme.typography.label.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.label.size}px;
-  font-weight: ${({ theme }) => theme.typography.label.weight};
-  line-height: ${({ theme }) => theme.typography.label.lineHeight}px;
-`;
-
 const Value = styled.output`
   color: ${({ theme }) => theme.colors.text};
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
+  ${font('button')}
 `;
 
 const Track = styled.div`
@@ -134,23 +118,13 @@ const Range = styled.input`
   }
 `;
 
-const Helper = styled.span`
-  color: ${({ theme }) => theme.colors.muted};
-  font-family: ${({ theme }) => theme.typography.caption.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.caption.size}px;
-  line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
-`;
-
 const RangeLabels = styled.div`
   display: flex;
   width: 100%;
   align-items: center;
   justify-content: space-between;
   color: ${({ theme }) => theme.colors.faint};
-  font-family: ${({ theme }) => theme.typography.caption.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.caption.size}px;
-  font-weight: ${({ theme }) => theme.typography.caption.weight};
-  line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
+  ${font('caption')}
   white-space: nowrap;
 `;
 
@@ -176,9 +150,9 @@ export function SliderField({
   const offset = 10 - (percent * 0.2);
 
   return (
-    <Root>
+    <Field>
       <LabelRow>
-        <Label htmlFor={inputId}>{label}</Label>
+        <FieldLabel $muted htmlFor={inputId}>{label}</FieldLabel>
         <Value htmlFor={inputId}>{valueLabel ?? value}</Value>
       </LabelRow>
       <Track>
@@ -201,7 +175,7 @@ export function SliderField({
         <span>{minLabel}</span>
         <span>{maxLabel}</span>
       </RangeLabels>
-      {showHelper && helper && <Helper>{helper}</Helper>}
-    </Root>
+      {showHelper && helper && <FieldMessage as="span">{helper}</FieldMessage>}
+    </Field>
   );
 }

@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 import { Octicon } from '../icons';
+import { font } from '../../theme';
 
 type PageItem = number | 'ellipsis';
 
@@ -38,10 +39,7 @@ const PageButton = styled.button<{ $current?: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme, $current }) => $current ? theme.colors.primary : theme.colors.muted};
   background: ${({ theme, $current }) => $current ? theme.colors.primarySoft : 'transparent'};
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
+  ${font('button')}
   cursor: pointer;
 
   &:hover:not(:disabled) { background: ${({ theme }) => theme.colors.overlayHover}; }
@@ -62,10 +60,7 @@ const Ellipsis = styled.span`
   height: 42px;
   place-items: center;
   color: ${({ theme }) => theme.colors.muted};
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
+  ${font('button')}
 `;
 
 export interface PaginationProps {

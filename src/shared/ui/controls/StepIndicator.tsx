@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { font } from '../../theme';
 
 export interface StepIndicatorProps {
   number: number;
@@ -29,18 +30,12 @@ const StepNumber = styled.span<{ $active: boolean }>`
   border-radius: ${({ theme }) => theme.radii.sm}px;
   color: ${({ theme, $active }) => ($active ? theme.colors.primary : theme.colors.border)};
   background: ${({ theme, $active }) => ($active ? theme.colors.primarySoft : theme.colors.canvas)};
-  font-family: ${({ theme }) => theme.typography.label.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.label.size}px;
-  font-weight: ${({ theme }) => theme.typography.label.weight};
-  line-height: ${({ theme }) => theme.typography.label.lineHeight}px;
+  ${font('label')}
 `;
 
 const StepLabel = styled.span<{ $active: boolean }>`
   color: ${({ theme, $active }) => ($active ? theme.colors.text : theme.colors.border)};
-  font-family: ${({ theme }) => theme.typography.caption.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.caption.size}px;
-  font-weight: ${({ theme }) => theme.typography.caption.weight};
-  line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
+  ${font('caption')}
 `;
 
 export function StepIndicator({ number, label, active = false }: StepIndicatorProps) {

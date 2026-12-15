@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { Octicon } from '../icons';
+import { font } from '../../theme';
 
 export interface DisclosureItemProps {
   question: ReactNode;
@@ -22,10 +23,7 @@ const Summary = styled.summary`
   justify-content: space-between;
   gap: ${({ theme }) => theme.space[16]}px;
   color: ${({ theme }) => theme.colors.text};
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
+  ${font('button')}
   list-style: none;
   cursor: pointer;
 

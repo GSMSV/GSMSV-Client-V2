@@ -5,12 +5,13 @@ import { listNotifications } from '../../../entities/notification';
 import { Button } from '../../../shared/ui/controls';
 import { mobileNavigationMedia } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
+import { VisuallyHidden } from '../../../shared/ui/a11y';
 import { ResourceSearchPanel } from '../../../features/global-resource-search';
 import { NotificationPanel } from '../../notification-panel';
 import { StudentProfile } from './StudentProfile';
 import { font } from '../../../shared/theme';
 
-const Header = styled.header<{ $showBottomBorder: boolean }>`
+const Header = styled.header`
   display: flex;
   width: 100%;
   min-height: 74px;
@@ -18,7 +19,7 @@ const Header = styled.header<{ $showBottomBorder: boolean }>`
   align-items: center;
   justify-content: space-between;
   padding: ${({ theme }) => theme.space[16]}px 40px;
-  border-bottom: ${({ theme, $showBottomBorder }) => $showBottomBorder ? `1px solid ${theme.colors.border}` : '0'};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 
   @media (max-width: 1200px) {
     padding-inline: 24px;
@@ -145,16 +146,6 @@ const ScopeTrigger = styled.button<{ $disabled: boolean }>`
     outline: 2px solid ${({ theme }) => theme.colors.primary};
     outline-offset: 2px;
   }
-`;
-
-const VisuallyHidden = styled.span`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
 `;
 
 const ScopeText = styled.span`
@@ -302,7 +293,6 @@ export interface StudentTopbarProps {
   onRequestNavigation: (action: () => void) => void;
   onLogoutPendingChange?: (pending: boolean) => void;
   onLogoutRequest?: () => void;
-  showBottomBorder?: boolean;
 }
 
 export function StudentTopbar({
@@ -323,7 +313,6 @@ export function StudentTopbar({
   onRequestNavigation,
   onLogoutPendingChange,
   onLogoutRequest,
-  showBottomBorder = false,
 }: StudentTopbarProps) {
   const navigate = useNavigate();
   const { teamId: routeTeamId } = useParams<{ teamId: string }>();
@@ -400,7 +389,7 @@ export function StudentTopbar({
   };
 
   return (
-    <Header $showBottomBorder={showBottomBorder}>
+    <Header>
       <HeaderContent>
         <MenuToggle
           ref={navigationTriggerRef}

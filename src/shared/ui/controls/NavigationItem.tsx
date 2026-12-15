@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import styled from 'styled-components';
+import { font } from '../../theme';
 
 interface SharedProps {
   label: string;
@@ -24,10 +25,7 @@ const NavigationBase = styled.a<{ $active: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme, $active }) => ($active ? theme.colors.primary : theme.colors.muted)};
   background: ${({ theme, $active }) => ($active ? theme.colors.primarySoft : 'transparent')};
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
+  ${font('button')}
   text-decoration: none;
   cursor: pointer;
 
@@ -57,10 +55,7 @@ const NavigationButton = styled.button<{ $active: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme, $active }) => ($active ? theme.colors.primary : theme.colors.muted)};
   background: ${({ theme, $active }) => ($active ? theme.colors.primarySoft : 'transparent')};
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
+  ${font('button')}
   text-align: left;
   cursor: pointer;
 
