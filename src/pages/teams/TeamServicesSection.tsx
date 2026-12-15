@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listTeamApps } from '../../entities/app';
-import { listDatabases } from '../../entities/database';
+import { listDatabases, type DatabaseSummary } from '../../entities/database';
 import { isDemoMode } from '../../shared/demo';
 import { Octicon } from '../../shared/ui/icons';
 import { Caption, SectionTitle } from '../../shared/ui/typography';
@@ -12,6 +12,14 @@ interface TeamDatabaseUsage {
   dedicatedCount: number;
 }
 
+function summarizeDatabaseUsage(databases: DatabaseSummary[]): TeamDatabaseUsage {
+  return {
+    count: databases.length,
+    storageGb: databases.reduce((total, database) => total + database.storage.used_gb, 0),
+    dedicatedCount: databases.filter(database => database.isolation === 'dedicated').length,
+  };
+}
+
 const databaseStorageFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
 
 function TeamDatabaseCard({ teamId }: { teamId: string }) {
@@ -19,17 +27,16 @@ function TeamDatabaseCard({ teamId }: { teamId: string }) {
 
   useEffect(() => {
     if (isDemoMode()) {
-      setUsage(teamId === 'demo-team' ? { count: 1, storageGb: 3.2, dedicatedCount: 0 } : { count: 0, storageGb: 0, dedicatedCount: 0 });
-      return;
+      let cancelled = false;
+      setUsage(undefined);
+      void import('../../entities/database/demo').then(({ listDemoDatabases }) => {
+        if (!cancelled) setUsage(summarizeDatabaseUsage(listDemoDatabases(teamId)));
+      });
+      return () => { cancelled = true; };
     }
     const controller = new AbortController();
     void listDatabases({ owner: teamId, signal: controller.signal }).then(databases => {
-      if (controller.signal.aborted) return;
-      setUsage({
-        count: databases.length,
-        storageGb: databases.reduce((total, database) => total + database.storage.used_gb, 0),
-        dedicatedCount: databases.filter(database => database.isolation === 'dedicated').length,
-      });
+      if (!controller.signal.aborted) setUsage(summarizeDatabaseUsage(databases));
     }).catch(() => {
       if (!controller.signal.aborted) setUsage(null);
     });
@@ -51,7 +58,7 @@ function TeamDatabaseCard({ teamId }: { teamId: string }) {
   );
 }
 
-function TeamAppsCard({ teamId }: { teamId: string }) {
+function TeamAppsCard({ teamId, teamName }: { teamId: string; teamName: string }) {
   const [count, setCount] = useState<number | null>();
 
   useEffect(() => {
@@ -59,7 +66,7 @@ function TeamAppsCard({ teamId }: { teamId: string }) {
       let cancelled = false;
       setCount(undefined);
       void import('../../entities/app/demo').then(({ getDemoAppSummaries }) => {
-        if (!cancelled) setCount(getDemoAppSummaries({ type: 'team', id: teamId, name: 'GSM Connect' }).length);
+        if (!cancelled) setCount(getDemoAppSummaries({ type: 'team', id: teamId, name: teamName }).length);
       });
       return () => { cancelled = true; };
     }
@@ -71,7 +78,7 @@ function TeamAppsCard({ teamId }: { teamId: string }) {
       if (!controller.signal.aborted) setCount(null);
     });
     return () => controller.abort();
-  }, [teamId]);
+  }, [teamId, teamName]);
 
   const loading = count === undefined;
   return (
@@ -85,16 +92,17 @@ function TeamAppsCard({ teamId }: { teamId: string }) {
 
 export interface TeamServicesSectionProps {
   teamId: string;
+  teamName: string;
 }
 
-export function TeamServicesSection({ teamId }: TeamServicesSectionProps) {
+export function TeamServicesSection({ teamId, teamName }: TeamServicesSectionProps) {
   return (
     <ServiceSection>
       <SectionTitle>팀 서비스</SectionTitle>
       <ServiceCards>
         <TeamDatabaseCard key={teamId} teamId={teamId} />
         <ServiceCard><ServiceCardLabel><Octicon name="zap" size={16} />Serverless</ServiceCardLabel><ServiceCount>— / —</ServiceCount><Caption>사용량 정보 없음</Caption></ServiceCard>
-        <TeamAppsCard key={teamId} teamId={teamId} />
+        <TeamAppsCard key={teamId} teamId={teamId} teamName={teamName} />
       </ServiceCards>
     </ServiceSection>
   );

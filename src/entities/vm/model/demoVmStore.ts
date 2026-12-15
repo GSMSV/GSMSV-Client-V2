@@ -44,6 +44,8 @@ export interface DemoVm {
   password: string;
   autoSnapshots: boolean;
   snapshots: DemoSnapshot[];
+  /** 관리자가 정한 최신 Snapshot 보관 개수. 없으면 현재 Snapshot 수를 보여 준다. */
+  snapshotRetention?: number;
 }
 
 export interface DemoVmQuota {

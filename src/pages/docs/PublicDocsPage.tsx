@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import styled from 'styled-components';
-import { getDemoInquiries, saveDemoInquiries, type Inquiry } from '../../entities/demo-workflows';
+import { submitDemoInquiry } from '../../features/support/create-inquiry';
 import { getDemoProfile } from '../../entities/profile';
 import { getSessionUser } from '../../entities/session';
 import { getDemoVmDaysRemaining, getDemoVmState, type DemoVm } from '../../entities/vm';
@@ -12,7 +12,6 @@ import { Button, TextField, TextareaField } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
-import { createId } from '../../shared/lib';
 import { Lead, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Screen = styled.div`
@@ -267,20 +266,7 @@ export default function PublicDocsPage() {
       else setInquiryError('문의 초안을 저장하지 못했습니다. 다시 시도해 주세요.');
       return;
     }
-    const item: Inquiry = {
-      id: `inquiry-${createId()}`,
-      title: message.length > 48 ? `${message.slice(0, 48)}…` : message,
-      author: profile?.name ?? session.name,
-      studentId: profile ? `${profile.grade}${profile.classNumber}${String(profile.studentNumber).padStart(2, '0')}` : '—',
-      createdAt: new Date().toISOString().slice(0, 16).replaceAll('-', '.').replace('T', ' '),
-      vmName: '',
-      content: message,
-      source: { title: articleTitle, url: articleUrl },
-      reply: '',
-      status: '대기 중',
-      isMine: true,
-    };
-    if (!saveDemoInquiries([item, ...getDemoInquiries()])) {
+    if (!submitDemoInquiry({ content: message, source: { title: articleTitle, url: articleUrl }, fallbackAuthor: session.name })) {
       setInquiryError('문의를 저장하지 못했습니다. 다시 시도해 주세요.');
       return;
     }

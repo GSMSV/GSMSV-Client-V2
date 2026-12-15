@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getDemoInquiries, saveDemoInquiries, type Inquiry } from '../../entities/demo-workflows';
+import { formatDemoInquiryTime } from '../../features/support/create-inquiry';
 import { getDemoInfraSnapshot } from '../../entities/infra-node/demo';
 import { addDemoNotification } from '../../entities/notification';
 import { Button } from '../../shared/ui/controls';
@@ -133,14 +134,21 @@ export default function AdminInquiriesDemoPage() {
   const [reply, setReply] = useState(() => getDemoInquiries().find((item) => item.id === 'inquiry-1')?.reply ?? '');
   const [notice, setNotice] = useState('');
   const [showOverwrite, setShowOverwrite] = useState(false);
-  const selected = items.find((item) => item.id === selectedId) ?? items[0];
+  const visible = useMemo(() => items.filter((item) => filter === '전체' || item.status === filter), [items, filter]);
+  // 선택한 문의가 지금 필터에서 보이지 않으면 보이는 첫 문의를 보여 준다.
+  const selected = visible.find((item) => item.id === selectedId) ?? visible[0];
   const vmName = selected?.vmName.split(' · ')[0];
   const relatedVm = vmName ? getDemoInfraSnapshot().resources.find(item => item.name === vmName) : undefined;
-  const visible = useMemo(() => items.filter((item) => filter === '전체' || item.status === filter), [items, filter]);
   const pageSize = 4;
   const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
   const pageItems = visible.slice((page - 1) * pageSize, page * pageSize);
 
+  function changeFilter(next: InquiryFilter) {
+    setFilter(next);
+    setPage(1);
+    const nextVisible = items.filter((item) => next === '전체' || item.status === next);
+    if (!nextVisible.some((item) => item.id === selected?.id) && nextVisible[0]) select(nextVisible[0]);
+  }
   function select(item: Inquiry) { setSelectedId(item.id); setReply(item.reply); setNotice(''); setShowOverwrite(false); }
   function submitReply(confirmOverwrite = false) {
     if (!selected) return;
@@ -158,8 +166,7 @@ export default function AdminInquiriesDemoPage() {
       setShowOverwrite(true);
       return;
     }
-    const now = new Date();
-    const repliedAt = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const repliedAt = formatDemoInquiryTime();
     const updated = latestItems.map((item) => item.id === current.id ? {
       ...item,
       replyHistory: current.status === '답변 완료' && current.reply.trim()
@@ -195,9 +202,9 @@ export default function AdminInquiriesDemoPage() {
     <Hint style={{ margin: 0 }}>관리자 / 문의 답변</Hint>
     <Heading><TitleGroup><Title>문의 답변</Title><Muted>대기 중인 문의부터 확인하고 답변을 등록하세요.</Muted></TitleGroup></Heading>
     {notice && <Alert $tone={notice.includes('입력') || notice.includes('저장하지 못') ? 'warning' : 'success'} role="status"><Octicon name="info" size={16} />{notice}</Alert>}
-    <AdminTabsRow><AdminTabs aria-label="문의 상태">{(['전체', '대기 중', '답변 완료'] as const).map((item) => <AdminTab key={item} type="button" $active={filter === item} aria-current={filter === item ? 'page' : undefined} onClick={() => { setFilter(item); setPage(1); }}>{item === '대기 중' ? '대기중' : item} <AdminCount>{item === '전체' ? items.length : items.filter((entry) => entry.status === item).length}</AdminCount></AdminTab>)}</AdminTabs><Button variant="secondary" icon={<Octicon name="sync" size={16} />} onClick={() => { if (pageLoad.status !== 'ready') { pageLoad.retry(); return; } setItems(getDemoInquiries()); setNotice('문의 목록을 새로고침했습니다.'); }}>새로고침</Button></AdminTabsRow>
+    <AdminTabsRow><AdminTabs aria-label="문의 상태">{(['전체', '대기 중', '답변 완료'] as const).map((item) => <AdminTab key={item} type="button" $active={filter === item} aria-current={filter === item ? 'page' : undefined} onClick={() => changeFilter(item)}>{item === '대기 중' ? '대기중' : item} <AdminCount>{item === '전체' ? items.length : items.filter((entry) => entry.status === item).length}</AdminCount></AdminTab>)}</AdminTabs><Button variant="secondary" icon={<Octicon name="sync" size={16} />} onClick={() => { if (pageLoad.status !== 'ready') { pageLoad.retry(); return; } setItems(getDemoInquiries()); setNotice('문의 목록을 새로고침했습니다.'); }}>새로고침</Button></AdminTabsRow>
     {pageLoad.status !== 'ready' ? <DemoPagePlaceholder status={pageLoad.status} onRetry={pageLoad.retry} rows={[392, 330, 296]} label="문의를 불러오는 중" /> : <>
-    <Card><CardHeader><SectionTitle>최근 문의 · 대기 중 우선</SectionTitle></CardHeader><TableWrap><InquiryTable><thead><tr><th>문의</th><th>작성자</th><th>작성일</th><th>상태</th></tr></thead><tbody>{pageItems.length ? pageItems.map((item) => <tr key={item.id} aria-selected={item.id === selected?.id} onClick={() => select(item)}><td style={{ color: 'inherit' }}>{item.title}</td><td>{item.author} · {item.studentId}</td><td>{item.createdAt}</td><td><AdminStatusText $tone={item.status === '답변 완료' ? 'success' : 'warning'}>{item.status}</AdminStatusText></td></tr>) : <tr><td colSpan={4}><Hint>{items.length === 0 ? '아직 등록된 문의가 없습니다.' : '이 조건에 맞는 문의가 없습니다.'}</Hint></td></tr>}</tbody></InquiryTable></TableWrap><PaginationFooter><Pagination page={page} pageCount={pageCount} summary={`${items.length}개 중 ${visible.length ? (page - 1) * pageSize + 1 : 0}–${Math.min(page * pageSize, visible.length)}`} onPageChange={setPage} /></PaginationFooter></Card>
+    <Card><CardHeader><SectionTitle>최근 문의 · 대기 중 우선</SectionTitle></CardHeader><TableWrap><InquiryTable><thead><tr><th>문의</th><th>작성자</th><th>작성일</th><th>상태</th></tr></thead><tbody>{pageItems.length ? pageItems.map((item) => <tr key={item.id} aria-selected={item.id === selected?.id} onClick={() => select(item)}><td style={{ color: 'inherit' }}>{item.title}</td><td>{item.author} · {item.studentId}</td><td>{item.createdAt}</td><td><AdminStatusText $tone={item.status === '답변 완료' ? 'success' : 'warning'}>{item.status}</AdminStatusText></td></tr>) : <tr><td colSpan={4}><Hint>{items.length === 0 ? '아직 등록된 문의가 없습니다.' : '이 조건에 맞는 문의가 없습니다.'}</Hint></td></tr>}</tbody></InquiryTable></TableWrap><PaginationFooter><Pagination page={page} pageCount={pageCount} summary={`${visible.length}개 중 ${visible.length ? (page - 1) * pageSize + 1 : 0}–${Math.min(page * pageSize, visible.length)}`} onPageChange={setPage} /></PaginationFooter></Card>
     {selected && <>
       <Card><InquiryDetailHeader><SectionTitle>{selected.title}</SectionTitle></InquiryDetailHeader>
         <InquiryDetailList>

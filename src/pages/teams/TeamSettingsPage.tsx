@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getTeam, listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { getSessionUser } from '../../entities/session';
+import { isCurrentUserMember } from './teamsHomeModel';
 import { Button, TextField } from '../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
@@ -494,7 +495,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
               <MemberRow key={member.member_id}>
                 <MemberIdentity>
                   {!demoMode && (member.profile_image_url ? <Avatar src={member.profile_image_url} alt="" /> : <AvatarFallback aria-hidden="true"><Octicon name="person" size={16} /></AvatarFallback>)}
-                  <MemberLabel>{member.name}{member.role === team.my_role && member.role === 'leader' ? ' (나)' : ''}</MemberLabel>
+                  <MemberLabel>{member.name}{isCurrentUserMember(member) ? ' (나)' : ''}</MemberLabel>
                 </MemberIdentity>
                 <RoleText $leader={member.role === 'leader'}>{roleLabels[member.role]}</RoleText>
                 <JoinedDate><span>합류일 · </span>{formatDate(member.joined_at, 'full')}</JoinedDate>

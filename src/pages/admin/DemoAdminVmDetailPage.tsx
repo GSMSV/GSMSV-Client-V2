@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { getDemoInfraSnapshot, saveDemoInfraSnapshot, type DemoInfraSnapshot } from '../../entities/infra-node/demo';
+import { deleteDemoAdminVm, getDemoInfraSnapshot, setDemoAdminVmPower, updateDemoAdminVmDetails, type DemoAdminVmDetailsPatch, type DemoInfraSnapshot } from '../../entities/infra-node/demo';
 import { addDemoNotification } from '../../entities/notification';
 import { getDemoVmState } from '../../entities/vm';
 import { Button } from '../../shared/ui/controls';
@@ -197,34 +197,24 @@ export default function DemoAdminVmDetailPage() {
     ? Math.ceil((Date.parse(`${details.expiresAt.slice(0, 10).replaceAll('.', '-')}T00:00:00Z`) - Date.parse('2026-09-29T00:00:00Z')) / 86_400_000)
     : 0;
 
-  function persist(next: DemoInfraSnapshot) {
-    if (!saveDemoInfraSnapshot(next)) return false;
-    setSnapshot(next);
-    return true;
-  }
-
-  function updateDetails(patch: Partial<NonNullable<typeof details>>) {
+  function updateDetails(patch: DemoAdminVmDetailsPatch) {
     if (!vm || !details) return false;
-    if (!persist({ ...snapshot, vmDetails: { ...snapshot.vmDetails, [vm.grn]: { ...details, ...patch } } })) {
+    if (!updateDemoAdminVmDetails(vm.grn, patch)) {
       setNotice('VM 설정을 저장하지 못했습니다. 다시 시도해 주세요.');
       return false;
     }
+    setSnapshot(getDemoInfraSnapshot());
     setNotice('');
     return true;
   }
 
   function changePower(powerState: 'running' | 'stopped') {
     if (!vm) return;
-    const saved = persist({
-      ...snapshot,
-      resources: snapshot.resources.map(item => item.grn === vm.grn
-        ? { ...item, power_state: powerState, status: powerState === 'running' ? '실행 중' : '정지됨' }
-        : item),
-    });
-    if (!saved) {
+    if (!setDemoAdminVmPower(vm.grn, powerState)) {
       setNotice('VM 상태를 저장하지 못했습니다. 다시 시도해 주세요.');
       return;
     }
+    setSnapshot(getDemoInfraSnapshot());
     setNotice(powerState === 'running' ? 'VM을 다시 시작했습니다.' : 'VM을 정상 종료했습니다.');
   }
 
@@ -232,21 +222,7 @@ export default function DemoAdminVmDetailPage() {
     if (!vm || !details) return;
     const reason = deleteReason.trim();
     if (!reason || confirmName !== vm.name) return;
-    const resources = snapshot.resources.filter(item => item.grn !== vm.grn);
-    const nodeVms = Object.fromEntries(Object.entries(snapshot.nodeVms).map(([node, items]) => [
-      node,
-      items.filter(item => item.grn !== vm.grn),
-    ]));
-    const vmDetails = { ...snapshot.vmDetails };
-    delete vmDetails[vm.grn];
-    if (!persist({
-      ...snapshot,
-      resources,
-      nodeVms,
-      vmDetails,
-      expiringGrns: snapshot.expiringGrns.filter(grn => grn !== vm.grn),
-      expiringWithinThreeDays: Math.max(0, snapshot.expiringWithinThreeDays - Number(snapshot.expiringGrns.includes(vm.grn))),
-    })) {
+    if (!deleteDemoAdminVm(vm.grn)) {
       setNotice('VM을 삭제하지 못했습니다. 목록을 새로고침하고 다시 시도해 주세요.');
       return;
     }
@@ -343,7 +319,7 @@ export default function DemoAdminVmDetailPage() {
         <DeleteSummary>
           <span>사용 목적 위반으로 삭제하는 이유를 입력해 주세요. 삭제 사유가 소유자에게 알림으로 전달됩니다.</span>
           <span>· 디스크 데이터 {details.diskGb} GB</span>
-          <span>· Snapshot {details.retainedSnapshots}개 · 외부 접속 포트 3개 · HTTPS Domain 1개</span>
+          <span>· Snapshot {details.retainedSnapshots}개 · 외부 접속 포트 {details.externalPorts}개 · HTTPS Domain {details.httpsDomains}개</span>
           <span>· 실행 중인 VM은 강제 정지한 뒤 삭제됩니다.</span>
           <span>· 삭제한 VM과 데이터는 복구할 수 없습니다.</span>
         </DeleteSummary>
