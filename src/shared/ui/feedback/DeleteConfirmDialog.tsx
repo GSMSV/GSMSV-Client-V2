@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { Button, TextField } from '../controls';
 import { Octicon } from '../icons';
+import { ModalSurface, type ModalBackdrop } from './ModalSurface';
 
 const Panel = styled.section<{ $matched: boolean }>`
   box-sizing: border-box;
@@ -9,7 +10,7 @@ const Panel = styled.section<{ $matched: boolean }>`
   flex-direction: column;
   gap: 16px;
   width: 480px;
-  height: ${({ $matched }) => $matched ? '392px' : '426px'};
+  min-height: ${({ $matched }) => $matched ? '392px' : '426px'};
   padding: 24px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
@@ -56,20 +57,6 @@ const FieldGroup = styled.div`
   flex-direction: column;
   gap: 8px;
   width: 100%;
-
-  & > div > label {
-    color: ${({ theme }) => theme.colors.muted};
-    font-size: ${({ theme }) => theme.typography.caption.size}px;
-    line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
-  }
-
-  & > div > input {
-    border-color: transparent;
-
-    &:hover:not(:disabled):not(:focus) {
-      border-color: transparent;
-    }
-  }
 `;
 
 const Caption = styled.p`
@@ -105,6 +92,20 @@ export interface DeleteConfirmDialogProps {
   confirmIcon?: ReactNode;
   confirmDisabled?: boolean;
   className?: string;
+  /**
+   * 켜면 스스로 모달 대화상자(`ModalSurface`)로 뜬다. Esc와 `dismissOnBackdrop` 배경 클릭은 `onCancel`을 부른다.
+   * 열릴 때는 대화상자 자체에 포커스를 두어 입력 칸에 포커스 테두리가 바로 생기지 않게 하고(예전 오버레이와 같은 모습),
+   * Tab을 누르면 입력 칸으로 간다.
+   * 끄면 패널만 그려서, 다른 대화상자 안에 넣거나 화면에 바로 놓을 수 있다.
+   */
+  modal?: boolean;
+  /**
+   * 패널을 다른 모달(`ModalSurface`) 안에 넣을 때 바깥 대화상자의 제목 id. 넘기면 패널은
+   * 대화상자 역할을 바깥에 맡기고 제목에 이 id를 쓴다. 없으면 `useId()`로 만든다.
+   */
+  titleId?: string;
+  dismissOnBackdrop?: boolean;
+  backdrop?: ModalBackdrop;
 }
 
 export function DeleteConfirmDialog({
@@ -125,21 +126,33 @@ export function DeleteConfirmDialog({
   confirmIcon = <Octicon name="trashcan" size={16} />,
   confirmDisabled = false,
   className,
+  modal = false,
+  titleId: outerTitleId,
+  dismissOnBackdrop = false,
+  backdrop,
 }: DeleteConfirmDialogProps) {
+  const generatedTitleId = useId();
+  const titleId = outerTitleId ?? generatedTitleId;
   if (!open) return null;
 
   const matched = value === confirmationName;
 
-  return (
-    <Panel $matched={matched} className={className} role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+  const panel = (
+    <Panel
+      $matched={matched}
+      className={className}
+      // 모달이거나 다른 모달 안에 있으면 바깥 <dialog>가 역할과 제목 연결을 맡는다.
+      {...modal || outerTitleId ? {} : { role: 'dialog', 'aria-modal': true, 'aria-labelledby': titleId }}
+    >
       <Header>
         <WarningIcon aria-hidden="true"><Octicon name="alert" size={24} /></WarningIcon>
-        <Title id="delete-confirm-title">{title}</Title>
+        <Title id={titleId}>{title}</Title>
       </Header>
       {description && <Copy>{description}</Copy>}
       {items && <Copy>{items}</Copy>}
       <FieldGroup>
         <TextField
+          variant="subtle"
           label={fieldLabel}
           value={value}
           onChange={event => onValueChange(event.currentTarget.value)}
@@ -152,5 +165,12 @@ export function DeleteConfirmDialog({
       </Actions>
       {!matched && hint && <Caption>{hint}</Caption>}
     </Panel>
+  );
+
+  if (!modal) return panel;
+  return (
+    <ModalSurface labelledBy={titleId} onDismiss={onCancel} dismissOnBackdrop={dismissOnBackdrop} backdrop={backdrop} initialFocus="dialog">
+      {panel}
+    </ModalSurface>
   );
 }

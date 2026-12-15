@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getDemoDbRequests, getDemoTeamRequests, saveDemoTeamRequests, type TeamRequest } from '../../entities/demo-workflows';
 import { listDemoDisbandRequests, setDemoTeamApproval, type DemoTeamDetail } from '../../entities/team/demo';
-import { AccountDialog, DialogCopy, approveDemoTeamDisband, getDemoDisbandResources } from '../../features/settings/demo-account';
+import { approveDemoTeamDisband, getDemoDisbandResources } from '../../features/settings/demo-account';
+import { DialogCopy, MessageDialog } from '../../shared/ui/feedback';
 import { Button } from '../../shared/ui/controls';
 import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
 import { Octicon } from '../../shared/ui/icons';
@@ -173,7 +174,7 @@ export default function AdminTeamApprovalsDemoPage() {
         <Button variant="danger" onClick={() => { setDisbandFailed(false); setConfirmDisband(team); }}>해체 승인</Button>
       </DisbandRequestRow>)}
     </ApprovalCard>}
-    {confirmDisband && disbandResources && <AccountDialog title={`${confirmDisband.name} 팀 해체를 승인하시겠습니까?`} icon="alert"
+    {confirmDisband && disbandResources && <MessageDialog title={`${confirmDisband.name} 팀 해체를 승인하시겠습니까?`} icon="alert"
       description={`· 팀원 ${confirmDisband.members.length}명 · VM ${disbandResources.vms.length}개 · Database ${disbandResources.databaseCount}개 · 함수 ${disbandResources.functionCount}개 · 앱 ${disbandResources.appCount}개\n· 승인하면 팀의 VM·Database·함수·앱이 모두 삭제되고 복구할 수 없습니다.\n· 팀원 전원에게 알림이 갑니다.`}
       onDismiss={() => setConfirmDisband(null)} actions={<>
         <Button variant="secondary" onClick={() => setConfirmDisband(null)}>취소</Button>
@@ -185,7 +186,7 @@ export default function AdminTeamApprovalsDemoPage() {
             setDisbandRequests(listDemoDisbandRequests());
           }).finally(() => setDisbandBusy(false));
         }}>{disbandBusy ? '처리 중…' : '해체 승인'}</Button>
-      </>}>{disbandFailed && <DialogCopy role="alert">해체를 승인하지 못했습니다.</DialogCopy>}</AccountDialog>}
+      </>}>{disbandFailed && <DialogCopy role="alert">해체를 승인하지 못했습니다.</DialogCopy>}</MessageDialog>}
     <AdminStats><AdminStat icon="cpu" label="팀 몫 사용" value="38%" caption="vCPU 36 / 96 할당" /><AdminStat icon="people" label="승인된 팀" value="9개" caption={`해체 요청 ${disbandRequests.length}건`} /><AdminStat icon="graph" label="할당량 늘리기 요청" value="2건" caption="확인이 필요합니다" /></AdminStats>
     </>}
     <AdminCriteria><strong>할당량 등급 기준</strong><p>소형 4/8/60 · 팀원 5명 이하, 개발·실습 · 중형 8/16/120 · 팀원 6명 이상 또는 상시 운영 서비스 · 대형 16/32/240 · 교내 공식 서비스, GPU 필요 등 사유 확인</p></AdminCriteria>

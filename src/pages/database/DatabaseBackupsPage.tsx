@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { downloadDatabaseBackup, getDatabase, listDatabaseBackups, restoreDatabaseBackup } from '../../entities/database';
@@ -7,7 +7,7 @@ import { getSessionUser } from '../../entities/session';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
-import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
+import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
@@ -52,9 +52,8 @@ const NoticeTitle = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
   ${font('button')}
 `;
-const RestoreOverlay = styled.div`
-  position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px;
-  background: rgba(0, 0, 0, 0.45);
+const RestoreOverlay = styled(ModalSurface)`
+  display: grid; place-items: center; padding: 24px;
 `;
 const DialogWrap = styled.div`width: min(480px, 100%); & > section { width: 100%; }`;
 const ModalItems = styled.div`display: flex; flex-direction: column; gap: 4px;`;
@@ -101,6 +100,7 @@ export default function DatabaseBackupsPage() {
   const [confirmName, setConfirmName] = useState('');
   const [restoreError, setRestoreError] = useState(false);
   const [restoring, setRestoring] = useState(false);
+  const restoreTitleId = useId();
   const [restoreOperation, setRestoreOperation] = useState<RestoreDatabaseBackupResponse | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [failedDownloadBackup, setFailedDownloadBackup] = useState<DatabaseBackup | null>(null);
@@ -162,13 +162,6 @@ export default function DatabaseBackupsPage() {
     });
     return () => controller.abort();
   }, []);
-
-  useEffect(() => {
-    if (!selectedBackup) return;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && !restoring) setSelectedBackup(null); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedBackup, restoring]);
 
   const sortedBackups = useMemo(() => [...(backups.value ?? [])].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()), [backups.value]);
   const databaseListPath = (database: DatabaseDetail) => database.owner.type === 'team'
@@ -320,10 +313,11 @@ export default function DatabaseBackupsPage() {
           <NoticeCopy><NoticeTitle>삭제한 Database의 백업도 7일 동안 남습니다</NoticeTitle><Description>그 안에 문의를 남기면 관리자가 되살려 드립니다. 7일이 지나면 백업도 지워집니다.</Description></NoticeCopy>
         </>}
       </Page>
-      {selectedBackup && detail.value && <RestoreOverlay onMouseDown={event => { if (event.target === event.currentTarget && !restoring) setSelectedBackup(null); }}>
+      {selectedBackup && detail.value && <RestoreOverlay layout="viewport" backdrop="dim" labelledBy={restoreTitleId} onDismiss={() => { if (!restoring) setSelectedBackup(null); }} dismissOnBackdrop>
         <DialogWrap>
           <DeleteConfirmDialog
             open
+            titleId={restoreTitleId}
             title={`${monthDayTime(selectedBackup.created_at)} 백업으로 되돌리시겠습니까?`}
             description="지금 데이터를 이 백업으로 덮어씁니다. 덮어쓰기 전 상태는 「복원 직전」 백업으로 먼저 남깁니다."
             items={<ModalItems><span>· 백업 시각 {dateTime(selectedBackup.created_at)}</span><span>· 크기 {fileSize(selectedBackup.size_mb)}</span>{restoreError && <RestoreError role="alert">복원을 시작하지 못했습니다. 다시 시도해 주세요.</RestoreError>}</ModalItems>}

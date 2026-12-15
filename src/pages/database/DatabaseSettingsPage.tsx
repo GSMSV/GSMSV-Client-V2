@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { deleteDatabase, getDatabase, renameDatabase, rotateDatabasePassword } from '../../entities/database';
@@ -7,7 +7,7 @@ import { getSessionUser } from '../../entities/session';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button, TextField } from '../../shared/ui/controls';
-import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard, RevealableSecret } from '../../shared/ui/feedback';
+import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard, ModalSurface, RevealableSecret } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
@@ -74,8 +74,8 @@ const InfoDescription = styled.span`
   color:${({ theme }) => theme.colors.faint};
   font:${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family},sans-serif;
 `;
-const Overlay = styled.div`
-  position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.45);
+const Overlay = styled(ModalSurface)`
+  display:grid;place-items:center;padding:24px;
 `;
 const Dialog = styled.section`
   display:flex;box-sizing:border-box;width:min(480px,100%);flex-direction:column;gap:16px;padding:24px;
@@ -117,6 +117,8 @@ export default function DatabaseSettingsPage(){
   const [teams,setTeams]=useState<TeamSummary[]>([]);
   const [name,setName]=useState('');
   const [retryKey,setRetryKey]=useState(0);
+  const rotateTitleId=useId();
+  const rotationResultTitleId=useId();
   const [saving,setSaving]=useState(false);
   const [saveError,setSaveError]=useState(false);
   const [saved,setSaved]=useState(false);
@@ -177,11 +179,6 @@ export default function DatabaseSettingsPage(){
     },4_000);
     return()=>window.clearTimeout(timer);
   },[deleteOperation,navigate,detail.value]);
-  useEffect(()=>{
-    if(!showRotationDialog&&!rotationResult&&!showDeleteDialog)return;
-    const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!rotating&&!deleting){setShowRotationDialog(false);setRotationResult(null);setShowDeleteDialog(false);}};
-    window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown);
-  },[showRotationDialog,rotationResult,showDeleteDialog,rotating,deleting]);
 
   const databaseListPath=(database:DatabaseDetail)=>database.owner.type==='team'?`/databases?owner=${encodeURIComponent(database.owner.id)}`:'/databases';
   const teamPath=(database:DatabaseDetail,suffix='')=>`/teams/${encodeURIComponent(database.owner.id)}${suffix}`;
@@ -304,27 +301,29 @@ export default function DatabaseSettingsPage(){
         {deleteError&&<Banner title="Database 삭제를 시작하지 못했습니다" description="이름을 정확히 입력했는지 확인하고 다시 시도해 주세요." tone="danger" icon={<Octicon name="alert" size={20}/>}/>}
       </>}
     </Page>
-    {showRotationDialog&&value&&<Overlay onMouseDown={event=>{if(event.target===event.currentTarget&&!rotating)setShowRotationDialog(false);}}>
-      <Dialog role="dialog" aria-modal="true" aria-labelledby="rotate-dialog-title">
-        <DialogHeader><DialogIcon $tone="warning"><Octicon name="sync" size={24}/></DialogIcon><DialogTitle id="rotate-dialog-title">비밀번호를 교체하시겠습니까?</DialogTitle></DialogHeader>
+    {showRotationDialog&&value&&<Overlay layout="viewport" backdrop="dim" labelledBy={rotateTitleId} onDismiss={()=>{if(!rotating)setShowRotationDialog(false);}} dismissOnBackdrop>
+      <Dialog>
+        <DialogHeader><DialogIcon $tone="warning"><Octicon name="sync" size={24}/></DialogIcon><DialogTitle id={rotateTitleId}>비밀번호를 교체하시겠습니까?</DialogTitle></DialogHeader>
         <DialogCopy><span>지금 이 비밀번호로 붙어 있는 앱과 접속이 바로 끊깁니다.</span><span>· {connectedFunctions.length?`${connectedFunctions.join(', ')} 함수는 다음 실행부터 새 비밀번호를 씁니다.`:'연결된 앱과 함수의 접속 정보는 자동으로 갱신됩니다.'}</span><span>· 새 비밀번호는 접속 정보 탭에서 다시 볼 수 있습니다.</span>{rotationError&&<FormError role="alert">교체에 실패했습니다. 다시 시도해 주세요.</FormError>}</DialogCopy>
         <DialogActions><Button variant="secondary" icon={<Octicon name="x" size={16}/>} disabled={rotating} onClick={()=>setShowRotationDialog(false)}>취소</Button><Button variant="danger" icon={<Octicon name="sync" size={16}/>} disabled={rotating} onClick={()=>void rotatePassword()}>{rotating?'교체 중':'교체'}</Button></DialogActions>
       </Dialog>
     </Overlay>}
-    {rotationResult&&<Overlay onMouseDown={event=>{if(event.target===event.currentTarget)setRotationResult(null);}}>
-      <Dialog role="dialog" aria-modal="true" aria-labelledby="rotation-result-title">
-        <DialogHeader><DialogIcon $tone="warning"><Octicon name="check-circle" size={24}/></DialogIcon><DialogTitle id="rotation-result-title">새 비밀번호를 만들었습니다</DialogTitle></DialogHeader>
+    {rotationResult&&<Overlay layout="viewport" backdrop="dim" labelledBy={rotationResultTitleId} onDismiss={()=>setRotationResult(null)} dismissOnBackdrop>
+      <Dialog>
+        <DialogHeader><DialogIcon $tone="warning"><Octicon name="check-circle" size={24}/></DialogIcon><DialogTitle id={rotationResultTitleId}>새 비밀번호를 만들었습니다</DialogTitle></DialogHeader>
         <DialogCopy><span>이전 비밀번호로 붙어 있던 연결은 모두 끊었습니다.</span>{isDemoMode()?null:connectedFunctions.length?<ResultLine>{connectedFunctions.join(', ')} 함수는 다음 실행부터 새 비밀번호를 씁니다.</ResultLine>:<ResultLine>연결 갱신: 함수 {rotationResult.reconnected.functions}개 · 앱 {rotationResult.reconnected.app_cells}개</ResultLine>}{!isDemoMode()&&<ResultLine>교체 시각: {new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date(rotationResult.rotated_at))}</ResultLine>}</DialogCopy>
         <RevealableSecret label="새 비밀번호" value={rotationResult.password} initiallyShown/>
         <DialogActions><Button variant="secondary" icon={<Octicon name="x" size={16}/>} onClick={()=>setRotationResult(null)}>닫기</Button></DialogActions>
       </Dialog>
     </Overlay>}
-    {showDeleteDialog&&value&&<Overlay onMouseDown={event=>{if(event.target===event.currentTarget&&!deleting){setShowDeleteDialog(false);setConfirmName('');}}}>
-      <DeleteConfirmDialog
-        open
-        title={`${value.name}${objectParticle(value.name)} 삭제하시겠습니까?`}
-        description={isDemoMode()?'Database와 접속 계정을 지웁니다. 백업 파일은 7일 동안 남습니다.':'Database와 접속 계정을 지웁니다. 백업 파일은 7일 동안 보관되며 관리자만 복구할 수 있습니다.'}
-        items={<div>· {isDemoMode()?'테이블과 데이터':'Database 크기'} {new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(value.storage.used_gb)} GB<br/>· 접속 계정 {value.connection.database}{connectedFunctions.map(fn=><span key={fn}><br/>· {fn} 함수의 DB 연결</span>)}{deleteError&&<FormError role="alert">삭제 요청에 실패했습니다. 다시 시도해 주세요.</FormError>}</div>}
+    {value&&<DeleteConfirmDialog
+      modal
+      dismissOnBackdrop
+      backdrop="dim"
+      open={showDeleteDialog}
+      title={`${value.name}${objectParticle(value.name)} 삭제하시겠습니까?`}
+      description={isDemoMode()?'Database와 접속 계정을 지웁니다. 백업 파일은 7일 동안 남습니다.':'Database와 접속 계정을 지웁니다. 백업 파일은 7일 동안 보관되며 관리자만 복구할 수 있습니다.'}
+      items={<div>· {isDemoMode()?'테이블과 데이터':'Database 크기'} {new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(value.storage.used_gb)} GB<br/>· 접속 계정 {value.connection.database}{connectedFunctions.map(fn=><span key={fn}><br/>· {fn} 함수의 DB 연결</span>)}{deleteError&&<FormError role="alert">삭제 요청에 실패했습니다. 다시 시도해 주세요.</FormError>}</div>}
         fieldLabel="확인하려면 Database 이름을 입력하세요"
         confirmationName={value.name}
         value={confirmName}
@@ -336,7 +335,6 @@ export default function DatabaseSettingsPage(){
         confirmLabel={deleting?'삭제 요청 중':'Database 삭제'}
         confirmIcon={<Octicon name="trashcan" size={16}/>}
         confirmDisabled={deleting}
-      />
-    </Overlay>}
+      />}
   </StudentShell>;
 }

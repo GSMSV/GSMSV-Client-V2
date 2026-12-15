@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import {
   createDomain,
@@ -25,7 +25,6 @@ import { consumeDemoFailure, DemoSimulatedError, isDemoMode, simulateDemoRequest
 import { Octicon } from '../../shared/ui/icons';
 import { VmUnavailablePage } from '../vm/VmUnavailablePage';
 import { findDeletedDemoVm } from '../vm/vmDemoHelpers';
-import { useOverlayDismiss } from '../../shared/lib';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DialogTitle, Lead, PageTitle } from '../../shared/ui/typography';
 import { DeleteConfirmDialogBody } from './DeleteConfirmDialog';
@@ -59,12 +58,11 @@ import {
 } from './styles';
 
 function DialogFrame({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useOverlayDismiss(true, onClose, dialogRef);
+  const titleId = useId();
   return (
-    <Overlay onMouseDown={event => { if (event.currentTarget === event.target) onClose(); }}>
-      <Dialog ref={dialogRef} role="dialog" aria-modal="true" aria-label={title}>
-        <DialogTitle>{title}</DialogTitle>
+    <Overlay layout="viewport" backdrop="strong" labelledBy={titleId} onDismiss={onClose} dismissOnBackdrop initialFocus="field">
+      <Dialog>
+        <DialogTitle id={titleId}>{title}</DialogTitle>
         {children}
       </Dialog>
     </Overlay>

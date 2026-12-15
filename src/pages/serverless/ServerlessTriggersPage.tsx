@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import styled from 'styled-components';
 import { formatCronSchedule, getNextDemoServerlessTriggerType, type DemoServerlessTrigger } from '../../entities/serverless';
 import { TriggerDialog } from '../../features/serverless/manage-triggers';
 import { Button, Switch } from '../../shared/ui/controls';
-import { Banner } from '../../shared/ui/feedback';
+import { Banner, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
 import { PageContainer } from '../../shared/ui/layout';
@@ -251,15 +251,11 @@ const TriggerTabs: Array<{ id: ServerlessTriggerTab; label: string }> = [
 
 const formatNumber = (value: number) => new Intl.NumberFormat('ko-KR').format(value);
 
-const DomainOverlay = styled.div`
-  position: fixed;
-  z-index: 1200;
-  inset: 0;
+const DomainOverlay = styled(ModalSurface).attrs({ layout: 'viewport', backdrop: 'tinted', dismissOnBackdrop: true })`
   display: grid;
   place-items: center;
   overflow-y: auto;
   padding: 24px;
-  background: rgba(14, 12, 16, 0.66);
 `;
 
 const DomainDialog = styled.div`
@@ -340,6 +336,9 @@ export function ServerlessTriggersPage({
   const [confirmUrlRegeneration, setConfirmUrlRegeneration] = useState(false);
   const [domainDialog, setDomainDialog] = useState<'input' | 'verification-error' | null>(null);
   const [domainDraft, setDomainDraft] = useState('');
+  const domainConnectTitleId = useId();
+  const domainVerificationTitleId = useId();
+  const urlRegenerationTitleId = useId();
   const nextTriggerType = getNextDemoServerlessTriggerType(triggers);
   const closeTriggerDialog = () => setDialogType(null);
   const openDomainDialog = () => {
@@ -502,9 +501,9 @@ export function ServerlessTriggersPage({
         </AddressRow>
       </Surface>
       {dialogType && onAddTrigger && <TriggerDialog type={dialogType} onAdd={onAddTrigger} onClose={closeTriggerDialog} />}
-      {domainDialog === 'input' && <DomainOverlay onMouseDown={event => { if (event.currentTarget === event.target) closeDomainDialog(); }}>
-        <DomainDialog as="form" role="dialog" aria-modal="true" aria-labelledby="domain-connect-title" onSubmit={submitDomain}>
-          <DialogTitle id="domain-connect-title">도메인 연결</DialogTitle>
+      {domainDialog === 'input' && <DomainOverlay labelledBy={domainConnectTitleId} onDismiss={closeDomainDialog} initialFocus="field">
+        <DomainDialog as="form" onSubmit={submitDomain}>
+          <DialogTitle id={domainConnectTitleId}>도메인 연결</DialogTitle>
           <DomainDialogCopy>
             <span>연결할 도메인을 입력하세요.</span>
             <span>DNS TXT 레코드로 소유를 확인한 뒤 연결하고, 인증서는 자동으로 발급합니다.</span>
@@ -518,9 +517,9 @@ export function ServerlessTriggersPage({
           </DomainDialogActions>
         </DomainDialog>
       </DomainOverlay>}
-      {domainDialog === 'verification-error' && <DomainOverlay onMouseDown={event => { if (event.currentTarget === event.target) closeDomainDialog(); }}>
-        <DomainDialog role="alertdialog" aria-modal="true" aria-labelledby="domain-verification-title">
-          <DialogTitle id="domain-verification-title">Domain을 확인하지 못했습니다</DialogTitle>
+      {domainDialog === 'verification-error' && <DomainOverlay role="alertdialog" labelledBy={domainVerificationTitleId} onDismiss={closeDomainDialog}>
+        <DomainDialog>
+          <DialogTitle id={domainVerificationTitleId}>Domain을 확인하지 못했습니다</DialogTitle>
           <DomainDialogCopy>
             <span>· {domainDraft}의 TXT 레코드를 찾지 못했습니다.</span>
             <span>· 레코드를 추가한 뒤 반영되기까지 시간이 걸릴 수 있습니다.</span>
@@ -531,9 +530,9 @@ export function ServerlessTriggersPage({
           </DomainDialogActions>
         </DomainDialog>
       </DomainOverlay>}
-      {confirmUrlRegeneration && <DomainOverlay onMouseDown={event => { if (event.currentTarget === event.target) setConfirmUrlRegeneration(false); }}>
-        <DomainDialog role="alertdialog" aria-modal="true" aria-labelledby="serverless-url-regeneration-title">
-          <DialogTitle id="serverless-url-regeneration-title">호출 주소를 재발급하시겠습니까?</DialogTitle>
+      {confirmUrlRegeneration && <DomainOverlay role="alertdialog" labelledBy={urlRegenerationTitleId} onDismiss={() => setConfirmUrlRegeneration(false)}>
+        <DomainDialog>
+          <DialogTitle id={urlRegenerationTitleId}>호출 주소를 재발급하시겠습니까?</DialogTitle>
           <DomainDialogCopy>
             <span>· 지금 주소는 바로 막힙니다.</span>
             <span>· 이 주소를 쓰는 곳을 새 주소로 바꿔 주세요.</span>

@@ -1,17 +1,16 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Navigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { canManageDemoVm, getDemoVmState, isDemoVmExpired, saveDemoVmState, useDemoVmResourceState, type DemoSnapshot, type DemoVm } from '../../entities/vm';
 import { getDemoTeam } from '../../entities/team/demo';
 import { isDemoMode } from '../../shared/demo';
 import { Button, Switch, TextField } from '../../shared/ui/controls';
-import { LoadingCard } from '../../shared/ui/feedback';
+import { LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, DetailTabs, Facts, Heading, Hint, MetricCard, MetricLabel, MetricValue, Row, Surface, SurfaceTitle, Table, TableWrap } from './VmDemoPrimitives';
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
-import { useOverlayDismiss } from '../../shared/lib';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 import { Description, DialogTitle, PageTitle } from '../../shared/ui/typography';
@@ -38,15 +37,11 @@ const RowActions = styled.div`
   gap: 8px;
 `;
 
-const Overlay = styled.div`
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
+const Overlay = styled(ModalSurface)`
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: #00000099;
 `;
 
 const Dialog = styled.section`
@@ -142,12 +137,12 @@ export function VmSnapshotsPage() {
   const [deletingSnapshotId, setDeletingSnapshotId] = useState<string | null>(null);
   const load = useVmPageLoad('vm-snapshots', vmId);
   const vm = useMemo(() => state.vms.find(item => item.id === vmId), [state.vms, vmId]);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useOverlayDismiss(dialog !== null, () => {
+  const dialogTitleId = useId();
+  const dismissDialog = () => {
     if (operation !== null) return;
     setDialog(null);
     setDialogError('');
-  }, dialogRef);
+  };
   if (!isDemoMode()) return <Navigate to="/" replace />;
   if (routeTeamId && !getDemoTeam(routeTeamId)) return <Navigate to="/teams" replace />;
   if (!vm) {
@@ -325,15 +320,10 @@ export function VmSnapshotsPage() {
       {notice && <Hint role="status">{notice}</Hint>}
       </>}
     </DemoPage>
-    {dialog && <Overlay onMouseDown={event => {
-      if (event.currentTarget === event.target && operation === null) {
-        setDialog(null);
-        setDialogError('');
-      }
-    }}>
-      <Dialog ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="snapshot-dialog-title">
+    {dialog && <Overlay layout="viewport" backdrop="strong" labelledBy={dialogTitleId} onDismiss={dismissDialog} dismissOnBackdrop initialFocus="field">
+      <Dialog>
         {dialog.kind === 'create' && <>
-          <DialogHeader><Octicon name="database" size={20} /><DialogTitle id="snapshot-dialog-title">{operation === 'create' ? 'Snapshot을 만들고 있어요' : '수동 Snapshot 만들기'}</DialogTitle></DialogHeader>
+          <DialogHeader><Octicon name="database" size={20} /><DialogTitle id={dialogTitleId}>{operation === 'create' ? 'Snapshot을 만들고 있어요' : '수동 Snapshot 만들기'}</DialogTitle></DialogHeader>
           {operation === 'create' ? <>
             <DialogCopy>현재 디스크 상태를 저장하고 있습니다.</DialogCopy>
             <LoadingCard height={72} />
@@ -359,7 +349,7 @@ export function VmSnapshotsPage() {
           </>}
         </>}
         {dialog.kind === 'restore' && <>
-          <DialogHeader><Octicon name="history" size={20} /><DialogTitle id="snapshot-dialog-title">{operation === 'restore' ? 'Snapshot을 복원하고 있어요' : '이 Snapshot으로 복원하시겠습니까?'}</DialogTitle></DialogHeader>
+          <DialogHeader><Octicon name="history" size={20} /><DialogTitle id={dialogTitleId}>{operation === 'restore' ? 'Snapshot을 복원하고 있어요' : '이 Snapshot으로 복원하시겠습니까?'}</DialogTitle></DialogHeader>
           {operation === 'restore' ? <>
             <DialogCopy>{vmRecord.status === 'running' ? `실행 중인 ${vmRecord.name}을 정지한 뒤 디스크를 복원하고 있습니다.` : '디스크를 복원하고 있습니다.'}</DialogCopy>
             <LoadingCard height={72} />
@@ -374,7 +364,7 @@ export function VmSnapshotsPage() {
           </>}
         </>}
         {dialog.kind === 'delete' && <>
-          <DialogHeader><Octicon name="trashcan" size={20} /><DialogTitle id="snapshot-dialog-title">{dialog.snapshot.kind === 'automatic' ? '자동 Snapshot을 삭제하시겠습니까?' : 'Snapshot을 삭제하시겠습니까?'}</DialogTitle></DialogHeader>
+          <DialogHeader><Octicon name="trashcan" size={20} /><DialogTitle id={dialogTitleId}>{dialog.snapshot.kind === 'automatic' ? '자동 Snapshot을 삭제하시겠습니까?' : 'Snapshot을 삭제하시겠습니까?'}</DialogTitle></DialogHeader>
           <DialogCopy>{dialog.snapshot.name}을 삭제하면 이 시점으로 복원할 수 없습니다.</DialogCopy>
           {dialog.snapshot.kind === 'automatic' && vmRecord.autoSnapshots && <DialogCopy>· 자동 Snapshot이 켜져 있어 다음 자정에 다시 만들어집니다.</DialogCopy>}
           <DialogCopy>· 삭제 요청 후 완료될 때까지 목록에 ‘삭제 중’으로 표시됩니다.</DialogCopy>
@@ -385,7 +375,7 @@ export function VmSnapshotsPage() {
           </DialogActions>
         </>}
         {dialog.kind === 'restore-complete' && <>
-          <DialogHeader><Octicon name="check-circle" size={20} /><DialogTitle id="snapshot-dialog-title">복원을 완료했습니다</DialogTitle></DialogHeader>
+          <DialogHeader><Octicon name="check-circle" size={20} /><DialogTitle id={dialogTitleId}>복원을 완료했습니다</DialogTitle></DialogHeader>
           <DialogCopy>{dialog.snapshot.name} 시점으로 디스크를 복원했습니다. VM은 현재 정지 상태입니다.</DialogCopy>
           <DialogCopy>· 다시 사용하려면 VM을 시작해 주세요.</DialogCopy>
           {dialogError && <DialogCopy role="alert">{dialogError}</DialogCopy>}

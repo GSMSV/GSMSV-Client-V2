@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getSessionUser } from '../../entities/session';
 import type { DemoTeamInvitationPreview } from '../../entities/team/demo';
-import { AccountDialog } from '../../features/settings/demo-account/ui/AccountDialog';
+import { MessageDialog } from '../../shared/ui/feedback';
 import { acceptInvitation, getInvitationAcceptanceError } from '../../features/team/accept-invitation';
 import { getApiUrl } from '../../shared/api';
 import { isDemoMode } from '../../shared/demo';
@@ -540,7 +540,7 @@ export default function TeamInvitationAcceptPage() {
           </Button>
         </Actions>
       </Content>
-      {linkUnavailable && <AccountDialog title="초대 링크를 사용할 수 없습니다" icon="alert"
+      {linkUnavailable && <MessageDialog title="초대 링크를 사용할 수 없습니다" icon="alert"
         description={'링크가 만료됐거나 이미 사용됐습니다. 초대한 팀장에게 다시 보내달라고 요청하세요.\n\n· 초대 링크는 7일 동안 1번만 쓸 수 있습니다.'}
         onDismiss={() => setLinkUnavailable(false)}
         actions={<Button variant="secondary" icon={<Octicon name="home" size={16} />} onClick={() => navigate('/', { replace: true })}>내 Resources</Button>} />}
