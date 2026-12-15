@@ -1,7 +1,6 @@
 import type { AdminResource, InfraNode, NodeVm } from './model/types';
 import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../shared/demo';
-import { getDemoVmState, saveDemoVmState } from '../vm/model/demoVmStore';
-import { configuredDemoSshTargets, sshCommandForSlot } from '../vm/model/demoSshSlots';
+import { getDemoVmState, saveDemoVmState } from '../vm';
 
 export interface DemoInfraFailure {
   name: string;
@@ -133,7 +132,7 @@ const vmDetails = Object.fromEntries(resources.map((resource, index) => {
     sshUser: 'ubuntu',
     internalIp: featured?.internalIp ?? `10.20.${resource.node === 'node-02' ? '1' : '0'}.${100 + index}`,
     sshCommand: featured?.sshCommand ?? `ssh ubuntu@ssh.gsmsv.site -p ${port}`,
-    initialPassword: '',
+    initialPassword: '[REDACTED]',
     autoSnapshot: true,
     retainedSnapshots: 1,
     externalPorts: index === 0 ? 3 : 1 + (index % 3),
@@ -178,7 +177,6 @@ export function getDemoInfraSnapshot(): DemoInfraSnapshot {
   if (isDemoFixtureMode()) return readDemoState('admin.infraSnapshot', structuredClone(snapshot));
   const saved = readDemoState('admin.infraSnapshot', empty);
   const vms = getDemoVmState().vms;
-  const targets = configuredDemoSshTargets();
   return {
     ...saved,
     resources: vms.map(vm => ({
@@ -193,10 +191,10 @@ export function getDemoInfraSnapshot(): DemoInfraSnapshot {
       expiresAt: vm.expiresAt, purpose: vm.purpose, tier: vm.nodeType,
       vcpu: vm.cpu, ramGb: vm.memory, diskGb: vm.disk, os: vm.os,
       createdAt: vm.createdAt, uptime: vm.status === 'running' ? '실행 중' : '정지',
-      sshUser: targets[vm.sshSlot ?? -1]?.user ?? vm.sshUser, internalIp: '—',
-      sshCommand: sshCommandForSlot(vm.sshSlot, targets) ?? '', initialPassword: vm.password || '',
+      sshUser: vm.sshUser, internalIp: '—',
+      sshCommand: (vm.sshPort ? `ssh ${vm.sshUser}@ssh.gsmsv.site -p ${vm.sshPort}` : ''), initialPassword: vm.password,
       autoSnapshot: vm.autoSnapshots, retainedSnapshots: vm.snapshots.length,
-      externalPorts: targets[vm.sshSlot ?? -1] ? 1 : 0, externalPortLimit: 30,
+      externalPorts: vm.sshPort ? 1 : 0, externalPortLimit: 30,
       httpsDomains: 0, httpsDomainLimit: 2,
     } satisfies DemoVmDetails])),
   };

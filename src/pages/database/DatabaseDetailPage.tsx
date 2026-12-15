@@ -12,6 +12,8 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
+import { font } from '../../shared/theme';
+import { Description, DialogTitle, Lead, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -29,21 +31,13 @@ const Breadcrumb = styled.button`
   border: 0;
   background: transparent;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
   cursor: pointer;
   &:hover { color: ${({ theme }) => theme.colors.text}; }
   &:disabled { opacity: 1; cursor: not-allowed; }
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 3px; }
 `;
 const Heading = styled.section`display: flex; flex-direction: column; gap: 8px; width: 100%;`;
-const Title = styled.h1`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-const Subtitle = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
 const Summary = styled.section`
   display: flex; align-items: stretch; gap: 16px; width: 100%;
   @media (max-width: 720px) { flex-wrap: wrap; }
@@ -53,16 +47,8 @@ const FlexibleUsageCard = styled(UsageCard)`
   @media (max-width: 720px) { flex-basis: 100%; }
 `;
 const Section = styled.section`display: flex; flex-direction: column; gap: 16px; width: 100%;`;
-const SectionTitle = styled.h2`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
 const Card = styled.section`display: flex; width: 100%; flex-direction: column; gap: 16px; padding: 24px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};`;
 const NotFoundHeader = styled.div`display: flex; align-items: center; gap: 12px; color: ${({ theme }) => theme.colors.primary};`;
-const NotFoundTitle = styled.h2`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
 const InfoRow = styled.div`
   display: flex; min-height: 44px; align-items: center; gap: 16px; width: 100%;
   @media (max-width: 560px) { gap: 12px; }
@@ -75,28 +61,24 @@ const InfoActions = styled.div`
 `;
 const Label = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 const PlainValue = styled.span`
   overflow-wrap: anywhere; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const EditorHeader = styled.div`
   display: flex; align-items: center; gap: 12px; color: ${({ theme }) => theme.colors.primary};
 `;
 const Code = styled.div`
   display: flex; gap: 16px; overflow-x: auto; padding: 16px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.sidebar}; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 `;
 const LineNumbers = styled.span`flex: 0 0 28px; color: ${({ theme }) => theme.colors.faint}; white-space: pre; user-select: none;`;
 const CodeLines = styled.code`min-width: 0; flex: 1 1 auto; font: inherit; white-space: pre;`;
 const CodeHelp = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-const HelpText = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('caption')}
 `;
 const ActionRow = styled.div`display: flex; justify-content: flex-end;`;
 const TallErrorCard = styled(ErrorCard)`height: 276px;`;
@@ -404,15 +386,15 @@ export default function DatabaseDetailPage() {
           </>
         ) : detail.error && !detail.value ? (
           <Card>
-            <NotFoundHeader><Octicon name="search" size={24} /><NotFoundTitle>Database를 찾을 수 없습니다</NotFoundTitle></NotFoundHeader>
-            <HelpText>삭제됐거나 볼 수 있는 권한이 없습니다. 7일 안에 삭제한 Database는 문의로 되살릴 수 있습니다.</HelpText>
+            <NotFoundHeader><Octicon name="search" size={24} /><DialogTitle>Database를 찾을 수 없습니다</DialogTitle></NotFoundHeader>
+            <Description>삭제됐거나 볼 수 있는 권한이 없습니다. 7일 안에 삭제한 Database는 문의로 되살릴 수 있습니다.</Description>
             <ActionRow><Button variant="primary" icon={<Octicon name="database" size={16} />} onClick={() => navigate('/databases')}>Database 목록</Button></ActionRow>
           </Card>
         ) : detail.value && (
           <>
             <Heading>
-              <Title>{detail.value.name}</Title>
-              <Subtitle>{engineName(detail.value.engine)} · {detail.value.isolation === 'shared' ? '공유형' : '전용형'}</Subtitle>
+              <PageTitle>{detail.value.name}</PageTitle>
+              <Lead>{engineName(detail.value.engine)} · {detail.value.isolation === 'shared' ? '공유형' : '전용형'}</Lead>
             </Heading>
             <Tabs aria-label="Database 상세 메뉴">
               <Tab type="button" $active aria-current="page">접속 정보</Tab>

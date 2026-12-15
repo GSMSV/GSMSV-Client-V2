@@ -3,6 +3,9 @@ import styled from 'styled-components';
 import { Button, NavigationItem } from '../../shared/ui/controls';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
+import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Lead, TitleGroup } from '../../shared/ui/typography';
 
 /**
  * Figma 14-02/14-03, 15-05/15-06 … 50-02/50-03: 머리글과 탭은 그대로 두고
@@ -31,27 +34,6 @@ const tabLayouts: Record<ServerlessPlaceholderTab, { description?: string; actio
   logs: { description: '최근 7일 · 최대 1,000건의 실행 기록을 확인하세요.', actions: [{ label: '새로고침', icon: 'sync', variant: 'secondary' }, { label: '전체 삭제', icon: 'trashcan', variant: 'danger' }], rows: [[394], [216]] },
 };
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
@@ -62,27 +44,14 @@ const Heading = styled.header`
   @media (max-width: 600px) { flex-wrap: wrap; align-items: flex-start; }
 `;
 
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
 const Title = styled.h1`
   overflow: hidden;
   min-height: ${({ theme }) => theme.typography.h1.lineHeight}px;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const TabsRow = styled.div`
@@ -162,12 +131,12 @@ export interface ServerlessFunctionPlaceholderProps {
 export function ServerlessFunctionPlaceholder({ tab, functionName = '', functionDescription = '', loadError, onRetry }: ServerlessFunctionPlaceholderProps) {
   const layout = tabLayouts[tab];
   return (
-    <Page aria-busy={!loadError}>
+    <PageContainer aria-busy={!loadError}>
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title title={functionName}>{functionName}</Title>
-          <Description>{layout.description ?? functionDescription}</Description>
+          <Lead>{layout.description ?? functionDescription}</Lead>
         </TitleGroup>
       </Heading>
       <TabsRow>
@@ -177,18 +146,18 @@ export function ServerlessFunctionPlaceholder({ tab, functionName = '', function
         <PlaceholderActions actions={layout.actions} />
       </TabsRow>
       <PlaceholderCards rows={layout.rows} loadError={loadError} onRetry={onRetry} />
-    </Page>
+    </PageContainer>
   );
 }
 
 export function ServerlessCreatePlaceholder({ loadError, onRetry, onCancel }: { loadError: boolean; onRetry: () => void; onCancel: () => void }): ReactNode {
   return (
-    <Page aria-busy={!loadError}>
+    <PageContainer aria-busy={!loadError}>
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title>새 함수 만들기</Title>
-          <Description>코드를 작성하면 다음 단계에서 실행 방법을 연결할 수 있습니다.</Description>
+          <Lead>코드를 작성하면 다음 단계에서 실행 방법을 연결할 수 있습니다.</Lead>
         </TitleGroup>
         <Actions>
           <Button variant="secondary" icon={<Octicon name="x" size={16} />} onClick={onCancel}>취소</Button>
@@ -196,6 +165,6 @@ export function ServerlessCreatePlaceholder({ loadError, onRetry, onCancel }: { 
         </Actions>
       </Heading>
       <PlaceholderCards rows={[[536], [392]]} loadError={loadError} onRetry={onRetry} />
-    </Page>
+    </PageContainer>
   );
 }

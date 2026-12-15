@@ -5,6 +5,9 @@ import { DeleteConfirmDialog } from '../../shared/ui/feedback';
 import { Button, NavigationItem, SegmentedControl, Switch } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import type { ServerlessRuntime } from './ServerlessCreatePage';
+import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Caption, Caption as RuntimeHelp, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessFunctionTab = '코드' | '버전' | 'Trigger' | '환경변수' | '테스트' | 'Logs';
 
@@ -37,9 +40,7 @@ export interface ServerlessFunctionPageProps {
   onDelete?: () => void;
   onSaveSettings?: (settings: ServerlessFunctionSettings) => void;
   /** 저장하지 못하면 화면 위 오류 안내에 쓸 문구를 돌려준다. */
-  onSaveCode?: (code: string, runtime: ServerlessRuntime) => ServerlessCodeSaveError | void | Promise<ServerlessCodeSaveError | void>;
-  /** 활성화(배포)하지 못했을 때 위쪽에 보일 안내. */
-  activationError?: ServerlessCodeSaveError | null;
+  onSaveCode?: (code: string, runtime: ServerlessRuntime) => ServerlessCodeSaveError | void;
   /** 사용 기간이 끝나 정지된 함수 (Figma 15-03). */
   suspended?: { expiredAtLabel: string; deleteAtLabel: string };
   /** 팀 함수를 일반 팀원으로 볼 때 (Figma 15-04). */
@@ -63,27 +64,6 @@ const defaultCode = `export default async function handler(request, env) {
 
 const tabs: ServerlessFunctionTab[] = ['코드', '버전', 'Trigger', '환경변수', '테스트', 'Logs'];
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
@@ -91,26 +71,13 @@ const Heading = styled.header`
   gap: 24px;
 `;
 
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
 const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const TabsRow = styled.div`
@@ -170,7 +137,7 @@ const PanelTitle = styled.h2`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const Field = styled.div`
@@ -182,7 +149,7 @@ const Field = styled.div`
 
 const FieldLabel = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Control = styled.div`
@@ -196,12 +163,6 @@ const Control = styled.div`
   & > div { height: 100%; padding: 4px; background: transparent; }
   [role='radiogroup'] { height: 100%; background: ${({ theme }) => theme.colors.field}; }
   [role='radio'] { border-radius: ${({ theme }) => theme.radii.base}px; }
-`;
-
-const RuntimeHelp = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
 `;
 
 const ToggleRow = styled.div`
@@ -220,13 +181,7 @@ const ToggleCopy = styled.div`
 
 const ToggleTitle = styled.strong`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
-`;
-
-const ToggleDescription = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('label')}
 `;
 
 const EditorHeader = styled.div`
@@ -235,12 +190,6 @@ const EditorHeader = styled.div`
   align-items: center;
   gap: 12px;
   color: ${({ theme }) => theme.colors.primary};
-`;
-
-const EditorTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const CodeEditor = styled.div`
@@ -253,7 +202,7 @@ const CodeEditor = styled.div`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 
   > textarea { min-width: 0; }
 `;
@@ -294,7 +243,7 @@ const EditorActions = styled.div`
 const VersionCaption = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const RuntimeRow = styled.div`
@@ -314,13 +263,13 @@ const RuntimeValue = styled.div`
 
 const MetaLabel = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const MetaValue = styled.span`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -373,10 +322,8 @@ export function ServerlessFunctionPage({
   onToggleActive,
   suspended,
   readOnly = false,
-  activationError = null,
 }: ServerlessFunctionPageProps) {
   const [saveError, setSaveError] = useState<ServerlessCodeSaveError | null>(null);
-  const [isSavingCode, setIsSavingCode] = useState(false);
   const [runtime, setRuntime] = useState<ServerlessRuntime>(initialRuntime);
   const [timeoutSeconds, setTimeoutSeconds] = useState<'30' | '60'>(String(initialTimeout) as '30' | '60');
   const [memoryMb, setMemoryMb] = useState<'128' | '256'>(String(initialMemory) as '128' | '256');
@@ -401,12 +348,12 @@ export function ServerlessFunctionPage({
   };
 
   return (
-    <Page data-node-id="52:3378">
+    <PageContainer data-node-id="52:3378">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title title={name}>{name}</Title>
-          <Description>{description}</Description>
+          <Lead>{description}</Lead>
         </TitleGroup>
       </Heading>
 
@@ -428,13 +375,6 @@ export function ServerlessFunctionPage({
           <Button variant="primary" icon={<Octicon name="check" size={16} />} disabled={!hasSettingsWriter} onClick={saveSettings}>설정 저장</Button>
         </Actions>
       </TabsRow>
-
-      {activationError && <Banner
-        tone="danger"
-        title={activationError.title}
-        description={activationError.description}
-        icon={<Octicon name="alert" size={20} />}
-      />}
 
       {saveError && <Banner
         tone="danger"
@@ -510,7 +450,7 @@ export function ServerlessFunctionPage({
         <ToggleRow>
           <ToggleCopy>
             <ToggleTitle>함수 활성화</ToggleTitle>
-            <ToggleDescription>끄면 HTTP 호출 · 예약 실행 · 수동 실행이 모두 멈춥니다.</ToggleDescription>
+            <Caption>끄면 HTTP 호출 · 예약 실행 · 수동 실행이 모두 멈춥니다.</Caption>
           </ToggleCopy>
           <Switch label="" ariaLabel="함수 활성화" checked={active} disabled={!onToggleActive} onChange={toggleActive} />
         </ToggleRow>
@@ -519,7 +459,7 @@ export function ServerlessFunctionPage({
       <Panel aria-labelledby="code-editor-title">
         <EditorHeader>
           <Octicon name="code" size={16} aria-hidden="true" />
-          <EditorTitle id="code-editor-title">{runtime === 'python' ? 'main.py' : runtime === 'typescript' ? 'index.ts' : 'index.js'}</EditorTitle>
+          <SectionTitle id="code-editor-title">{runtime === 'python' ? 'main.py' : runtime === 'typescript' ? 'index.ts' : 'index.js'}</SectionTitle>
         </EditorHeader>
         <CodeEditor>
           <LineNumbers aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')}</LineNumbers>
@@ -527,13 +467,7 @@ export function ServerlessFunctionPage({
         </CodeEditor>
         <EditorActions>
           <VersionCaption>{savedVersionLabel}</VersionCaption>
-          <Button variant="primary" icon={<Octicon name="check" size={16} />} disabled={!onSaveCode || isSavingCode} onClick={() => {
-            if (!onSaveCode) return;
-            setIsSavingCode(true);
-            void Promise.resolve(onSaveCode(code, runtime))
-              .then(error => setSaveError(error ?? null))
-              .finally(() => setIsSavingCode(false));
-          }}>코드 저장</Button>
+          <Button variant="primary" icon={<Octicon name="check" size={16} />} disabled={!onSaveCode} onClick={() => setSaveError(onSaveCode?.(code, runtime) ?? null)}>코드 저장</Button>
         </EditorActions>
       </Panel>
 
@@ -574,6 +508,6 @@ export function ServerlessFunctionPage({
           confirmDisabled={!onDelete}
         />
       </DeleteOverlay>}
-    </Page>
+    </PageContainer>
   );
 }

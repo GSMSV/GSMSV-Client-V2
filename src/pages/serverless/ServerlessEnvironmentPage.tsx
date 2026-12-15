@@ -4,6 +4,9 @@ import { Button, Switch } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import type { ServerlessFunctionTab } from './ServerlessFunctionPage';
+import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Caption, DialogTitle, Lead, TitleGroup } from '../../shared/ui/typography';
 
 export interface ServerlessEnvironmentVariable {
   name: string;
@@ -35,27 +38,6 @@ export interface ServerlessEnvironmentPageProps {
 
 const tabs: ServerlessFunctionTab[] = ['코드', '버전', 'Trigger', '환경변수', '테스트', 'Logs'];
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
@@ -64,26 +46,13 @@ const Heading = styled.header`
   gap: 24px;
 `;
 
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
 const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const TabsRow = styled.div`
@@ -120,7 +89,7 @@ const Tab = styled.button<{ $active: boolean }>`
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
   white-space: nowrap;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   cursor: ${({ disabled }) => disabled ? 'not-allowed' : 'pointer'};
   opacity: ${({ disabled }) => disabled ? 0.65 : 1};
 
@@ -162,7 +131,7 @@ const PanelTitle = styled.h2`
   gap: 12px;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const TitleIcon = styled.span`
@@ -193,13 +162,7 @@ const ToggleCopy = styled.div`
 
 const ToggleTitle = styled.strong`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
-`;
-
-const CaptionText = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('label')}
 `;
 
 const VariableRow = styled.div`
@@ -232,7 +195,7 @@ const VariableCopy = styled.div`
 const VariableName = styled.strong`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -240,7 +203,7 @@ const VariableName = styled.strong`
 const VariableValue = styled.span`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -260,7 +223,7 @@ const FieldGroup = styled.label`
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Input = styled.input`
@@ -273,7 +236,7 @@ const Input = styled.input`
   outline: none;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.field};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; }
 `;
@@ -288,7 +251,7 @@ const Select = styled.select`
   outline: none;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.field};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; }
   &:disabled { cursor: not-allowed; opacity: 0.65; }
@@ -302,7 +265,7 @@ const Code = styled.pre`
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 `;
 
 const CodeLine = styled.div`
@@ -341,18 +304,12 @@ const UpdateDialog = styled.form`
   box-shadow: 0 12px 16px rgba(0, 0, 0, 0.45);
 `;
 
-const UpdateTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
 const UpdateNotes = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const UpdateActions = styled.footer`
@@ -432,12 +389,12 @@ export function ServerlessEnvironmentPage({
   };
 
   return (
-    <Page data-node-id="53:1670">
+    <PageContainer data-node-id="53:1670">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title>{functionName}</Title>
-          <Description>함수 코드에서 쓸 환경변수를 관리하세요.</Description>
+          <Lead>함수 코드에서 쓸 환경변수를 관리하세요.</Lead>
         </TitleGroup>
       </Heading>
 
@@ -514,7 +471,7 @@ export function ServerlessEnvironmentPage({
         <ToggleRow>
           <ToggleCopy>
             <ToggleTitle>비밀로 저장</ToggleTitle>
-            <CaptionText>켜면 저장한 뒤 값을 다시 볼 수 없습니다. 바꾸기와 지우기만 할 수 있습니다.</CaptionText>
+            <Caption>켜면 저장한 뒤 값을 다시 볼 수 없습니다. 바꾸기와 지우기만 할 수 있습니다.</Caption>
           </ToggleCopy>
           <Switch label="" ariaLabel="비밀로 저장" checked={secret} disabled={!canEdit} onChange={setSecret} />
         </ToggleRow>
@@ -535,7 +492,7 @@ export function ServerlessEnvironmentPage({
             {databases.map(database => <option key={database.id} value={database.id}>{database.label}</option>)}
           </Select>
         </FieldGroup>
-        <CaptionText>고른 Database의 접속 정보가 비밀 변수로 들어갑니다. 코드에 비밀번호를 적지 않아도 됩니다.</CaptionText>
+        <Caption>고른 Database의 접속 정보가 비밀 변수로 들어갑니다. 코드에 비밀번호를 적지 않아도 됩니다.</Caption>
       </Panel>
 
       <Panel>
@@ -546,11 +503,11 @@ export function ServerlessEnvironmentPage({
           <CodeLine><LineNumber>1</LineNumber><code>const greeting = env.GREETING;</code></CodeLine>
           <CodeLine><LineNumber>2</LineNumber><code>const serviceName = env.SERVICE_NAME;</code></CodeLine>
         </Code>
-        <CaptionText>바꾼 값은 다음 실행부터 반영됩니다.</CaptionText>
+        <Caption>바꾼 값은 다음 실행부터 반영됩니다.</Caption>
       </Panel>
       {secretUpdate && <UpdateOverlay onMouseDown={event => { if (event.currentTarget === event.target) setSecretUpdate(null); }}>
         <UpdateDialog role="dialog" aria-modal="true" aria-labelledby="secret-variable-update-title" onSubmit={updateSecretVariable}>
-          <UpdateTitle id="secret-variable-update-title">{secretUpdate.name} 값을 바꾸시겠습니까?</UpdateTitle>
+          <DialogTitle id="secret-variable-update-title">{secretUpdate.name} 값을 바꾸시겠습니까?</DialogTitle>
           <UpdateNotes>
             <span>· 저장하면 지금 값은 다시 볼 수 없습니다.</span>
             <span>· 다음 실행부터 새 값을 씁니다.</span>
@@ -564,6 +521,6 @@ export function ServerlessEnvironmentPage({
           </UpdateActions>
         </UpdateDialog>
       </UpdateOverlay>}
-    </Page>
+    </PageContainer>
   );
 }

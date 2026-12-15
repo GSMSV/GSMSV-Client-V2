@@ -11,6 +11,8 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
+import { font } from '../../shared/theme';
+import { Caption, DialogTitle, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 type DemoServiceModules = {
   team: typeof import('../../entities/team/demo');
@@ -38,18 +40,6 @@ const PageMeta = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-`;
-
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
-const Heading = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
 `;
 
 const StepRow = styled.div`
@@ -103,15 +93,9 @@ const CardHeader = styled.div`
   @media (max-width: 560px) { flex-wrap: wrap; }
 `;
 
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
 const QuotaMeta = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
   text-align: right;
 
   @media (max-width: 560px) { text-align: left; }
@@ -120,7 +104,7 @@ const QuotaMeta = styled.span`
 const Hint = styled.p<{ $tone?: 'normal' | 'error' | 'success' }>`
   margin: 0;
   color: ${({ theme, $tone }) => $tone === 'error' ? theme.colors.danger : $tone === 'success' ? theme.colors.primary : theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const ResourceFields = styled.div`
@@ -137,7 +121,7 @@ const PreviewBlock = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.raised};
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 
   & > span { min-width: 0; overflow-wrap: anywhere; }
 `;
@@ -178,18 +162,12 @@ const DialogIcon = styled.span<{ $tone: 'warning' | 'neutral' }>`
   color: ${({ theme, $tone }) => $tone === 'warning' ? theme.colors.warning : theme.colors.primary};
 `;
 
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
 const DialogCopy = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const DialogActions = styled.div`
@@ -495,9 +473,9 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
     >
       <Page>
         <PageMeta>
-          <Breadcrumb>{teamId ? '팀 Apps' : 'Apps'}</Breadcrumb>
+          <Caption>{teamId ? '팀 Apps' : 'Apps'}</Caption>
         </PageMeta>
-        <Heading>어떤 서비스로 실행하시겠습니까?</Heading>
+        <PageTitle>어떤 서비스로 실행하시겠습니까?</PageTitle>
 
         <StepRow>
           <Steps aria-label="앱 만들기 단계">
@@ -532,7 +510,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
           <DemoCreateFormState step="service" onRetry={demoLoadError ? retryDemoLoad : undefined} />
         ) : <>
           <Card>
-            <CardTitle>서비스</CardTitle>
+            <SectionTitle>서비스</SectionTitle>
             <SegmentedControl
               label="서비스 유형"
               options={[...serviceOptions]}
@@ -552,7 +530,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
           </Card>
 
           {draft.serviceType === 'web' && <Card>
-            <CardTitle>주소</CardTitle>
+            <SectionTitle>주소</SectionTitle>
             <TextField
               id={subdomainInputId}
               label="서브도메인"
@@ -571,7 +549,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>자원</CardTitle>
+              <SectionTitle>자원</SectionTitle>
               <QuotaMeta>{quota ? `메모리 할당량 ${formatGb(quota.usedMemory)}/2 GB 사용 중 · 남은 할당량 ${formatGb(quota.freeMemory)} GB` : '메모리 할당량 API가 없어 값을 확인할 수 없습니다.'}</QuotaMeta>
             </CardHeader>
             <ResourceFields>

@@ -7,6 +7,8 @@ import { isDemoMode } from '../../shared/demo/model/demoMode';
 import { Button } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
+import { font } from '../../shared/theme';
+import { Caption, Lead, PageTitle, TitleGroup, TitleGroup as NoticeCopy } from '../../shared/ui/typography';
 
 const AUTO_REFRESH_INTERVAL_MS = 60_000;
 
@@ -50,7 +52,7 @@ const BrandLogo = styled.img`
 `;
 
 const BrandLabel = styled.span`
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const HeaderActions = styled.nav`
@@ -84,18 +86,6 @@ const Heading = styled.header`
   gap: 8px;
 `;
 
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Panel = styled.section`
   display: flex;
   width: 100%;
@@ -125,7 +115,7 @@ const StatusBadge = styled.span<{ $state: 'up' | 'down' | 'unknown' }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $state }) => $state === 'up' ? theme.colors.primarySoft : $state === 'down' ? theme.colors.dangerSoft : theme.colors.raised};
   color: ${({ theme, $state }) => $state === 'up' ? theme.colors.primary : $state === 'down' ? theme.colors.danger : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const UptimeBadge = styled.span<{ $state: 'normal' | 'slow' | 'unknown' }>`
@@ -134,7 +124,7 @@ const UptimeBadge = styled.span<{ $state: 'normal' | 'slow' | 'unknown' }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $state }) => $state === 'slow' ? theme.colors.warningSoft : $state === 'normal' ? theme.colors.primarySoft : theme.colors.raised};
   color: ${({ theme, $state }) => $state === 'slow' ? theme.colors.warning : $state === 'normal' ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Notice = styled.div<{ $tone: 'warning' | 'surface' }>`
@@ -153,14 +143,13 @@ const NoticeIcon = styled.span<{ $tone: 'warning' | 'surface' }>`
   color: ${({ theme, $tone }) => $tone === 'warning' ? theme.colors.warning : theme.colors.muted};
 `;
 
-const NoticeCopy = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
 const NoticeTitle = styled.strong<{ $tone: 'warning' | 'surface' }>`
   color: ${({ theme, $tone }) => $tone === 'warning' ? theme.colors.warning : theme.colors.text};
   font: 500 14px/20px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 const NoticeBody = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const ComponentRows = styled.div`display: flex; flex-direction: column; gap: 32px; width: 100%;`;
@@ -168,7 +157,7 @@ const ComponentRow = styled.div`display: flex; flex-direction: column; gap: 8px;
 const ComponentHeader = styled.div`display: flex; min-height: 26px; align-items: center; justify-content: space-between; gap: 16px;`;
 const ComponentName = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const UptimeTrack = styled.div`
   display: flex;
@@ -189,12 +178,12 @@ const UptimeScale = styled.div`
   display: flex;
   justify-content: space-between;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const UptimePercent = styled.span`color: ${({ theme }) => theme.colors.muted};`;
 const HistoryDivider = styled.div`width: 100%; height: 1px; background: ${({ theme }) => theme.colors.border};`;
 const Legend = styled.div`display: flex; flex-wrap: wrap; gap: 16px;`;
-const LegendItem = styled.span`display: inline-flex; align-items: center; gap: 8px; color: ${({ theme }) => theme.colors.muted}; font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;`;
+const LegendItem = styled.span`display: inline-flex; align-items: center; gap: 8px; color: ${({ theme }) => theme.colors.muted}; ${font('caption')}`;
 const LegendSwatch = styled.span<{ $state: 'normal' | 'slow' | 'incident' | 'maintenance' }>`
   width: 8px; height: 8px; flex: 0 0 8px; border-radius: 2px;
   background: ${({ theme, $state }) => $state === 'normal' ? theme.colors.primary
@@ -204,7 +193,7 @@ const LegendSwatch = styled.span<{ $state: 'normal' | 'slow' | 'incident' | 'mai
 const HistoryNote = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const IncidentList = styled.div`display: flex; flex-direction: column; width: 100%;`;
 const IncidentRow = styled.div`
@@ -221,24 +210,17 @@ const IncidentIcon = styled.span<{ $ongoing?: boolean }>`
   align-self: center;
   color: ${({ theme, $ongoing }) => $ongoing ? theme.colors.warning : theme.colors.muted};
 `;
-const IncidentCopy = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
 const IncidentTitle = styled.strong`
   color: ${({ theme }) => theme.colors.text};
   font: 500 14px/20px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 const IncidentDescription = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const IncidentDate = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
-const Footer = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 interface HealthState {
@@ -350,6 +332,8 @@ export default function PublicStatusPage() {
     : componentNames.map(name => ({ name, status: 'unknown' as const, uptime: '', exceptions: {} }));
   return (
     <Screen>
+      <title>서비스 상태 · GSMSV</title>
+      <meta name="description" content="GSMSV 플랫폼 구성 요소별 현재 상태와 장애 기록을 확인합니다." />
       <Header>
         <Brand href="/" aria-label="GSM SV 홈">
           <BrandLogo src="/assets/gsmsv-logo.svg" alt="" />
@@ -364,10 +348,10 @@ export default function PublicStatusPage() {
       <Content>
         <CenterColumn>
           <Heading>
-            <Title>GSM SV 서비스 상태</Title>
-            <Subtitle>
+            <PageTitle>GSM SV 서비스 상태</PageTitle>
+            <Lead>
               {demoMode ? '2026.09.30 14:32 기준 · 1분마다 갱신됩니다' : health.checkedAt ? `${formatCheckedAt(health.checkedAt)} 기준 · 1분마다 갱신됩니다` : 'API 상태를 확인합니다. · 1분마다 갱신됩니다'}
-            </Subtitle>
+            </Lead>
           </Heading>
 
           {demoScenario ? <Banner
@@ -422,14 +406,14 @@ export default function PublicStatusPage() {
             <IncidentList>
               {demoMode && demoData ? demoData.incidents.map(incident => <IncidentRow key={incident.title}>
                 <IncidentIcon $ongoing={incident.ongoing} aria-hidden="true"><Octicon name={incident.icon} size={20} /></IncidentIcon>
-                <IncidentCopy><IncidentTitle>{incident.title}</IncidentTitle><IncidentDescription>{incident.description}</IncidentDescription><IncidentDate>{incident.date}</IncidentDate></IncidentCopy>
+                <TitleGroup><IncidentTitle>{incident.title}</IncidentTitle><IncidentDescription>{incident.description}</IncidentDescription><IncidentDate>{incident.date}</IncidentDate></TitleGroup>
               </IncidentRow>) : <IncidentRow>
-                <IncidentCopy><IncidentTitle>이력 데이터를 확인할 수 없습니다</IncidentTitle><IncidentDescription>장애·점검 이력 API가 아직 연결되지 않았습니다.</IncidentDescription></IncidentCopy>
+                <TitleGroup><IncidentTitle>이력 데이터를 확인할 수 없습니다</IncidentTitle><IncidentDescription>장애·점검 이력 API가 아직 연결되지 않았습니다.</IncidentDescription></TitleGroup>
               </IncidentRow>}
             </IncidentList>
           </Panel>
 
-          <Footer>이 페이지는 GSM SV와 분리된 서버에서 운영됩니다. 장애 소식은 GSM SV Discord 공지 채널에서도 알립니다.</Footer>
+          <Caption>이 페이지는 GSM SV와 분리된 서버에서 운영됩니다. 장애 소식은 GSM SV Discord 공지 채널에서도 알립니다.</Caption>
         </CenterColumn>
       </Content>
     </Screen>

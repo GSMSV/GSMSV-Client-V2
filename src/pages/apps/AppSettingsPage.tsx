@@ -12,6 +12,8 @@ import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { DeleteConfirmDialog } from '../../shared/ui/feedback/DeleteConfirmDialog';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { font } from '../../shared/theme';
+import { Caption, Caption as Breadcrumb, Description, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -22,12 +24,6 @@ const Page = styled.div`
   padding: 28px 40px;
 
   @media (max-width: 760px) { padding: 24px 16px; }
-`;
-
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
 `;
 
 const HeadingRow = styled.div`
@@ -57,16 +53,10 @@ const NameInput = styled.input`
   outline: none;
   background: transparent;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 4px; }
   &:disabled { opacity: 1; color: ${({ theme }) => theme.colors.text}; }
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const HeadingActions = styled.div`
@@ -93,7 +83,7 @@ const Tab = styled.button<{ $active?: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
   cursor: ${({ $active }) => $active ? 'default' : 'pointer'};
 `;
 
@@ -116,18 +106,6 @@ const CardHeader = styled.div`
   @media (max-width: 560px) { flex-wrap: wrap; }
 `;
 
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
-const CardCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Table = styled.div`
   display: flex;
   flex-direction: column;
@@ -144,7 +122,7 @@ const TableHead = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.raised};
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 
   & > span { min-width: 0; padding: 12px; }
 
@@ -158,7 +136,7 @@ const EnvRow = styled.div`
   min-height: 66px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 
   & > :not(button) { min-width: 0; padding: 12px; }
   & > button { margin: 12px; }
@@ -169,7 +147,7 @@ const EnvRow = styled.div`
 const Mono = styled.code`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -196,7 +174,7 @@ const SettingText = styled.div`
 
 const SettingLabel = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const DisabledSwitch = styled.span`
@@ -227,7 +205,7 @@ const ExpiryRow = styled.div`
   gap: 12px;
   min-height: 46px;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const DeleteCard = styled(Card)`
@@ -239,7 +217,7 @@ const DeleteWarning = styled.div`
   align-items: flex-start;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Overlay = styled.div`
@@ -276,7 +254,7 @@ const DeleteFailure = styled.p`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.dangerSoft};
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 interface Loadable<T> { value: T | null; loading: boolean; error: boolean; }
@@ -484,7 +462,7 @@ function LiveAppSettingsPage() {
                 onChange={event => { setName(event.currentTarget.value); setMutationMessage(''); }}
                 onKeyDown={event => { if (event.key === 'Enter') void saveName(); }}
               />
-              <Subtitle>{current.owner.name} · {getStatusLabel(current.status)}</Subtitle>
+              <Description>{current.owner.name} · {getStatusLabel(current.status)}</Description>
               <Tabs aria-label="앱 화면">
                 <Tab type="button" onClick={() => navigate(`/apps/${encodeURIComponent(current.grn)}`)}>개요</Tab>
                 <Tab type="button" $active aria-current="page">설정</Tab>
@@ -501,7 +479,7 @@ function LiveAppSettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>{envLabel}</CardTitle>
+              <SectionTitle>{envLabel}</SectionTitle>
               <Button variant="secondary" icon={<Octicon name="plus" size={16} />} disabled title="환경 관리 API 계약이 제공되지 않습니다.">환경 추가</Button>
             </CardHeader>
             <Table role="table" aria-label="앱 환경">
@@ -516,44 +494,44 @@ function LiveAppSettingsPage() {
                 </EnvRow>
               ))}
             </Table>
-            <CardCopy>브랜치·자동 재배포·CI 대기 설정 API 계약이 제공되지 않아 환경 편집은 사용할 수 없습니다.</CardCopy>
+            <Caption>브랜치·자동 재배포·CI 대기 설정 API 계약이 제공되지 않아 환경 편집은 사용할 수 없습니다.</Caption>
           </Card>
 
           <Card>
-            <CardTitle>PR 미리보기</CardTitle>
+            <SectionTitle>PR 미리보기</SectionTitle>
             <PRSettings>
               <SettingRow>
                 <SettingText>
                   <SettingLabel>PR마다 미리보기 환경 만들기</SettingLabel>
-                  <CardCopy>Pull request를 열면 기존 환경 설정으로 미리보기를 만듭니다.</CardCopy>
+                  <Caption>Pull request를 열면 기존 환경 설정으로 미리보기를 만듭니다.</Caption>
                 </SettingText>
                 <DisabledSwitch role="img" aria-label="PR 미리보기 설정 정보를 제공하는 API가 없습니다." />
               </SettingRow>
               <SettingRow>
                 <SettingText>
                   <SettingLabel>봇이 연 PR은 미리보기</SettingLabel>
-                  <CardCopy>봇이 연 PR은 기본으로 미리보기를 만들지 않습니다.</CardCopy>
+                  <Caption>봇이 연 PR은 기본으로 미리보기를 만들지 않습니다.</Caption>
                 </SettingText>
                 <DisabledSwitch role="img" aria-label="봇 PR 미리보기 설정 정보를 제공하는 API가 없습니다." />
               </SettingRow>
             </PRSettings>
-            <CardCopy>PR 미리보기 설정 API 계약이 제공되지 않습니다.</CardCopy>
+            <Caption>PR 미리보기 설정 API 계약이 제공되지 않습니다.</Caption>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>사용 기간</CardTitle>
+              <SectionTitle>사용 기간</SectionTitle>
               <Button variant="secondary" icon={<Octicon name="calendar" size={16} />} onClick={() => void extendUse()} disabled={!canExtendNow(current) || extending}>
                 {extending ? '연장 중…' : '사용 기간 연장'}
               </Button>
             </CardHeader>
-            <ExpiryRow><Octicon name="calendar" size={16} /><span><CardCopy>만료</CardCopy>{formatDate(current.expires_at)}</span></ExpiryRow>
-            <CardCopy>{canExtendNow(current) ? '연결한 Database도 앱 만료일에 맞춰 함께 연장됩니다.' : '만료 7일 전부터 만료 후 3일 이내에 사용 기간을 연장할 수 있습니다.'}</CardCopy>
+            <ExpiryRow><Octicon name="calendar" size={16} /><span><Caption>만료</Caption>{formatDate(current.expires_at)}</span></ExpiryRow>
+            <Caption>{canExtendNow(current) ? '연결한 Database도 앱 만료일에 맞춰 함께 연장됩니다.' : '만료 7일 전부터 만료 후 3일 이내에 사용 기간을 연장할 수 있습니다.'}</Caption>
           </Card>
 
           <DeleteCard>
             <CardHeader>
-              <CardTitle>앱 삭제</CardTitle>
+              <SectionTitle>앱 삭제</SectionTitle>
               <Button variant="danger" icon={<Octicon name="trashcan" size={16} />} onClick={() => { setConfirmationName(''); setDeleteMessage(''); setDeleteOpen(true); }} disabled={!current.permissions.delete}>앱 삭제</Button>
             </CardHeader>
             <DeleteWarning>

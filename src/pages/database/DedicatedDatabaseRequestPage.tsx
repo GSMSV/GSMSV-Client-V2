@@ -10,6 +10,8 @@ import { Button } from '../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Badge, Breadcrumb, Card, CardHeader, Field, Heading, Hint, Input, Muted, PageStack, SectionTitle, Select, Subtitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
+import { font } from '../../shared/theme';
+import { createId } from '../../shared/lib';
 
 const Columns = styled.div`
   display: grid;
@@ -56,7 +58,7 @@ const EngineButton = styled.button<{ $selected: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : 'transparent'};
   color: ${({ theme, $selected }) => $selected ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   cursor: pointer;
   &:hover:not([aria-pressed='true']) { background: ${({ theme }) => theme.colors.overlayHover}; }
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 1px; }
@@ -84,7 +86,7 @@ const PeriodCard = styled(Card)`
 const PeriodTitle = styled.strong`
   display: block;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
 `;
 const InfoText = styled.div`
   display: flex;
@@ -145,7 +147,7 @@ export default function DedicatedDatabaseRequestPage() {
     const requester = team?.members.find(member => member.member_id === getSessionUser()?.id);
     const applicationDate = new Date().toISOString().slice(0, 10).replaceAll('-', '.');
     const request: DedicatedDatabaseRequest = {
-      id: `db-request-${crypto.randomUUID()}`, team: teamName, teamId: teamScopeId,
+      id: `db-request-${createId()}`, team: teamName, teamId: teamScopeId,
       applicant: `${requester?.name ?? getSessionUser()?.name ?? '김지민'} · ${team?.my_role === 'devops' ? 'DevOps' : '팀장'}`,
       members: team?.members.length ?? 0,
       engine, reason, description: description.trim(), requestedAt: applicationDate, status: '대기 중', rejectReason: '',

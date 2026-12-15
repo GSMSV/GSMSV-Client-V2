@@ -3,9 +3,12 @@ import styled from 'styled-components';
 import { Button } from '../../shared/ui/controls';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { Banner } from '../../shared/ui/feedback';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
+import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, DialogTitle, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessLogsTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
 export type ServerlessRunResult = 'success' | 'failure' | 'timeout';
@@ -46,27 +49,6 @@ const tabs: Array<{ id: ServerlessLogsTab; label: string }> = [
   { id: 'logs', label: 'Logs' },
 ];
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Heading = styled.div`
   display: flex;
   width: 100%;
@@ -75,26 +57,13 @@ const Heading = styled.div`
   gap: 24px;
 `;
 
-const HeadingText = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
 const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const TabsAndActions = styled.div`
@@ -135,7 +104,7 @@ const Tab = styled.button<{ $active: boolean }>`
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
   white-space: nowrap;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   cursor: pointer;
 
   &:hover:not(:disabled):not([aria-current='page']) { background: ${({ theme }) => theme.colors.overlayHover}; }
@@ -161,12 +130,6 @@ const Surface = styled.section`
   background: ${({ theme }) => theme.colors.surface};
 
   @media (max-width: 600px) { padding: 16px; }
-`;
-
-const SurfaceTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const Table = styled.div`
@@ -211,7 +174,7 @@ const HeaderCell = styled.div`
   align-items: center;
   padding: 12px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const DataRow = styled(Row).attrs({ as: 'button' })<{ $selected: boolean }>`
@@ -237,7 +200,7 @@ const Cell = styled.span<{ $tone?: 'success' | 'failure' | 'neutral' }>`
   overflow: hidden;
   padding: 12px;
   color: ${({ theme, $tone }) => $tone === 'success' ? theme.colors.primary : $tone === 'failure' ? theme.colors.danger : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -249,7 +212,7 @@ const EmptyRow = styled.div`
   justify-content: center;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const PaginationRow = styled.div`
@@ -272,7 +235,7 @@ const EmptyOutput = styled.p`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Output = styled.div`
@@ -283,7 +246,7 @@ const Output = styled.div`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 `;
 
 const LineNumbers = styled.div`
@@ -304,7 +267,7 @@ const OutputLines = styled.pre`
 const Footnote = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const EmptyStateRow = styled.div`
@@ -325,15 +288,9 @@ const DeleteDialogContent = styled.div`
   padding: 24px;
 `;
 
-const DeleteDialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
 const DeleteDialogCopy = styled.div`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const DeleteDialogActions = styled.footer`
@@ -378,13 +335,13 @@ export function ServerlessLogsPage({
   };
 
   return (
-    <Page data-node-id="53:2174">
+    <PageContainer data-node-id="53:2174">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
-        <HeadingText>
+        <TitleGroup>
           <Title>{functionName}</Title>
-          <Description>최근 7일 · 최대 1,000건의 실행 기록을 확인하세요.</Description>
-        </HeadingText>
+          <Lead>최근 7일 · 최대 1,000건의 실행 기록을 확인하세요.</Lead>
+        </TitleGroup>
       </Heading>
 
       <TabsAndActions>
@@ -433,7 +390,7 @@ export function ServerlessLogsPage({
         </EmptyStateRow>
       ) : <>
       <Surface>
-        <SurfaceTitle>최근 실행</SurfaceTitle>
+        <SectionTitle>최근 실행</SectionTitle>
         <Table role="table" aria-label="최근 함수 실행">
           <TableViewport>
             <TableHeader role="row">
@@ -483,7 +440,7 @@ export function ServerlessLogsPage({
       </Surface>
 
       <Surface>
-        <SurfaceTitle>선택한 실행 · 출력 Log</SurfaceTitle>
+        <SectionTitle>선택한 실행 · 출력 Log</SectionTitle>
         {selectedRun ? (
           <Output>
             <LineNumbers aria-hidden="true">{(selectedRun.outputLines ?? []).map((_, index) => index + 1).join('\n')}</LineNumbers>
@@ -497,7 +454,7 @@ export function ServerlessLogsPage({
       </>}
       {deleteDialogOpen && <ModalSurface labelledBy="serverless-delete-runs-title" onDismiss={() => setDeleteDialogOpen(false)}>
         <DeleteDialogContent>
-          <DeleteDialogTitle id="serverless-delete-runs-title">실행 Log를 모두 삭제하시겠습니까?</DeleteDialogTitle>
+          <DialogTitle id="serverless-delete-runs-title">실행 Log를 모두 삭제하시겠습니까?</DialogTitle>
           <DeleteDialogCopy>
             {functionName}의 모든 실행 기록을 삭제합니다. 함수 코드와 Trigger는 유지됩니다.
             <br />· 출력 Log · 요청 · 응답을 함께 삭제합니다.
@@ -509,6 +466,6 @@ export function ServerlessLogsPage({
           </DeleteDialogActions>
         </DeleteDialogContent>
       </ModalSurface>}
-    </Page>
+    </PageContainer>
   );
 }

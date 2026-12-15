@@ -1,5 +1,6 @@
 export {
   isDemoMode,
+  isDemoStateKey,
   isDemoFixtureMode,
   getDemoResetGeneration,
   readDemoState,

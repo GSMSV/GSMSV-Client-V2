@@ -8,7 +8,8 @@ import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/tea
 import { NotificationSettingsPanel } from '../../features/settings/notification-settings';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { UnsavedChangesDialog } from '../../shared/ui/feedback';
-import { logout } from '../../features/auth/logout/api/logout';
+import { logout } from '../../features/auth/logout';
+import { Caption, Description, PageTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -23,28 +24,10 @@ const Page = styled.div`
   }
 `;
 
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const TitleBlock = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
@@ -157,9 +140,9 @@ export default function NotificationSettingsPage() {
       onLogoutRequest={requestLogout}
     >
       <Page>
-        <Breadcrumb>설정 / 알림 설정</Breadcrumb>
+        <Caption>설정 / 알림 설정</Caption>
         <TitleBlock>
-          <Title>알림 설정</Title>
+          <PageTitle>알림 설정</PageTitle>
           <Description>계약된 알림 그룹의 이메일 및 Discord 수신 여부를 관리합니다.</Description>
         </TitleBlock>
         <NotificationSettingsPanel showChannelBanner disabled={logoutPending} onUnsavedInputChange={setHasChanges} />

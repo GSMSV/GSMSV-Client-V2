@@ -7,24 +7,21 @@ import { getDemoTeam } from '../../entities/team/demo';
 import { consumeDemoFailure, isDemoMode } from '../../shared/demo';
 import { Button, SliderField } from '../../shared/ui/controls';
 import { DeleteConfirmDialog } from '../../shared/ui/feedback';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Breadcrumb, DemoPage, DemoShell, DetailTabs, FactValue, Heading, Hint, Input, Row, Surface, SurfaceTitle, Textarea } from './VmDemoPrimitives';
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
-import { useOverlayDismiss } from './useOverlayDismiss';
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
+import { useOverlayDismiss } from '../../shared/lib';
+import { font } from '../../shared/theme';
+import { createId } from '../../shared/lib';
+import { Description, Description as ResizeCopy, DialogTitle, DialogTitle as ResizeTitle, PageTitle } from '../../shared/ui/typography';
 
 const StatusLine = styled.p`
   margin: 4px 0 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const InstanceRow = styled.div`
@@ -38,7 +35,7 @@ const InstanceRow = styled.div`
 const FieldLabel = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 /* Figma 12: 경고 아이콘 · 14px 안내 · 오른쪽 VM 삭제 */
@@ -54,7 +51,7 @@ const WarningBar = styled.div`
   > span {
     flex: 1 1 240px;
     color: ${({ theme }) => theme.colors.muted};
-    font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+    ${font('bodySmall')}
   }
 `;
 
@@ -74,7 +71,7 @@ const NameInput = styled(Input)`
 const NameError = styled.p`
   margin: 4px 0 0 32px;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const ResizePanel = styled.div`
@@ -83,18 +80,6 @@ const ResizePanel = styled.div`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-`;
-
-const ResizeTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
-const ResizeCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 
@@ -121,18 +106,6 @@ const DeleteFailure = styled.div`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-`;
-
-const FailureTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
-const FailureCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const FailureActions = styled.div`
@@ -359,7 +332,7 @@ export function VmSettingsPage() {
       setPasswordResetError('VM이 실행 중일 때만 비밀번호를 재설정할 수 있습니다. 개요에서 VM을 시작해 주세요.');
       return;
     }
-    const password = 'gsvm-demo-' + crypto.randomUUID().slice(0, 12);
+    const password = 'gsvm-demo-' + createId().slice(0, 12);
     const next = { ...latest, vms: latest.vms.map(item => item.id === target.id ? { ...item, password } : item) };
     if (!persistState(next)) {
       setPasswordResetError('비밀번호를 저장하지 못했습니다. 다시 시도해 주세요.');
@@ -428,7 +401,7 @@ export function VmSettingsPage() {
   return <DemoShell activeItem="home" scopeLabel={vm.owner === 'team' ? `${teamName} · 일반 팀원` : '내 Resources'} teamScopeId={routeTeamId} userName={vm.owner === 'team' ? '윤채원' : '김지민'} hasUnsavedInput={purpose !== null || nameEditing}>
     <DemoPage>
       <Breadcrumb>{vm.owner === 'team' ? `${teamName} / 팀 Resources` : '워크스페이스 / 내 Resources'}</Breadcrumb>
-      <Heading><div><Title>{vm.name}</Title><StatusLine>{vm.owner === 'team' ? '팀 VM' : '개인 VM'} · VM 설정</StatusLine></div></Heading>
+      <Heading><div><PageTitle>{vm.name}</PageTitle><StatusLine>{vm.owner === 'team' ? '팀 VM' : '개인 VM'} · VM 설정</StatusLine></div></Heading>
       <DetailTabs vmId={vm.id} active="설정" teamId={vm.teamId} networkVmGrn={vm.grn} />
       {load.status !== 'ready' ? <VmPagePlaceholder status={load.status} onRetry={load.retry} rows={[[327], [520], [267]]} /> : <>
       <Surface>
@@ -518,9 +491,9 @@ export function VmSettingsPage() {
     </ModalSurface>}
     {deleteError && <ModalSurface labelledBy="vm-delete-error-title" onDismiss={() => setDeleteError('')}>
       <DeleteFailure>
-        <FailureTitle id="vm-delete-error-title">VM 삭제에 실패했습니다</FailureTitle>
-        <FailureCopy>{deleteError}</FailureCopy>
-        <FailureCopy>· {vmRecord.name} · 이전 상태 유지</FailureCopy>
+        <DialogTitle id="vm-delete-error-title">VM 삭제에 실패했습니다</DialogTitle>
+        <Description>{deleteError}</Description>
+        <Description>· {vmRecord.name} · 이전 상태 유지</Description>
         <FailureActions>
           <Button variant="secondary" onClick={() => setDeleteError('')}>닫기</Button>
           <Button variant="secondary" onClick={() => navigate('/status')}>서비스 상태 보기</Button>

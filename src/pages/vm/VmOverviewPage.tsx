@@ -6,14 +6,15 @@ import { getDemoNetworkState, restoreDefaultPortForwards } from '../../entities/
 import { DemoVmExtensionDialog, useDemoVmExtension } from '../../features/vm-extension';
 import { getDemoTeam } from '../../entities/team/demo';
 import { isDemoFixtureMode, isDemoMode } from '../../shared/demo';
-import { configuredDemoSshTargets, sshCommandForSlot } from '../../entities/vm/model/demoSshSlots';
 import { Button } from '../../shared/ui/controls';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Actions, Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, DetailTabs, Facts, Grid2, Hint, InlineFact, MetricCard, MetricLabel, MetricValue, Row, Surface, SurfaceTitle } from './VmDemoPrimitives';
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { describeDemoVmTeamRoles, findDeletedDemoVm, formatKoreanDemoDate } from './vmDemoHelpers';
+import { font } from '../../shared/theme';
+import { Description, Description as PowerCopy, DialogTitle, DialogTitle as PowerTitle, PageTitle } from '../../shared/ui/typography';
 
 const Heading = styled.div`
   display: flex;
@@ -28,16 +29,10 @@ const Heading = styled.div`
   }
 `;
 
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
 const StatusLine = styled.p<{ $muted?: boolean }>`
   margin: 4px 0 0;
   color: ${({ theme, $muted }) => $muted ? theme.colors.muted : theme.colors.primary};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const KVPairs = styled.div`
@@ -67,7 +62,7 @@ const SSHLine = styled.code`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 `;
 
 const NumberLine = styled.div`
@@ -89,18 +84,6 @@ const PowerPanel = styled.div`
   padding: 24px;
 `;
 
-const PowerTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
-const PowerCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
 const PowerActionsRow = styled.div`
   display: flex;
   justify-content: flex-end;
@@ -113,18 +96,6 @@ const StateDialogPanel = styled.div`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-`;
-
-const StateDialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
-const StateDialogCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const StateDialogActions = styled.div`
@@ -371,15 +342,12 @@ export function VmOverviewPage() {
   }
 
   const sshPort = networkState?.ports.find(port => port.kind === 'ssh')?.external_port;
-  const sshTarget = isDemoFixtureMode() ? null : configuredDemoSshTargets()[vmRecord.sshSlot ?? -1];
-  const sshCommand = sshPort ? (isDemoFixtureMode()
-    ? `ssh ${vmRecord.sshUser}@ssh.gsmsv.site -p ${sshPort}`
-    : sshCommandForSlot(vmRecord.sshSlot, configuredDemoSshTargets())) : null;
+  const sshCommand = sshPort ? `ssh ${vmRecord.sshUser}@ssh.gsmsv.site -p ${sshPort}` : null;
 
   return <DemoShell activeItem="home" scopeLabel={vm.owner === 'team' ? `${vm.teamName ?? '팀'} · 일반 팀원` : '내 Resources'} teamScopeId={vm.owner === 'team' ? vm.teamId : undefined} userName={vm.owner === 'team' ? '윤채원' : '김지민'}>
     <DemoPage>
       <Breadcrumb>{vm.owner === 'team' ? 'GSM Connect / 팀 Resources' : '워크스페이스 / 내 Resources'}</Breadcrumb>
-      <Heading><div><Title>{title}</Title><StatusLine $muted={vm.owner === 'team'}>{subtitle}</StatusLine></div></Heading>
+      <Heading><div><PageTitle>{title}</PageTitle><StatusLine $muted={vm.owner === 'team'}>{subtitle}</StatusLine></div></Heading>
       <DetailTabs vmId={vm.id} active="개요" teamId={vm.teamId} networkVmGrn={vm.grn} actions={<>
         <Button variant="secondary" disabled={expired || vm.status === 'queued' || (!memberReadOnly && vm.status === 'running') || Boolean(powerOperation)} title={memberReadOnly ? '팀장 또는 DevOps만 전원을 제어할 수 있습니다.' : undefined} icon={<Octicon name="play" />} onClick={() => guardPower('시작', startVm)}>시작</Button>
         <Button variant="secondary" disabled={expired || vm.status === 'queued' || (!memberReadOnly && vm.status !== 'running') || Boolean(powerOperation)} title={memberReadOnly ? '팀장 또는 DevOps만 전원을 제어할 수 있습니다.' : undefined} icon={<Octicon name="stop" />} onClick={() => guardPower('정상 종료', () => beginPowerOperation('normal'))}>정상 종료</Button>
@@ -425,7 +393,7 @@ export function VmOverviewPage() {
       <Surface>
         <SurfaceTitle>SSH 접속 정보</SurfaceTitle>
         <KVPairs>
-          <InlineFact icon="person" label="SSH 계정" value={sshTarget?.user ?? vm.sshUser} action={sshCommand && <Button variant="ghost" icon={<Octicon name="copy" />} onClick={() => copy(sshTarget?.user ?? vm.sshUser, 'SSH 계정을')}>복사</Button>} />
+          <InlineFact icon="person" label="SSH 계정" value={vm.sshUser} action={sshCommand && <Button variant="ghost" icon={<Octicon name="copy" />} onClick={() => copy(vm.sshUser, 'SSH 계정을')}>복사</Button>} />
           <InlineFact icon="server" label="내부 IP" value={isDemoFixtureMode() ? vm.internalIp : '—'} action={isDemoFixtureMode() && <Button variant="ghost" icon={<Octicon name="copy" />} onClick={() => copy(vm.internalIp, '내부 IP를')}>복사</Button>} />
           <InlineFact icon="key" label="초기 비밀번호" value={passwordVisible ? (vm.password || '—') : '••••••••••••'} action={<Button variant="ghost" icon={<Octicon name={passwordVisible ? 'eye-closed' : 'eye'} />} onClick={() => setPasswordVisible(visible => !visible)}>{passwordVisible ? '숨기기' : '표시'}</Button>} />
         </KVPairs>
@@ -448,8 +416,8 @@ export function VmOverviewPage() {
     </DemoPage>
     {retryAt > 0 && <ModalSurface labelledBy="vm-power-retry-title" onDismiss={() => setRetryAt(0)}>
       <StateDialogPanel>
-        <StateDialogTitle id="vm-power-retry-title"><Octicon name="clock" size={24} /> 요청이 너무 많습니다</StateDialogTitle>
-        <StateDialogCopy>{retrySeconds > 0 ? retrySeconds + '초 뒤 다시 시도해 주세요.' : '이제 전원 작업을 다시 시도할 수 있습니다.'}</StateDialogCopy>
+        <DialogTitle id="vm-power-retry-title"><Octicon name="clock" size={24} /> 요청이 너무 많습니다</DialogTitle>
+        <Description>{retrySeconds > 0 ? retrySeconds + '초 뒤 다시 시도해 주세요.' : '이제 전원 작업을 다시 시도할 수 있습니다.'}</Description>
         <StateDialogActions><Button variant="secondary" disabled={retrySeconds > 0} onClick={() => setRetryAt(0)}>
           {retrySeconds > 0 ? retrySeconds + '초 후 다시 시도' : '확인'}
         </Button></StateDialogActions>
@@ -486,19 +454,19 @@ export function VmOverviewPage() {
     />}
     {permissionAction && <ModalSurface labelledBy="vm-permission-title" onDismiss={() => setPermissionAction(null)}>
       <StateDialogPanel>
-        <StateDialogTitle id="vm-permission-title"><Octicon name="lock" size={24} /> 팀장 또는 DevOps만 할 수 있습니다</StateDialogTitle>
-        <StateDialogCopy>{vmRecord.name}{permissionAction === '시작' ? '을(를) 시작하려면' : permissionAction === '정상 종료' ? '을(를) 정상 종료하려면' : permissionAction === '재시작' ? '를 재시작하려면' : '을(를) 강제로 정지하려면'} 팀장 또는 DevOps 역할이 필요합니다.</StateDialogCopy>
-        <StateDialogCopy>· 내 역할 · 일반 팀원</StateDialogCopy>
-        <StateDialogCopy>· {teamRoles.summary}</StateDialogCopy>
+        <DialogTitle id="vm-permission-title"><Octicon name="lock" size={24} /> 팀장 또는 DevOps만 할 수 있습니다</DialogTitle>
+        <Description>{vmRecord.name}{permissionAction === '시작' ? '을(를) 시작하려면' : permissionAction === '정상 종료' ? '을(를) 정상 종료하려면' : permissionAction === '재시작' ? '를 재시작하려면' : '을(를) 강제로 정지하려면'} 팀장 또는 DevOps 역할이 필요합니다.</Description>
+        <Description>· 내 역할 · 일반 팀원</Description>
+        <Description>· {teamRoles.summary}</Description>
         <StateDialogActions><Button variant="secondary" onClick={() => setPermissionAction(null)}>닫기</Button></StateDialogActions>
       </StateDialogPanel>
     </ModalSurface>}
     {extendedStopped && <ModalSurface labelledBy="vm-extended-stopped-title" onDismiss={() => setExtendedStopped(null)}>
       <StateDialogPanel>
-        <StateDialogTitle id="vm-extended-stopped-title"><Octicon name="check-circle" size={24} /> 연장했습니다 · VM은 정지 상태입니다</StateDialogTitle>
-        <StateDialogCopy>만료일이 {formatKoreanDemoDate(getDemoVmExpiryTime(extendedStopped.expiresAt))}으로 바뀌었{extendedStopped.recovered ? '고 삭제 예약은 취소됐습니다.' : '습니다.'}</StateDialogCopy>
-        <StateDialogCopy>· 전원은 자동으로 시작하지 않습니다.</StateDialogCopy>
-        {memberReadOnly && <StateDialogCopy>· 윤채원은 일반 팀원이므로 {teamRoles.contact}에게 시작을 요청하세요.</StateDialogCopy>}
+        <DialogTitle id="vm-extended-stopped-title"><Octicon name="check-circle" size={24} /> 연장했습니다 · VM은 정지 상태입니다</DialogTitle>
+        <Description>만료일이 {formatKoreanDemoDate(getDemoVmExpiryTime(extendedStopped.expiresAt))}으로 바뀌었{extendedStopped.recovered ? '고 삭제 예약은 취소됐습니다.' : '습니다.'}</Description>
+        <Description>· 전원은 자동으로 시작하지 않습니다.</Description>
+        {memberReadOnly && <Description>· 윤채원은 일반 팀원이므로 {teamRoles.contact}에게 시작을 요청하세요.</Description>}
         <StateDialogActions>
           <Button variant="secondary" disabled={memberReadOnly || vmRecord.status !== 'stopped'} icon={<Octicon name="play" />} onClick={() => { setExtendedStopped(null); startVm(); }}>VM 시작</Button>
           <Button variant="primary" onClick={() => setExtendedStopped(null)}>확인</Button>
@@ -508,8 +476,8 @@ export function VmOverviewPage() {
     </ModalSurface>}
     {cancelDialog === 'confirm' && <ModalSurface labelledBy="vm-create-cancel-title" onDismiss={() => setCancelDialog(null)}>
       <StateDialogPanel>
-        <StateDialogTitle id="vm-create-cancel-title">생성을 취소하시겠습니까?</StateDialogTitle>
-        <StateDialogCopy>{vmRecord.name} 생성 요청을 취소합니다. 입력한 이름과 사용 목적은 사라지고, 할당량이 바로 돌아옵니다.</StateDialogCopy>
+        <DialogTitle id="vm-create-cancel-title">생성을 취소하시겠습니까?</DialogTitle>
+        <Description>{vmRecord.name} 생성 요청을 취소합니다. 입력한 이름과 사용 목적은 사라지고, 할당량이 바로 돌아옵니다.</Description>
         <StateDialogActions>
           <Button variant="secondary" onClick={() => setCancelDialog(null)}>닫기</Button>
           <Button variant="danger" onClick={cancelCreateRequest}>생성 취소</Button>
@@ -518,8 +486,8 @@ export function VmOverviewPage() {
     </ModalSurface>}
     {cancelDialog === 'started' && <ModalSurface labelledBy="vm-create-started-title" onDismiss={() => setCancelDialog(null)}>
       <StateDialogPanel>
-        <StateDialogTitle id="vm-create-started-title">생성이 이미 시작됐습니다</StateDialogTitle>
-        <StateDialogCopy>지금은 취소할 수 없습니다. 생성이 끝난 뒤 VM을 삭제할 수 있습니다.</StateDialogCopy>
+        <DialogTitle id="vm-create-started-title">생성이 이미 시작됐습니다</DialogTitle>
+        <Description>지금은 취소할 수 없습니다. 생성이 끝난 뒤 VM을 삭제할 수 있습니다.</Description>
         <StateDialogActions><Button variant="primary" onClick={() => setCancelDialog(null)}>확인</Button></StateDialogActions>
       </StateDialogPanel>
     </ModalSurface>}

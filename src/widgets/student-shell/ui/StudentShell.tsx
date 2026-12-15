@@ -5,7 +5,7 @@ import { StudentSidebar, type StudentNavigationKey } from './StudentSidebar';
 import { StudentTopbar } from './StudentTopbar';
 import { getDemoProfile } from '../../../entities/profile';
 import { isDemoMode } from '../../../shared/demo';
-import { mobileNavigationMedia, useResponsiveNavigation } from '../../../shared/ui/controls/useResponsiveNavigation';
+import { mobileNavigationMedia, useResponsiveNavigation } from '../../../shared/ui/controls';
 import { UnsavedChangesDialog } from '../../../shared/ui/feedback';
 
 const Layout = styled.div`

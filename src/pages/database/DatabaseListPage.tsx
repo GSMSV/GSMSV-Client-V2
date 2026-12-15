@@ -10,40 +10,16 @@ import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout/ResourceListLayout';
+import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
+import { font } from '../../shared/theme';
+import { Breadcrumb, Description as Metadata, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const HeadingGroup = styled.section`
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: 100%;
-`;
-
-const TitleBlock = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const FlexibleUsageCard = styled(UsageCard)`
@@ -57,12 +33,6 @@ const Section = styled.section`
   flex-direction: column;
   gap: 16px;
   width: 100%;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const DatabaseCard = styled.article`
@@ -101,7 +71,7 @@ const DatabaseName = styled.h3`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -110,13 +80,7 @@ const DatabaseDescription = styled.p`
   min-height: 22px;
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
-const Metadata = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const CardFooter = styled.div`
@@ -130,7 +94,7 @@ const CardFooter = styled.div`
 const Expiry = styled.span`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -141,7 +105,7 @@ const StatusText = styled.span<{ $tone: 'primary' | 'warning' | 'danger' | 'neut
     $tone === 'primary' ? theme.colors.primary :
     $tone === 'warning' ? theme.colors.warning :
     $tone === 'danger' ? theme.colors.danger : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const SummaryLoading = styled(LoadingCard)`
@@ -182,7 +146,7 @@ const ScopeError = styled.p`
   gap: 8px;
   margin: 0;
   color: ${({ theme }) => theme.colors.warning};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const BannerDescription = styled.span`
@@ -442,10 +406,10 @@ export default function DatabaseListPage() {
         <Breadcrumb>Database</Breadcrumb>
         <HeadingGroup>
           <ResourceListHeading>
-            <TitleBlock>
-              <Title>Database</Title>
-              <Description>VM에 설치하지 않고 발급받아 쓰는 데이터베이스입니다.</Description>
-            </TitleBlock>
+            <TitleGroup>
+              <PageTitle>Database</PageTitle>
+              <Lead>VM에 설치하지 않고 발급받아 쓰는 데이터베이스입니다.</Lead>
+            </TitleGroup>
             {isTeamScope ? (
               <DatabaseActions>
                 {demoMode && teamId && (currentTeam.value?.my_role === 'leader' || currentTeam.value?.my_role === 'devops') && (

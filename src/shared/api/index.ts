@@ -1,1 +1,10 @@
-export { ApiRequestError, requestBlob, requestJson, requestNoContent, type ApiErrorPayload } from './requestJson';
+export {
+  ApiRequestError,
+  getApiOrigin,
+  getApiUrl,
+  requestBlob,
+  requestJson,
+  requestNoContent,
+  type ApiErrorPayload,
+  type ApiRequestInit,
+} from './requestJson';

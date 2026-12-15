@@ -7,6 +7,7 @@ import {
 import type { AppOwner, AppListItem } from "./types";
 import { getDemoTeam } from "../../team/demo";
 import { getDemoDatabaseState, saveDemoDatabaseState } from "../../database/demo";
+import { createId } from '../../../shared/lib';
 
 export interface DemoAppVariable {
   key: string;
@@ -433,7 +434,7 @@ interface DemoAppInput {
 function newDemoService(input: DemoServiceInput): DemoManagedService {
   return {
     ...input,
-    id: `service-${crypto.randomUUID()}`,
+    id: `service-${createId()}`,
     environment: "production",
     status: input.type === "크론" ? "잠듦" : "실행 중",
     paused: false,
@@ -460,7 +461,7 @@ export function addDemoApp(input: DemoAppInput): string | undefined {
   const quota = getDemoAppQuota(app.owner);
   if (!canManageDemoApp({ owner: app.owner }) || quota.count >= quota.limit || service.memoryMb > quota.freeMemory ||
     (service.type === "웹" && !isDemoAppSubdomainAvailable(service.subdomain))) return undefined;
-  const id = `demo-${crypto.randomUUID()}`;
+  const id = `demo-${createId()}`;
   const createdAtMs = Date.now();
   const expiresAtMs = createdAtMs + 7 * day;
   apps.unshift({

@@ -1,5 +1,6 @@
 import { redirect, type LoaderFunctionArgs } from 'react-router';
 import { saveSessionUser } from '../../../entities/session';
+import { getSafeRedirect } from '../../../shared/lib';
 import { exchangeLoginCode, LoginExchangeFailure } from '../../../features/auth/exchange-code/api/exchangeLoginCode';
 
 export async function loginCallbackLoader({ request }: LoaderFunctionArgs) {
@@ -21,12 +22,4 @@ export async function loginCallbackLoader({ request }: LoaderFunctionArgs) {
 
     return redirect(`/login?error=${errorCode}`);
   }
-}
-
-function getSafeRedirect(path: string): string {
-  if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) {
-    return '/';
-  }
-
-  return path;
 }

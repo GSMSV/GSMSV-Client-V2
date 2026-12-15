@@ -5,9 +5,11 @@ import { getSessionUser } from '../../entities/session';
 import type { DemoTeamInvitationPreview } from '../../entities/team/demo';
 import { AccountDialog } from '../../features/settings/demo-account/ui/AccountDialog';
 import { acceptInvitation, getInvitationAcceptanceError } from '../../features/team/accept-invitation';
+import { getApiUrl } from '../../shared/api';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
+import { font } from '../../shared/theme';
 
 const Screen = styled.main`
   display: flex;
@@ -349,7 +351,7 @@ const LoginLink = styled.a`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.raised};
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
   text-decoration: none;
 
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
@@ -555,7 +557,6 @@ function formatExpiry(value: string) {
 }
 
 function invitationLoginUrl() {
-  const apiOrigin = import.meta.env.VITE_API_ORIGIN?.replace(/\/+$/, '') ?? '';
   const authorizeParams = new URLSearchParams({ redirect: '/' });
-  return `${apiOrigin}/api/v2/auth/datagsm/authorize?${authorizeParams}`;
+  return getApiUrl(`/api/v2/auth/datagsm/authorize?${authorizeParams}`);
 }

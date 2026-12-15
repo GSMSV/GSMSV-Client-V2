@@ -1,3 +1,4 @@
+import { isSessionUser } from '../../../../entities/session';
 import { ApiRequestError, requestJson } from '../../../../shared/api';
 
 export interface LoginExchangeResponse {
@@ -6,7 +7,14 @@ export interface LoginExchangeResponse {
     name: string;
     role: 'user' | 'admin';
   };
-  redirect: string;
+  /** 서버가 빼먹으면 `/`로 본다. */
+  redirect?: string;
+}
+
+function parseLoginExchange(value: unknown): LoginExchangeResponse {
+  const body = value as Partial<LoginExchangeResponse> | null;
+  if (!body || !isSessionUser(body.user)) throw new TypeError('Invalid token-exchange response');
+  return { user: body.user, redirect: typeof body.redirect === 'string' ? body.redirect : undefined };
 }
 
 export type LoginExchangeFailureKind = 'expired' | 'failed';
@@ -24,7 +32,7 @@ export async function exchangeLoginCode(code: string): Promise<LoginExchangeResp
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code }),
-    });
+    }, parseLoginExchange);
   } catch (error) {
     throw new LoginExchangeFailure(
       error instanceof ApiRequestError && error.status === 410 ? 'expired' : 'failed',

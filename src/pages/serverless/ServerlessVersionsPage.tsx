@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import styled from 'styled-components';
 import { Button, NavigationItem } from '../../shared/ui/controls';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
+import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Description as RollbackDialogCopy, DialogTitle, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessVersionTab = '코드' | '버전' | 'Trigger' | '환경변수' | '테스트' | 'Logs';
 
@@ -30,27 +33,6 @@ const RollbackButton = styled(Button)`
 
 const tabs: ServerlessVersionTab[] = ['코드', '버전', 'Trigger', '환경변수', '테스트', 'Logs'];
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
@@ -58,26 +40,13 @@ const Heading = styled.header`
   align-items: flex-end;
 `;
 
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
 const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const Tabs = styled.nav`
@@ -113,12 +82,6 @@ const Surface = styled.section`
   @media (max-width: 600px) { padding: 16px; }
 `;
 
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
 const Count = styled.span`
   color: ${({ theme }) => theme.colors.primary};
 `;
@@ -149,7 +112,7 @@ const HeaderCell = styled.div`
   min-width: 0;
   padding: 12px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Cell = styled.div<{ $muted?: boolean }>`
@@ -159,7 +122,7 @@ const Cell = styled.div<{ $muted?: boolean }>`
   gap: 8px;
   padding: 12px;
   color: ${({ theme, $muted }) => $muted ? theme.colors.muted : theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Summary = styled.div`
@@ -178,7 +141,7 @@ const SummaryTitle = styled.p`
 const SummaryDescription = styled.p`
   width: 100%;
   margin: 0;
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const RollbackDialogContent = styled.div`
@@ -188,18 +151,6 @@ const RollbackDialogContent = styled.div`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-`;
-
-const RollbackDialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
-const RollbackDialogCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const RollbackDialogActions = styled.footer`
@@ -220,12 +171,12 @@ export function ServerlessVersionsPage({
   const nextVersion = Math.max(0, ...versions.map(version => Number(version.id) || 0)) + 1;
 
   return (
-    <Page data-node-id="593:6260">
+    <PageContainer data-node-id="593:6260">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title title={functionName}>{functionName}</Title>
-          <Description>{description}</Description>
+          <Lead>{description}</Lead>
         </TitleGroup>
       </Heading>
 
@@ -277,7 +228,7 @@ export function ServerlessVersionsPage({
       </Summary>
       {rollbackVersion && <ModalSurface labelledBy="serverless-rollback-title" onDismiss={() => setRollbackVersionId(null)}>
         <RollbackDialogContent>
-          <RollbackDialogTitle id="serverless-rollback-title">{rollbackVersion.label}로 되돌리시겠습니까?</RollbackDialogTitle>
+          <DialogTitle id="serverless-rollback-title">{rollbackVersion.label}로 되돌리시겠습니까?</DialogTitle>
           <RollbackDialogCopy>
             · {rollbackVersion.label}의 코드·Runtime·실행 제한으로 새 버전 {nextVersion}을 만듭니다.
             <br />· 환경변수·Trigger·DB 연결은 그대로입니다.
@@ -288,6 +239,6 @@ export function ServerlessVersionsPage({
           </RollbackDialogActions>
         </RollbackDialogContent>
       </ModalSurface>}
-    </Page>
+    </PageContainer>
   );
 }

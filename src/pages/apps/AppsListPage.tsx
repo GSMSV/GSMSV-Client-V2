@@ -10,40 +10,16 @@ import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout/ResourceListLayout';
+import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
+import { font } from '../../shared/theme';
+import { Breadcrumb, Description, Description as DialogCopy, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const HeadingGroup = styled.section`
   display: flex;
   width: 100%;
   flex-direction: column;
   gap: 8px;
-`;
-
-const TitleBlock = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const FlexibleUsageCard = styled(UsageCard)`
@@ -74,12 +50,6 @@ const Section = styled.section`
   gap: 16px;
 `;
 
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
 const EmptySurface = styled.div`
   display: flex;
   min-height: 180px;
@@ -96,7 +66,7 @@ const EmptySurface = styled.div`
 
 const EmptyTitle = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const QuotaCaption = styled.span`
@@ -136,13 +106,7 @@ const DialogTitle = styled.h2`
   flex: 1;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
-const DialogCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const DialogActions = styled.div`
@@ -325,10 +289,10 @@ export default function AppsListPage() {
         <Breadcrumb>Apps</Breadcrumb>
         <HeadingGroup>
           <ResourceListHeading>
-            <TitleBlock>
-              <Title>Apps</Title>
+            <TitleGroup>
+              <PageTitle>Apps</PageTitle>
               <Description>GitHub 저장소를 연결하면 빌드해서 띄워 주는 웹 앱입니다.</Description>
-            </TitleBlock>
+            </TitleGroup>
             <Button variant="primary" icon={<Octicon name="plus" size={16} />} onClick={openCreateApp}>새 앱</Button>
           </ResourceListHeading>
         </HeadingGroup>

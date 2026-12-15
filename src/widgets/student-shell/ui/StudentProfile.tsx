@@ -5,9 +5,11 @@ import { clearSessionUser, getSessionUser } from '../../../entities/session';
 import { signOutDemoProfile } from '../../../entities/profile';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../../entities/team';
 import { isDemoMode } from '../../../shared/demo';
-import { logout } from '../../../features/auth/logout/api/logout';
+import { logout } from '../../../features/auth/logout';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
+import { font } from '../../../shared/theme';
+import { Caption } from '../../../shared/ui/typography';
 
 const Profile = styled.div`
   position: relative;
@@ -66,14 +68,14 @@ const Heading = styled(Row)`
 
 const Title = styled.h2`
   margin: 0;
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const Copy = styled.p`
   flex: 0 0 auto;
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Detail = styled.div`
@@ -86,12 +88,6 @@ const Detail = styled.div`
 
 const Label = styled(Copy)`
   color: ${({ theme }) => theme.colors.text};
-`;
-
-const Caption = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
 `;
 
 const ErrorText = styled(Caption)`

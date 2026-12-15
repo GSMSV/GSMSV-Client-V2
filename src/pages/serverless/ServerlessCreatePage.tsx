@@ -5,6 +5,9 @@ import { Banner, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { isDemoFixtureMode } from '../../shared/demo';
 import { ServerlessStateCard, StateCopy, StateField, StateFieldError, StateFieldLabel, StateFieldValue } from './ServerlessStateCard';
+import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Caption, Lead, PageTitle, SectionTitle, SectionTitle as CardTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessRuntime = 'javascript' | 'typescript' | 'python';
 
@@ -56,27 +59,6 @@ const starterCode: Record<ServerlessRuntime, string> = {
     return {"message": f"{greeting}, {name}!"}`,
 };
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.div`
   display: flex;
   width: 100%;
@@ -88,25 +70,6 @@ const Heading = styled.div`
     align-items: flex-start;
     flex-direction: column;
   }
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const Actions = styled.div`
@@ -135,12 +98,6 @@ const Card = styled.section`
   @media (max-width: 600px) { padding: 16px; }
 `;
 
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
 const FieldGroup = styled.div`
   display: flex;
   width: 100%;
@@ -150,7 +107,7 @@ const FieldGroup = styled.div`
 
 const FieldLabel = styled.label`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Control = styled.div`
@@ -173,7 +130,7 @@ const Control = styled.div`
   [role='radio'] {
     border-radius: ${({ theme }) => theme.radii.base}px;
     color: ${({ theme }) => theme.colors.muted};
-    font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+    ${font('button')}
   }
 
   [role='radio'][aria-checked='true'] {
@@ -192,21 +149,15 @@ const TextInput = styled.input`
   outline: none;
   background: ${({ theme }) => theme.colors.field};
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: -2px; }
-`;
-
-const Help = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
 `;
 
 const FormError = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const EditorCard = styled(Card)`
@@ -220,12 +171,6 @@ const EditorHeading = styled.div`
   color: ${({ theme }) => theme.colors.primary};
 `;
 
-const EditorTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
 const CodeEditor = styled.div`
   display: grid;
   min-height: 180px;
@@ -234,7 +179,7 @@ const CodeEditor = styled.div`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 
   > textarea { min-width: 0; }
 `;
@@ -320,14 +265,14 @@ export default function ServerlessCreatePage({ onCancel, onCreate, existingNames
   };
 
   return (
-    <Page data-node-id="52:3315">
+    <PageContainer data-node-id="52:3315">
       <Breadcrumb>Serverless</Breadcrumb>
       <form onSubmit={handleSubmit}>
         <FormContent>
           <Heading>
             <TitleGroup>
-              <Title>새 함수 만들기</Title>
-              <Subtitle>코드를 작성하면 다음 단계에서 실행 방법을 연결할 수 있습니다.</Subtitle>
+              <PageTitle>새 함수 만들기</PageTitle>
+              <Lead>코드를 작성하면 다음 단계에서 실행 방법을 연결할 수 있습니다.</Lead>
             </TitleGroup>
             <Actions>
               <Button variant="secondary" icon={<Octicon name="x" size={16} />} disabled={isCreating} onClick={onCancel}>취소</Button>
@@ -403,13 +348,13 @@ export default function ServerlessCreatePage({ onCancel, onCreate, existingNames
           <EditorCard>
             <EditorHeading>
               <Octicon name="code" size={16} aria-hidden="true" />
-              <EditorTitle>시작 코드</EditorTitle>
+              <SectionTitle>시작 코드</SectionTitle>
             </EditorHeading>
             <CodeEditor>
               <LineNumbers aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')}</LineNumbers>
               <CodeInput aria-label="시작 코드" spellCheck={false} value={code} onChange={(event) => setCode(event.currentTarget.value)} />
             </CodeEditor>
-            <Help>console 출력은 실행 Log에서 확인할 수 있습니다.</Help>
+            <Caption>console 출력은 실행 Log에서 확인할 수 있습니다.</Caption>
           </EditorCard>
         </FormContent>
       </form>
@@ -445,7 +390,7 @@ export default function ServerlessCreatePage({ onCancel, onCreate, existingNames
           </StateField>}
         </ServerlessStateCard>
       </ModalSurface>}
-    </Page>
+    </PageContainer>
   );
 }
 

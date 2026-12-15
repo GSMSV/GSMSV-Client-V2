@@ -8,6 +8,8 @@ import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { font } from '../../shared/theme';
+import { Caption, Lead, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -22,28 +24,10 @@ const Page = styled.div`
   }
 `;
 
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const TitleBlock = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
-const Intro = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const TopicBar = styled.nav`
@@ -68,7 +52,7 @@ const Topic = styled.button<{ $active?: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   text-decoration: none;
   &:hover { background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : theme.colors.overlayHover}; }
 `;
@@ -107,13 +91,13 @@ const BannerCopy = styled.div`
 
 const BannerTitle = styled.strong`
   color: ${({ theme }) => theme.colors.primary};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const BannerDescription = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Card = styled.section`
@@ -124,12 +108,6 @@ const Card = styled.section`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
   scroll-margin-top: 24px;
-`;
-
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const Steps = styled.ol`
@@ -164,7 +142,7 @@ const StepCopy = styled.div`
   flex-direction: column;
   gap: 4px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   strong { color: ${({ theme }) => theme.colors.text}; font-weight: 500; }
 `;
 
@@ -185,7 +163,7 @@ const FaqQuestion = styled.summary`
   justify-content: space-between;
   gap: 16px;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   cursor: pointer;
   list-style: none;
   &::-webkit-details-marker { display: none; }
@@ -197,7 +175,7 @@ const FaqQuestion = styled.summary`
 const FaqAnswer = styled.p`
   margin: 0 32px 10px 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const FeedbackBody = styled.div`
@@ -218,12 +196,12 @@ const FeedbackCopy = styled.div`
 
 const FeedbackLabel = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const FeedbackText = styled.span`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const FeedbackActions = styled.div`
@@ -236,7 +214,7 @@ const FeedbackActions = styled.div`
 const FeedbackMessage = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
@@ -417,10 +395,10 @@ export default function AuthenticatedDocsPage() {
       onOpenNotifications={() => undefined}
     >
       <Page>
-        <Breadcrumb>Docs</Breadcrumb>
+        <Caption>Docs</Caption>
         <TitleBlock>
-          <Title>Docs</Title>
-          <Intro>처음 만드는 VM부터 SSH 접속까지, 필요한 내용을 찾아보세요.</Intro>
+          <PageTitle>Docs</PageTitle>
+          <Lead>처음 만드는 VM부터 SSH 접속까지, 필요한 내용을 찾아보세요.</Lead>
         </TitleBlock>
         <TopicBar aria-label="Docs 주제">
           {docsTopics.map(item => <Topic
@@ -449,7 +427,7 @@ export default function AuthenticatedDocsPage() {
         </InfoBanner>
 
         <Card aria-labelledby="topic-steps-title">
-          <CardTitle id="topic-steps-title">{topic.stepsTitle}</CardTitle>
+          <SectionTitle id="topic-steps-title">{topic.stepsTitle}</SectionTitle>
           <Steps>
             {topic.steps.map(step => <Step key={step.title}>
               <StepIcon><Octicon name={step.icon} size={20} aria-hidden="true" /></StepIcon>
@@ -459,7 +437,7 @@ export default function AuthenticatedDocsPage() {
         </Card>
 
         <Card id="faq" aria-labelledby="faq-title">
-          <CardTitle id="faq-title">자주 묻는 질문</CardTitle>
+          <SectionTitle id="faq-title">자주 묻는 질문</SectionTitle>
           <FaqList>
             <FaqItem open>
               <FaqQuestion>SSH 연결이 되지 않습니다<Octicon name="chevron-down" size={16} aria-hidden="true" /></FaqQuestion>
@@ -473,7 +451,7 @@ export default function AuthenticatedDocsPage() {
         </Card>
 
         <Card aria-labelledby="feedback-title">
-          <CardTitle id="feedback-title">문제가 해결됐습니까?</CardTitle>
+          <SectionTitle id="feedback-title">문제가 해결됐습니까?</SectionTitle>
           <FeedbackBody>
             <Octicon name="question" size={16} aria-hidden="true" />
             <FeedbackCopy>

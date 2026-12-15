@@ -10,6 +10,8 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
+import { font } from '../../shared/theme';
+import { Breadcrumb, DialogTitle, SectionTitle } from '../../shared/ui/typography';
 
 type DemoCreateModules = {
   profile: typeof import('../../entities/profile');
@@ -31,18 +33,11 @@ const Page = styled.div`
   @media (max-width: 760px) { padding: 24px 16px; }
 `;
 
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Heading = styled.h1`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
 `;
 
 const StepRow = styled.div`
@@ -107,12 +102,6 @@ const Card = styled.section`
   background: ${({ theme }) => theme.colors.surface};
 `;
 
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
 const AccountRow = styled.div`
   display: flex;
   min-height: 42px;
@@ -132,12 +121,12 @@ const AccountText = styled.div`
 
 const Caption = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Body = styled.span`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const IconSlot = styled.span`
@@ -179,18 +168,12 @@ const Dialog = styled.section`
   box-shadow: 0 16px 48px #0005;
 `;
 
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
 const DialogCopy = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const DialogActions = styled.div`
@@ -210,7 +193,7 @@ const SourceUnavailable = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.raised};
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 type DialogKind = 'unsupported-source' | 'github-disconnected' | 'repository-inaccessible' | 'quota' | null;
@@ -381,7 +364,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
           <DemoCreateFormState step="source" onRetry={demoLoadError ? retryDemoLoad : undefined} />
         ) : <>
           <Card>
-            <CardTitle>소스</CardTitle>
+            <SectionTitle>소스</SectionTitle>
             <Segmented role="group" aria-label="코드 소스 선택">
               {(Object.keys(sourceTypeLabels) as AppSourceType[]).map(type => (
                 <Segment key={type} type="button" $selected={form.sourceType === type} aria-pressed={form.sourceType === type} disabled={demoMode && !demoReady} onClick={() => {
@@ -399,7 +382,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
           </Card>
 
           <Card>
-            <CardTitle>{sourceTypeLabels[form.sourceType]}</CardTitle>
+            <SectionTitle>{sourceTypeLabels[form.sourceType]}</SectionTitle>
             {form.sourceType === 'github' ? <>
               <AccountRow>
                 <IconSlot aria-hidden="true"><Octicon name="link" size={16} /></IconSlot>
@@ -486,7 +469,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
           </Card>
 
           {form.sourceType === 'github' && <Card>
-            <CardTitle>기본 정보</CardTitle>
+            <SectionTitle>기본 정보</SectionTitle>
             <TextField
               label="앱 이름"
               value={form.name}

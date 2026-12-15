@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { isDemoFixtureMode, isDemoMode, readDemoState, resetDemoState, writeDemoState } from './demoMode';
+import { isDemoFixtureMode, isDemoMode, isDemoStateKey, readDemoState, resetDemoState, writeDemoState } from './demoMode';
 
 class MemoryStorage {
   private data = new Map<string, string>();
@@ -52,5 +52,16 @@ describe('demo workspace mode', () => {
     visit('?demo=1', storage);
     resetDemoState();
     expect(readDemoState('vms', [] as string[])).toEqual([]);
+  });
+});
+
+describe('isDemoStateKey', () => {
+  it('matches both workspace and fixture storage keys', () => {
+    expect(isDemoStateKey('gsmsv.demo.state.v2.profile', 'profile')).toBe(true);
+    expect(isDemoStateKey('gsmsv.demo.state.v1.profile', 'profile')).toBe(true);
+    expect(isDemoStateKey('gsmsv.demo.state.v2.vms')).toBe(true);
+    expect(isDemoStateKey('gsmsv.demo.state.v2.vms', 'profile')).toBe(false);
+    expect(isDemoStateKey('gsmsv.session.user')).toBe(false);
+    expect(isDemoStateKey(null)).toBe(false);
   });
 });

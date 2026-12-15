@@ -11,6 +11,9 @@ import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard } from '../../share
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
+import { font } from '../../shared/theme';
+import { createId } from '../../shared/lib';
+import { Description, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex; width: 100%; max-width: 1224px; flex-direction: column; gap: 24px; padding: 40px;
@@ -18,39 +21,26 @@ const Page = styled.div`
 `;
 const Breadcrumb = styled.button`
   width: fit-content; padding: 0; border: 0; background: transparent; color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
   cursor: pointer;
   &:hover { color: ${({ theme }) => theme.colors.text}; }
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 3px; }
 `;
 const HeadingGroup = styled.section`display: flex; flex-direction: column; gap: 8px; width: 100%;`;
 const HeadingRow = styled.div`display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; width: 100%;`;
-const TitleBlock = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
-const Title = styled.h1`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-const Subtitle = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
 const Section = styled.section`display: flex; width: 100%; flex-direction: column; gap: 16px;`;
 const BackupCard = styled.section`display: flex; width: 100%; min-height: 416px; flex-direction: column; gap: 16px; padding: 24px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};`;
 const BackupError = styled(ErrorCard)`width: 100%; height: 416px; background: ${({ theme }) => theme.colors.surface};`;
-const CardHeading = styled.h2`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
 const Accent = styled.span`color: ${({ theme }) => theme.colors.primary};`;
 const TableScroll = styled.div`width: 100%; max-height: 310px; overflow: auto;`;
 const Table = styled.table`
   width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed;
-  th { position: sticky; top: 0; z-index: 1; height: 42px; padding: 12px; background: ${({ theme }) => theme.colors.raised}; color: ${({ theme }) => theme.colors.muted}; text-align: left; font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif; }
+  th { position: sticky; top: 0; z-index: 1; height: 42px; padding: 12px; background: ${({ theme }) => theme.colors.raised}; color: ${({ theme }) => theme.colors.muted}; text-align: left; ${font('label')} }
   th:first-child { width: 200px; border-radius: ${({ theme }) => theme.radii.base}px 0 0 ${({ theme }) => theme.radii.base}px; }
   th:nth-child(2) { width: 34.3%; }
   th:nth-child(3) { width: 200px; }
   th:last-child { width: 320px; border-radius: 0 ${({ theme }) => theme.radii.base}px ${({ theme }) => theme.radii.base}px 0; }
-  td { height: 66px; padding: 12px; border-bottom: 1px solid ${({ theme }) => theme.colors.border}; color: ${({ theme }) => theme.colors.text}; vertical-align: middle; font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif; }
+  td { height: 66px; padding: 12px; border-bottom: 1px solid ${({ theme }) => theme.colors.border}; color: ${({ theme }) => theme.colors.text}; vertical-align: middle; ${font('bodySmall')} }
   tbody tr:hover { background: ${({ theme }) => theme.colors.overlayHover}; }
   td:nth-child(2) { color: ${({ theme }) => theme.colors.muted}; }
 `;
@@ -60,11 +50,7 @@ const EmptyState = styled.div`display: grid; min-height: 330px; flex: 1; place-i
 const NoticeCopy = styled.div`display: flex; flex-direction: column; gap: 8px; width: 100%;`;
 const NoticeTitle = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
-`;
-const NoticeDescription = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('button')}
 `;
 const RestoreOverlay = styled.div`
   position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px;
@@ -74,11 +60,11 @@ const DialogWrap = styled.div`width: min(480px, 100%); & > section { width: 100%
 const ModalItems = styled.div`display: flex; flex-direction: column; gap: 4px;`;
 const RestoreError = styled.span`
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const OperationDetails = styled.div`
   display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};
-  color: ${({ theme }) => theme.colors.muted}; font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  color: ${({ theme }) => theme.colors.muted}; ${font('bodySmall')}
 `;
 const ScreenReaderOnly = styled.span`
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
@@ -99,7 +85,6 @@ function monthDayTime(value: string) {
   return `${parts.month}월 ${parts.day}일 ${parts.hour}:${parts.minute}`;
 }
 function fileSize(value: number) {
-  if (value < 1) return `${new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(Math.max(0.1, value * 1024))} KB`;
   return value >= 100 ? `${new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(Math.round(value / 1024 * 10) / 10)} GB` : `${new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(value)} MB`;
 }
 function backupKind(kind: DatabaseBackup['kind']) { return kind === 'pre_restore' ? '복원 직전' : '매일 자동'; }
@@ -129,10 +114,6 @@ export default function DatabaseBackupsPage() {
         return;
       }
       const demo = await import('../../entities/database/demo');
-      if (signal.aborted) return;
-      // 오늘 백업이 없으면 실제 Database 파일 사본으로 '매일 자동' 백업을 남긴다.
-      const found = demo.getDemoDatabase(databaseGrn);
-      if (found) await demo.ensureDemoDailyBackup(found.grn).catch(() => false);
       if (signal.aborted) return;
       const value = demo.getDemoDatabase(databaseGrn);
       setDetail(value ? { value, loading: false, error: false } : { value: null, loading: false, error: true });
@@ -232,7 +213,11 @@ export default function DatabaseBackupsPage() {
     setFailedDownloadBackup(null);
     try {
       const blob = isDemoMode()
-        ? await import('../../entities/database/demo').then(demo => demo.downloadDemoDatabaseBackup(databaseGrn, backup.id))
+        ? await new Response(
+          new Blob([`-- Local demo backup: ${backup.id}\n-- Database: ${detail.value?.name ?? databaseGrn}\nSELECT 1;\n`])
+            .stream()
+            .pipeThrough(new CompressionStream('gzip')),
+        ).arrayBuffer().then(bytes => new Blob([bytes], { type: 'application/gzip' }))
         : await downloadDatabaseBackup(databaseGrn, backup.id);
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
@@ -255,12 +240,19 @@ export default function DatabaseBackupsPage() {
       let result: RestoreDatabaseBackupResponse;
       if (isDemoMode()) {
         const demo = await import('../../entities/database/demo');
-        // 복원 직전 사본을 남기고 선택한 백업 사본으로 Database 파일을 실제로 바꾼다.
-        const restored = await demo.restoreDemoDatabaseBackup(databaseGrn, selectedBackup.id);
+        const preRestoreId = `pre-restore-${createId()}`;
+        const savedPreRestoreBackup = demo.addDemoPreRestoreBackup(databaseGrn, {
+          id: preRestoreId,
+          kind: 'pre_restore',
+          created_at: new Date().toISOString(),
+          size_mb: detail.value.storage.used_gb * 1024,
+          expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+        });
+        if (!savedPreRestoreBackup) throw new Error('Pre-restore backup could not be saved');
         result = {
-          operation: { id: `demo-op-${crypto.randomUUID()}`, type: 'restore', status: 'succeeded' },
+          operation: { id: `demo-op-${createId()}`, type: 'restore', status: 'queued' },
           resource: { grn: detail.value.grn },
-          pre_restore_backup: { id: restored.preRestoreBackup.id },
+          pre_restore_backup: { id: preRestoreId },
         };
         setBackups(current => current.value
           ? { ...current, value: demo.getDemoDatabaseBackups(databaseGrn) }
@@ -292,7 +284,7 @@ export default function DatabaseBackupsPage() {
         {detail.loading && !detail.value ? <LoadingCard width="100%" height={416} /> : detail.error || !detail.value ? (
           <BackupError onRetry={() => setRetryKey(value => value + 1)} />
         ) : <>
-          <HeadingGroup><HeadingRow><TitleBlock><Title>{detail.value.name}</Title><Subtitle>{detail.value.engine === 'mysql' ? 'MySQL' : 'PostgreSQL'} · {detail.value.isolation === 'shared' ? '공유형' : '전용형'}</Subtitle></TitleBlock></HeadingRow></HeadingGroup>
+          <HeadingGroup><HeadingRow><TitleGroup><PageTitle>{detail.value.name}</PageTitle><Lead>{detail.value.engine === 'mysql' ? 'MySQL' : 'PostgreSQL'} · {detail.value.isolation === 'shared' ? '공유형' : '전용형'}</Lead></TitleGroup></HeadingRow></HeadingGroup>
           <Tabs aria-label="Database 상세 메뉴">
             <Tab type="button" onClick={() => navigate(`/databases/${encodeURIComponent(detail.value!.grn)}`)}>접속 정보</Tab>
             {(!isDemoMode() || detail.value.isolation === 'shared') && <Tab
@@ -310,7 +302,7 @@ export default function DatabaseBackupsPage() {
           <Section>
             {backups.loading ? <LoadingCard width="100%" height={416} /> : backups.error || !backups.value ? <BackupError onRetry={() => setRetryKey(value => value + 1)} /> : (
               <BackupCard>
-                <CardHeading>백업 · <Accent>{backups.value.length}개</Accent></CardHeading>
+                <SectionTitle>백업 · <Accent>{backups.value.length}개</Accent></SectionTitle>
                 {failedDownloadBackup && <ErrorCard size="compact" onRetry={() => void download(failedDownloadBackup)} />}
                 {backupTable ? <TableScroll><Table aria-label="Database 백업 목록"><thead><tr><th scope="col">종류</th><th scope="col">만든 시각</th><th scope="col">크기</th><th scope="col">관리</th></tr></thead>
                   <tbody>{sortedBackups.map(backup => <tr key={backup.id}>
@@ -324,8 +316,8 @@ export default function DatabaseBackupsPage() {
               </BackupCard>
             )}
           </Section>
-          {restoreOperation && <OperationDetails role="status"><strong>{restoreOperation.operation.status === 'succeeded' ? '복원했습니다' : '복원을 시작했습니다'}</strong><span>상태: {restoreOperation.operation.status} · 작업 ID: {restoreOperation.operation.id}</span><span>복원 전 백업: {restoreOperation.pre_restore_backup.id}</span>{restoreOperation.operation.status !== 'succeeded' && <span>완료 여부는 서버 작업 상태에서 확인할 수 있습니다.</span>}</OperationDetails>}
-          <NoticeCopy><NoticeTitle>삭제한 Database의 백업도 7일 동안 남습니다</NoticeTitle><NoticeDescription>그 안에 문의를 남기면 관리자가 되살려 드립니다. 7일이 지나면 백업도 지워집니다.</NoticeDescription></NoticeCopy>
+          {restoreOperation && <OperationDetails role="status"><strong>복원을 시작했습니다</strong><span>상태: {restoreOperation.operation.status} · 작업 ID: {restoreOperation.operation.id}</span><span>복원 전 백업: {restoreOperation.pre_restore_backup.id}</span><span>완료 여부는 서버 작업 상태에서 확인할 수 있습니다.</span></OperationDetails>}
+          <NoticeCopy><NoticeTitle>삭제한 Database의 백업도 7일 동안 남습니다</NoticeTitle><Description>그 안에 문의를 남기면 관리자가 되살려 드립니다. 7일이 지나면 백업도 지워집니다.</Description></NoticeCopy>
         </>}
       </Page>
       {selectedBackup && detail.value && <RestoreOverlay onMouseDown={event => { if (event.target === event.currentTarget && !restoring) setSelectedBackup(null); }}>

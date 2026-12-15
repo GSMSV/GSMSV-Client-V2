@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Octicon, type OcticonName } from '../../../shared/ui/icons';
+import { font } from '../../../shared/theme';
+import { DialogTitle } from '../../../shared/ui/typography';
 
 export type StatePanelTone = 'primary' | 'warning' | 'danger' | 'neutral';
 
@@ -23,23 +25,17 @@ const Heading = styled.div<{ $tone: StatePanelTone }>`
   svg { flex: none; }
 `;
 
-const Title = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme: { typography: { h2 } } }) => `${h2.weight} ${h2.size}px/${h2.lineHeight}px ${h2.family}`}, sans-serif;
-`;
-
 export const StatePanelCopy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme: { typography: { bodySmall } } }) => `${bodySmall.weight} ${bodySmall.size}px/${bodySmall.lineHeight}px ${bodySmall.family}`}, sans-serif;
+  ${font('bodySmall')}
   white-space: pre-line;
 `;
 
 export const StatePanelCaption = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme: { typography: { caption } } }) => `${caption.weight} ${caption.size}px/${caption.lineHeight}px ${caption.family}`}, sans-serif;
+  ${font('caption')}
 `;
 
 const Actions = styled.div`
@@ -61,7 +57,7 @@ export function StatePanel({ titleId, icon, tone = 'primary', title, children, a
 }) {
   return (
     <Panel>
-      <Heading $tone={tone}><Octicon name={icon} size={24} aria-hidden="true" /><Title id={titleId}>{title}</Title></Heading>
+      <Heading $tone={tone}><Octicon name={icon} size={24} aria-hidden="true" /><DialogTitle id={titleId}>{title}</DialogTitle></Heading>
       {children}
       {actions && <Actions>{actions}</Actions>}
       {footer}

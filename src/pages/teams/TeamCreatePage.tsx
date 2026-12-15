@@ -10,6 +10,8 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell } from '../../widgets/student-shell';
 import { getSessionUser } from '../../entities/session';
 import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
+import { font } from '../../shared/theme';
+import { Caption, Caption as Breadcrumb, Description, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -20,28 +22,10 @@ const Page = styled.div`
   padding: 40px;
 `;
 
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Intro = styled.header`
   display: flex;
   flex-direction: column;
   gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const FormCard = styled.form`
@@ -62,16 +46,10 @@ const CardHeading = styled.div`
   gap: 16px;
 `;
 
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
 const CardDescription = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const Fields = styled.div`
@@ -88,7 +66,7 @@ const TextAreaGroup = styled.div`
 
 const Label = styled.label`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Purpose = styled.textarea`
@@ -102,22 +80,16 @@ const Purpose = styled.textarea`
   outline: none;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.field};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 
   &:focus { border: 2px solid ${({ theme }) => theme.colors.primary}; }
   &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
 `;
 
-const Hint = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const ErrorMessage = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const InfoGrid = styled.div`
@@ -143,7 +115,7 @@ const InfoCard = styled.section`
 const InfoTitle = styled.h2`
   margin: 0 0 8px;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 `;
 
 const InfoList = styled.ul`
@@ -176,12 +148,12 @@ const InfoCopy = styled.div`
 
 const InfoLabel = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const InfoDescription = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const PeriodNote = styled.section`
@@ -207,12 +179,12 @@ const PeriodCopy = styled.div`
 
 const PeriodTitle = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const PeriodDescription = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 function createErrorMessage(error: unknown) {
@@ -274,7 +246,7 @@ export default function TeamCreatePage() {
     setError(null);
     try {
       const team = isDemoMode()
-        ? await import('../../features/team/create-team/model/createDemoTeamRequest').then(({ createDemoTeamRequest }) => createDemoTeamRequest(normalizedName, purpose))
+        ? await import('../../features/team/create-team').then(({ createDemoTeamRequest }) => createDemoTeamRequest(normalizedName, purpose))
         : await createTeam(normalizedName);
       navigate(`/teams/${encodeURIComponent(team.id)}`, { replace: true });
     } catch (requestError) {
@@ -306,14 +278,14 @@ export default function TeamCreatePage() {
       <Page>
         <Breadcrumb>팀 / 새 팀</Breadcrumb>
         <Intro>
-          <Title>팀 만들기</Title>
-          <Subtitle>친구와 함께 VM을 관리할 팀을 만듭니다. 관리자가 승인하면 팀 VM을 만들 수 있습니다.</Subtitle>
+          <PageTitle>팀 만들기</PageTitle>
+          <Description>친구와 함께 VM을 관리할 팀을 만듭니다. 관리자가 승인하면 팀 VM을 만들 수 있습니다.</Description>
         </Intro>
 
         {pageLoad.status !== 'ready' ? <DemoPagePlaceholder status={pageLoad.status} onRetry={pageLoad.retry} rows={[280, [235, 235]]} label="팀 만들기 화면을 불러오는 중" /> : <>
         <FormCard onSubmit={submit} noValidate>
           <CardHeading>
-            <CardTitle>팀 정보</CardTitle>
+            <SectionTitle>팀 정보</SectionTitle>
             <Button type="submit" icon={<Octicon name="people" size={16} />} disabled={submitting}>
               {submitting ? '팀 만드는 중…' : '팀 만들기'}
             </Button>
@@ -343,7 +315,7 @@ export default function TeamCreatePage() {
                 disabled={submitting}
                 aria-describedby="team-purpose-hint"
               />
-              <Hint id="team-purpose-hint">관리자가 팀 할당량을 정할 때 참고합니다.</Hint>
+              <Caption id="team-purpose-hint">관리자가 팀 할당량을 정할 때 참고합니다.</Caption>
             </TextAreaGroup>
           </Fields>
         </FormCard>

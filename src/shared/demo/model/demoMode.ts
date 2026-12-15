@@ -35,6 +35,15 @@ export function isDemoFixtureMode(): boolean {
   }
 }
 
+/**
+ * `storage` 이벤트의 키가 목데이터 저장소 키인지. `slice`를 주면 그 조각만 본다.
+ * 체험 공간(v2)과 Figma 목데이터(v1)는 접두사가 다르므로 둘 다 확인한다.
+ */
+export function isDemoStateKey(key: string | null, slice?: string): boolean {
+  if (key === null) return false;
+  return [workspaceStatePrefix, fixtureStatePrefix].some(prefix => slice === undefined ? key.startsWith(prefix) : key === prefix + slice);
+}
+
 function demoStateKey(slice: string): string {
   return `${isDemoFixtureMode() ? fixtureStatePrefix : workspaceStatePrefix}${slice}`;
 }

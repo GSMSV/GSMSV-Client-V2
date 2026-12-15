@@ -7,6 +7,8 @@ import { Button, SelectField, TextField } from '../../shared/ui/controls';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { StatusBadge } from '../../shared/ui/feedback/StatusBadge';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
+import { font } from '../../shared/theme';
+import { Caption, SectionTitle } from '../../shared/ui/typography';
 
 interface NodeVmState {
   loading: boolean;
@@ -64,7 +66,7 @@ const Tab = styled.button<{ $active?: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
   background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
   cursor: ${({ disabled }) => disabled ? 'not-allowed' : 'pointer'};
   opacity: ${({ disabled }) => disabled ? 0.65 : 1};
 
@@ -80,12 +82,6 @@ const Surface = styled.section`
   padding: 24px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
-`;
-
-const SurfaceTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const Filters = styled.form`
@@ -153,7 +149,7 @@ const HeaderCell = styled.div`
   min-width: 0;
   padding: 12px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const Cell = styled.div<{ $muted?: boolean; $primary?: boolean; $danger?: boolean }>`
@@ -161,7 +157,7 @@ const Cell = styled.div<{ $muted?: boolean; $primary?: boolean; $danger?: boolea
   min-width: 0;
   padding: 12px;
   color: ${({ theme, $muted, $primary, $danger }) => $primary ? theme.colors.primary : $danger ? theme.colors.danger : $muted ? theme.colors.muted : theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -200,7 +196,7 @@ const EmptyState = styled.div`
   justify-content: center;
   padding: 16px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-align: center;
 `;
 
@@ -230,7 +226,7 @@ const DetailTitle = styled.h2`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -248,13 +244,13 @@ const DetailRow = styled.div`
   flex-direction: column;
   gap: 4px;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const DetailValue = styled.span`
   overflow-wrap: anywhere;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 // Figma 28 "Node별 보기에서 확인": 목록에 소유 정보가 없는 VM을 아이콘·설명·배지·버튼으로 보여 준다.
@@ -287,7 +283,7 @@ const OrphanName = styled.strong`
 
 const OrphanText = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const DetailActions = styled.div`
@@ -298,15 +294,9 @@ const DetailActions = styled.div`
   margin-top: auto;
 `;
 
-const Helper = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Unsupported = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const pageSize = 4;
@@ -489,7 +479,7 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
       </Tabs>
 
       <Surface>
-        <SurfaceTitle>VM 찾기</SurfaceTitle>
+        <SectionTitle>VM 찾기</SectionTitle>
         <Filters onSubmit={event => { event.preventDefault(); applyFilters(); }}>
           <FilterField>
             <TextField
@@ -510,9 +500,9 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
       </Surface>
 
       <Surface>
-        <SurfaceTitle>VM 목록</SurfaceTitle>
+        <SectionTitle>VM 목록</SectionTitle>
         {nodeListsWithErrors.length > 0 && nodeMode && (
-          <Helper>일부 Node의 VM 목록을 확인할 수 없습니다. 표시된 결과는 확인이 끝난 Node 기준입니다.</Helper>
+          <Caption>일부 Node의 VM 목록을 확인할 수 없습니다. 표시된 결과는 확인이 끝난 Node 기준입니다.</Caption>
         )}
         {visibleRows.length > 0 ? (
           <TableViewport>
@@ -574,7 +564,7 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
                 <Button variant="secondary" icon={getIcon('sync')} disabled={!selectedRow.resource || !onDemoPowerAction} title={!onDemoPowerAction ? 'VM 재시작 API가 없습니다.' : undefined} onClick={() => selectedRow.grn && onDemoPowerAction?.(selectedRow.grn, 'running')}>재시작</Button>
               </DetailActions>
             </>
-          ) : <Helper>검색 조건에 맞는 VM을 선택하면 계약된 정보를 표시합니다.</Helper>}
+          ) : <Caption>검색 조건에 맞는 VM을 선택하면 계약된 정보를 표시합니다.</Caption>}
         </DetailCard>
 
         <DetailCard aria-label="Node별 보기에서 확인">
@@ -585,15 +575,15 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
               <OrphanCopy>
                 <OrphanName>{item.proxmox_name} · {getClassificationLabel(item.classification)}</OrphanName>
                 <OrphanText>{item.classification === 'orphan' ? '가상화 서버에는 있지만 서비스의 소유 정보가 없는 VM입니다.' : '가상화 서버에는 있지만 서비스에서 관리하지 않는 VM입니다.'}</OrphanText>
-                <Helper>{node} · {item.grn ? `VMID ${item.vmid}` : 'Node별 보기에만 표시'}</Helper>
+                <Caption>{node} · {item.grn ? `VMID ${item.vmid}` : 'Node별 보기에만 표시'}</Caption>
                 <StatusBadge tone="neutral">{item.classification === 'orphan' ? '고아' : '미관리'}</StatusBadge>
                 <FilterActions><Button variant="secondary" icon={getIcon('server')} onClick={() => { changeViewMode(true, node, `${node}:${item.vmid}`); clearExpiringFilter(); }}>Node별 보기</Button></FilterActions>
               </OrphanCopy>
             </OrphanItem>
-          )) : !selectedRow ? <Helper>VM을 선택하면 해당 Node의 목록을 확인합니다.</Helper>
-            : selectedNodeState?.unavailable ? <Helper>Node 정보를 확인할 수 없어 VM 목록을 불러오지 않았습니다.</Helper>
-              : selectedNodeState?.loading ? <Helper>Node의 VM 목록을 불러오는 중입니다.</Helper>
-                : selectedNodeState?.error ? <Helper>Node의 VM 목록을 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요.</Helper>
+          )) : !selectedRow ? <Caption>VM을 선택하면 해당 Node의 목록을 확인합니다.</Caption>
+            : selectedNodeState?.unavailable ? <Caption>Node 정보를 확인할 수 없어 VM 목록을 불러오지 않았습니다.</Caption>
+              : selectedNodeState?.loading ? <Caption>Node의 VM 목록을 불러오는 중입니다.</Caption>
+                : selectedNodeState?.error ? <Caption>Node의 VM 목록을 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요.</Caption>
                   : selectedNodeVm ? (
                     <>
                       <DetailRows>
@@ -602,10 +592,10 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
                       </DetailRows>
                       <FilterActions><Button variant="secondary" icon={getIcon('server')} onClick={() => { changeViewMode(true, selectedRow.node, selectedNodeVm ? `${selectedRow.node}:${selectedNodeVm.vmid}` : undefined); clearExpiringFilter(); }}>Node별 보기</Button></FilterActions>
                     </>
-                  ) : <Helper>이 VM의 Node 분류 정보를 찾을 수 없습니다.</Helper>}
+                  ) : <Caption>이 VM의 Node 분류 정보를 찾을 수 없습니다.</Caption>}
         </DetailCard>
       </DetailGrid>
-      {demoVmDetails ? null : <Helper>만료일·사용 목적·사양과 VM 조작은 현재 관리자 API 응답에 포함되지 않습니다.</Helper>}
+      {demoVmDetails ? null : <Caption>만료일·사용 목적·사양과 VM 조작은 현재 관리자 API 응답에 포함되지 않습니다.</Caption>}
     </Page>
   );
 }

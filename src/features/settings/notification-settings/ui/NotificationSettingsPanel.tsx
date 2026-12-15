@@ -5,6 +5,8 @@ import { getNotificationSettings, updateNotificationSettings, type NotificationS
 import { Button, Switch } from '../../../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../../../shared/ui/feedback';
 import { Octicon } from '../../../../shared/ui/icons';
+import { font } from '../../../../shared/theme';
+import { Caption, Description, SectionTitle } from '../../../../shared/ui/typography';
 
 const Panel = styled.section`
   display: flex;
@@ -37,18 +39,6 @@ const TitleBlock = styled.div`
   gap: 8px;
 `;
 
-const PanelTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
 const Rows = styled.div<{ $single?: boolean }>`
   display: flex;
   flex-direction: column;
@@ -74,19 +64,19 @@ const RowLabel = styled.span`
   flex-direction: column;
   gap: 4px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
   overflow-wrap: anywhere;
 `;
 
 const LockedHint = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const ChannelHeader = styled.span`
   justify-self: end;
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const ToggleCell = styled.div`
@@ -98,19 +88,13 @@ const ToggleCell = styled.div`
 const SaveError = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const StatusMessage = styled.p<{ $success?: boolean }>`
   margin: 0;
   color: ${({ theme, $success }) => $success ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
-const GroupHint = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 export interface NotificationSettingsPanelProps {
@@ -206,7 +190,7 @@ export function NotificationSettingsPanel({ onUnsavedInputChange, showChannelBan
       <Panel aria-labelledby="notification-settings-title">
         <PanelHeading>
           <TitleBlock>
-            <PanelTitle id="notification-settings-title">알림 받기</PanelTitle>
+            <SectionTitle id="notification-settings-title">알림 받기</SectionTitle>
             <Description>필수 알림은 이메일로 계속 보냅니다. Discord를 연결하면 Discord로도 받습니다.</Description>
           </TitleBlock>
           <Button variant="primary" icon={<Octicon name="check" size={16} />} disabled={disabled || !hasChanges || saving || loading || loadError} onClick={() => void save()}>
@@ -234,11 +218,11 @@ export function NotificationSettingsPanel({ onUnsavedInputChange, showChannelBan
                     <ToggleCell><Switch label="" ariaLabel={`${item.group} Discord 수신`} checked={discordConnected && (item.locked || item.discord)} disabled={disabled || item.locked || saving || !discordConnected} onChange={value => updateDraft(item.group, 'discord', value)} /></ToggleCell>
                   </>}
               </Row>)}
-              {draft.length === 0 && <GroupHint>설정할 알림 그룹이 없습니다.</GroupHint>}
+              {draft.length === 0 && <Caption>설정할 알림 그룹이 없습니다.</Caption>}
             </Rows>
             {saveError && <SaveError role="alert">{saveError}</SaveError>}
             {saved && <StatusMessage role="status" $success>알림 설정을 저장했습니다.</StatusMessage>}
-            {demoDiscordConnected === undefined && <GroupHint>API에서 반환한 알림 그룹 이름을 그대로 표시합니다. 그룹과 알림 종류의 연결 정보는 공개 계약에 정의되어 있지 않습니다.</GroupHint>}
+            {demoDiscordConnected === undefined && <Caption>API에서 반환한 알림 그룹 이름을 그대로 표시합니다. 그룹과 알림 종류의 연결 정보는 공개 계약에 정의되어 있지 않습니다.</Caption>}
           </>
         )}
       </Panel>

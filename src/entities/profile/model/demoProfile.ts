@@ -1,5 +1,6 @@
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
 import { listDemoTeams } from '../../team/demo';
+import { createId } from '../../../shared/lib';
 
 export interface DemoProfile {
   name: string;
@@ -81,7 +82,7 @@ export function resumeDemoProfile(): boolean {
 
   return saveDemoProfile({
     ...profile,
-    userId: `user-${crypto.randomUUID().slice(0, 12)}`,
+    userId: `user-${createId().slice(0, 12)}`,
     joinedAt: new Date().toISOString().slice(0, 10),
     accountDeleted: false,
     signedOut: false,

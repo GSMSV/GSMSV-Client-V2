@@ -68,8 +68,13 @@ export function Modal({ children, onClose, titleId = "demo-app-dialog-title" }: 
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
+    // 닫힌 뒤 키보드 사용자가 제자리로 돌아오도록, 열기 전에 포커스가 있던 요소를 기억한다.
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      if (previous?.isConnected) previous.focus();
+    };
   }, []);
   return (
     <Panel ref={ref} aria-labelledby={titleId} onCancel={event => {

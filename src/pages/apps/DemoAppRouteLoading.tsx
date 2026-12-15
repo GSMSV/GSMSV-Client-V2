@@ -2,7 +2,7 @@ import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { getSessionUser } from '../../entities/session';
 import { LoadingCard } from '../../shared/ui/feedback';
-import { ResourceListCards, ResourceListPage, ResourceListSummary } from '../../shared/ui/layout/ResourceListLayout';
+import { ResourceListCards, ResourceListPage, ResourceListSummary } from '../../shared/ui/layout';
 import { StudentShell } from '../../widgets/student-shell';
 import { DemoCreateFormState } from './DemoCreateFormState';
 import { demoServiceStateHeights } from './DemoAppRequestState';

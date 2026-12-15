@@ -2,16 +2,18 @@ import { useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { Button, NavigationItem } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
-import { ModalSurface } from '../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { isDemoFixtureMode } from '../../shared/demo';
 import { ServerlessStateCard, StateCopy, StateField, StateFieldLabel, StateFieldValue } from './ServerlessStateCard';
+import { font } from '../../shared/theme';
+import { PageContainer } from '../../shared/ui/layout';
+import { Breadcrumb, Description, DialogTitle, Lead, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessTestTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
 
 export type ServerlessExecutionError =
   | { kind: 'inactive' | 'quota' | 'missing' | 'storage' }
-  | { kind: 'vm-full'; title: string; description: string }
   | { kind: 'runtime-error'; message: string; location: string }
   | { kind: 'timeout'; timeoutSeconds: 30 | 60; memoryMb: 128 | 256 };
 
@@ -55,27 +57,6 @@ const tabs: { id: ServerlessTestTab; label: string }[] = [
   { id: 'logs', label: 'Logs' },
 ];
 
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 960px) { padding: 24px; }
-  @media (max-width: 600px) { padding: 20px 16px; }
-  @media (max-width: 380px) { padding: 16px 12px; }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Heading = styled.header`
   display: flex;
   width: 100%;
@@ -84,26 +65,13 @@ const Heading = styled.header`
   gap: 24px;
 `;
 
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
 const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const TabsRow = styled.div`
@@ -174,7 +142,7 @@ const PanelTitle = styled.h2`
   gap: 12px;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
 
   svg { color: ${({ theme }) => theme.colors.primary}; }
 `;
@@ -187,7 +155,7 @@ const CodeFrame = styled.div`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 
   > textarea { min-width: 0; }
 `;
@@ -224,7 +192,7 @@ const Output = styled.pre`
   padding: 0;
   background: transparent;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
   white-space: pre;
 `;
 
@@ -232,7 +200,7 @@ const Caption = styled.p`
   min-height: 18px;
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const SummaryRow = styled.section`
@@ -260,12 +228,12 @@ const SummaryLabel = styled.span`
   align-items: center;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const SummaryValue = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
 `;
 
 const LogsPanel = styled(Panel)`
@@ -282,7 +250,7 @@ const LogLine = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.sidebar};
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
 `;
 
 const EmptyLog = styled.div`
@@ -299,18 +267,6 @@ const ExecutionDialog = styled.div`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-`;
-
-const ExecutionDialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
-const ExecutionDialogCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const ExecutionDialogActions = styled.footer`
@@ -380,12 +336,12 @@ export function ServerlessTestPage({
   };
 
   return (
-    <Page data-node-id="53:2031">
+    <PageContainer data-node-id="53:2031">
       <Breadcrumb>Serverless</Breadcrumb>
       <Heading>
         <TitleGroup>
           <Title title={functionName}>{functionName}</Title>
-          <Subtitle>입력값을 넣어 함수를 직접 실행해 보세요.</Subtitle>
+          <Lead>입력값을 넣어 함수를 직접 실행해 보세요.</Lead>
         </TitleGroup>
       </Heading>
 
@@ -410,13 +366,6 @@ export function ServerlessTestPage({
         icon={<Octicon name="alert" size={20} />}
         title="한도에 닿아서 실행하지 않았습니다"
         description="수동 실행도 하루 실행 한도에 포함됩니다. 다음 날 다시 실행해 주세요."
-      />}
-
-      {executionError?.kind === 'vm-full' && <Banner
-        tone="danger"
-        icon={<Octicon name="alert" size={20} />}
-        title={executionError.title}
-        description={executionError.description}
       />}
 
       <TwoColumns>
@@ -522,32 +471,32 @@ export function ServerlessTestPage({
       {executionError && ['inactive', 'storage', 'missing'].includes(executionError.kind) && <ModalSurface labelledBy="serverless-test-error-title" onDismiss={onDismissExecutionError}>
         <ExecutionDialog>
           {executionError.kind === 'inactive' ? <>
-            <ExecutionDialogTitle id="serverless-test-error-title">비활성 함수는 실행할 수 없습니다</ExecutionDialogTitle>
-            <ExecutionDialogCopy>{functionName}를 활성화하면 수동 테스트와 공개 URL 호출을 사용할 수 있습니다. 먼저 함수 상태를 변경해주세요.<br />현재 함수 상태<br />{active ? '활성' : '비활성'}</ExecutionDialogCopy>
+            <DialogTitle id="serverless-test-error-title">비활성 함수는 실행할 수 없습니다</DialogTitle>
+            <Description>{functionName}를 활성화하면 수동 테스트와 공개 URL 호출을 사용할 수 있습니다. 먼저 함수 상태를 변경해주세요.<br />현재 함수 상태<br />{active ? '활성' : '비활성'}</Description>
             <ExecutionDialogActions>
               <Button type="button" variant="secondary" onClick={onDismissExecutionError}>닫기</Button>
               <Button type="button" variant="primary" onClick={onActivate}>함수 활성화</Button>
             </ExecutionDialogActions>
           </> : executionError.kind === 'storage' ? <>
-            <ExecutionDialogTitle id="serverless-test-error-title">테스트를 완료하지 못했습니다</ExecutionDialogTitle>
-            <ExecutionDialogCopy>실행 결과를 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.</ExecutionDialogCopy>
+            <DialogTitle id="serverless-test-error-title">테스트를 완료하지 못했습니다</DialogTitle>
+            <Description>실행 결과를 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.</Description>
             <ExecutionDialogActions><Button type="button" variant="secondary" onClick={onDismissExecutionError}>닫기</Button></ExecutionDialogActions>
           </> : <>
-            <ExecutionDialogTitle id="serverless-test-error-title">함수를 찾을 수 없습니다</ExecutionDialogTitle>
+            <DialogTitle id="serverless-test-error-title">함수를 찾을 수 없습니다</DialogTitle>
             <ExecutionDialogActions><Button type="button" variant="secondary" onClick={onDismissExecutionError}>닫기</Button></ExecutionDialogActions>
           </>}
         </ExecutionDialog>
       </ModalSurface>}
       {jsonErrorOpen && <ModalSurface labelledBy="serverless-test-json-error-title" onDismiss={() => setJsonErrorOpen(false)}>
         <ExecutionDialog>
-          <ExecutionDialogTitle id="serverless-test-json-error-title">JSON 형식을 확인해주세요</ExecutionDialogTitle>
-          <ExecutionDialogCopy>
+          <DialogTitle id="serverless-test-json-error-title">JSON 형식을 확인해주세요</DialogTitle>
+          <Description>
             요청 페이로드를 해석할 수 없어 실행하지 않았습니다. 입력 내용은 유지되며, 형식을 고친 뒤 다시 실행할 수 있습니다.
             {jsonErrorLine && <><br />{jsonErrorLine}번째 줄: 마지막 항목 뒤의 쉼표를 지워주세요.</>}
-          </ExecutionDialogCopy>
+          </Description>
           <ExecutionDialogActions><Button type="button" variant="primary" onClick={() => setJsonErrorOpen(false)}>계속 수정</Button></ExecutionDialogActions>
         </ExecutionDialog>
       </ModalSurface>}
-    </Page>
+    </PageContainer>
   );
 }

@@ -11,34 +11,25 @@ import { Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, DetailTabs, Facts,
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
-import { useOverlayDismiss } from './useOverlayDismiss';
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
+import { useOverlayDismiss } from '../../shared/lib';
+import { font } from '../../shared/theme';
+import { createId } from '../../shared/lib';
+import { Description, DialogTitle, PageTitle } from '../../shared/ui/typography';
 
 const StatusLine = styled.p`
   margin: 4px 0 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const AutoKind = styled.span`
   color: ${({ theme }) => theme.colors.primary};
 `;
 
-const MutedCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
 const SwitchLabel = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const RowActions = styled.div`
@@ -78,16 +69,10 @@ const DialogHeader = styled.header`
   color: ${({ theme }) => theme.colors.primary};
 `;
 
-const DialogTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
 const DialogCopy = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   white-space: pre-line;
 `;
 
@@ -106,7 +91,7 @@ const DialogForm = styled.form`
 
 const ProgressText = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 type SnapshotDialog =
@@ -220,7 +205,7 @@ export function VmSnapshotsPage() {
     setDialogError('');
     setOperation('create');
     await waitForDemoOperation();
-    const snapshot: DemoSnapshot = { id: 'snapshot-' + crypto.randomUUID(), name, kind: 'manual', createdAt: formatSnapshotTime() };
+    const snapshot: DemoSnapshot = { id: 'snapshot-' + createId(), name, kind: 'manual', createdAt: formatSnapshotTime() };
     const error = persist(target => {
       if (target.snapshots.length >= 3 || target.snapshots.filter(value => value.kind === 'manual').length >= 2) {
         return '저장 가능한 Snapshot 개수를 모두 사용했습니다.';
@@ -307,7 +292,7 @@ export function VmSnapshotsPage() {
   return <DemoShell activeItem="home" scopeLabel={vm.owner === 'team' ? `${teamName} · 일반 팀원` : '내 Resources'} teamScopeId={routeTeamId} userName={vm.owner === 'team' ? '윤채원' : '김지민'}>
     <DemoPage>
       <Breadcrumb>{vm.owner === 'team' ? `${teamName} / 팀 Resources` : '워크스페이스 / 내 Resources'}</Breadcrumb>
-      <Heading><div><Title>{vm.name}</Title><StatusLine>{vm.status === 'running' ? '실행 중' : vm.status === 'stopped' ? '정지됨' : '생성 대기 중'} · 디스크의 특정 시점을 보관하고 복원합니다</StatusLine></div></Heading>
+      <Heading><div><PageTitle>{vm.name}</PageTitle><StatusLine>{vm.status === 'running' ? '실행 중' : vm.status === 'stopped' ? '정지됨' : '생성 대기 중'} · 디스크의 특정 시점을 보관하고 복원합니다</StatusLine></div></Heading>
       <DetailTabs vmId={vm.id} active="Snapshot" teamId={vm.teamId} networkVmGrn={vm.grn} actions={<Button variant="primary" icon={<Octicon name="plus" />} disabled={memberReadOnly || totalCount >= 3 || manualCount >= 2 || operation !== null} onClick={openCreateSnapshot}>Snapshot 만들기</Button>} />
       {load.status !== 'ready' ? <VmPagePlaceholder status={load.status} onRetry={load.retry} rows={[[150, 150, 150], [183], [193]]} /> : <>
       <Facts>
@@ -317,7 +302,7 @@ export function VmSnapshotsPage() {
       </Facts>
       <Surface>
         <SurfaceTitle>매일 자동으로 백업하기</SurfaceTitle>
-        <MutedCopy>매일 00:00(KST)에 이전 자동 Snapshot을 삭제하고, 00:01에 새 Snapshot을 만듭니다. 교체 중 약 1분간 자동 Snapshot이 없을 수 있습니다.</MutedCopy>
+        <Description>매일 00:00(KST)에 이전 자동 Snapshot을 삭제하고, 00:01에 새 Snapshot을 만듭니다. 교체 중 약 1분간 자동 Snapshot이 없을 수 있습니다.</Description>
         <Row><div><SwitchLabel>자동 Snapshot</SwitchLabel><Hint>켜도 바로 만들지 않습니다. 다음 자정부터 최신 1개만 보관합니다.</Hint></div><Switch label="" checked={vm.autoSnapshots} disabled={memberReadOnly} onChange={setAutomatic} /></Row>
       </Surface>
       <Surface>

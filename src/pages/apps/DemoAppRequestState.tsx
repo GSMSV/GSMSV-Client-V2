@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { simulateDemoRequest } from '../../shared/demo';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
+import { SectionTitle } from '../../shared/ui/typography';
 
 export type DemoAppRequestStatus = 'loading' | 'error' | 'ready';
 
@@ -43,12 +44,6 @@ const Row = styled.div<{ $columns: number }>`
 
   @media (max-width: 900px) { grid-template-columns: repeat(${({ $columns }) => Math.min(2, $columns)}, minmax(0, 1fr)); }
   @media (max-width: 600px) { grid-template-columns: minmax(0, 1fr); }
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const Section = styled.section`

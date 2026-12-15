@@ -10,6 +10,8 @@ import { ServerlessShell } from '../../widgets/serverless-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { ServerlessFunctionLimitDialog } from './ServerlessFunctionLimitDialog';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
+import { font } from '../../shared/theme';
+import { Breadcrumb, Description as Metadata, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const Page = styled.div`
   box-sizing: border-box;
@@ -24,13 +26,6 @@ const Page = styled.div`
   @media (max-width: 600px) { padding: 16px; }
 `;
 
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
 const Heading = styled.div`
   display: flex;
   width: 100%;
@@ -42,25 +37,6 @@ const Heading = styled.div`
     align-items: flex-start;
     flex-wrap: wrap;
   }
-`;
-
-const TitleGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
-
-const Description = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
 `;
 
 const SummaryRow = styled.section`
@@ -89,12 +65,6 @@ const Section = styled.section`
   width: 100%;
   flex-direction: column;
   gap: 16px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const Cards = styled.div`
@@ -146,7 +116,7 @@ const FunctionName = styled.h3`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -155,13 +125,7 @@ const CardDescription = styled.p`
   min-height: 22px;
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
-const Metadata = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const CardFooter = styled.div`
@@ -174,12 +138,12 @@ const CardFooter = styled.div`
 
 const Expiry = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const RuntimeState = styled.span<{ $active: boolean }>`
   color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const EmptyNotice = styled.div`
@@ -191,7 +155,7 @@ const EmptyNotice = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const Guide = styled(Banner)`
@@ -332,8 +296,8 @@ export default function ServerlessListPage() {
         <Breadcrumb>Serverless</Breadcrumb>
         <Heading>
           <TitleGroup>
-            <Title>Serverless</Title>
-            <Description>서버 관리 없이 필요한 코드를 실행하세요.</Description>
+            <PageTitle>Serverless</PageTitle>
+            <Lead>서버 관리 없이 필요한 코드를 실행하세요.</Lead>
           </TitleGroup>
           <Button
             variant="primary"

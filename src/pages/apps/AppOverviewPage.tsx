@@ -13,6 +13,8 @@ import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { extendApp } from '../../features/app/view-app/api/extendApp';
 import { getApp, type AppDetail, type AppEnvironment } from '../../features/app/view-app/api/getApp';
+import { font } from '../../shared/theme';
+import { Breadcrumb, Caption, Caption as SummaryCaption, Description, Description as Subtitle, DialogTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const Page = styled.div`
   display: flex;
@@ -25,13 +27,6 @@ const Page = styled.div`
   @media (max-width: 760px) { padding: 24px 16px; }
 `;
 
-const Breadcrumb = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
-`;
-
 const Heading = styled.section`
   display: flex;
   align-items: flex-end;
@@ -42,26 +37,13 @@ const Heading = styled.section`
   @media (max-width: 760px) { flex-wrap: wrap; }
 `;
 
-const TitleBlock = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 8px;
-`;
-
 const Title = styled.h1`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Subtitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
 `;
 
 const HeaderActions = styled.div`
@@ -103,21 +85,15 @@ const SummaryLabel = styled.div`
   align-items: center;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const SummaryValue = styled.strong`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
+  ${font('h2')}
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const SummaryCaption = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
 `;
 
 const Section = styled.section`
@@ -125,12 +101,6 @@ const Section = styled.section`
   width: 100%;
   flex-direction: column;
   gap: 16px;
-`;
-
-const SectionTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const EnvironmentCard = styled.section`
@@ -141,12 +111,6 @@ const EnvironmentCard = styled.section`
   padding: 24px;
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
-`;
-
-const EnvironmentHelp = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
 `;
 
 const ServiceGrid = styled.div`
@@ -193,7 +157,7 @@ const ServiceName = styled.h3`
   overflow: hidden;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
+  ${font('title')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -201,7 +165,7 @@ const ServiceName = styled.h3`
 const ServiceId = styled.code`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.code.weight} ${({ theme }) => theme.typography.code.size}px/${({ theme }) => theme.typography.code.lineHeight}px ${({ theme }) => theme.typography.code.family}, monospace;
+  ${font('code', 'monospace')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -217,7 +181,7 @@ const EmptyPanel = styled.div`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
   color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
   text-align: center;
 `;
 
@@ -232,28 +196,16 @@ const NotFoundCard = styled.section`
   background: ${({ theme }) => theme.colors.surface};
 `;
 
-const NotFoundTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h2.weight} ${({ theme }) => theme.typography.h2.size}px/${({ theme }) => theme.typography.h2.lineHeight}px ${({ theme }) => theme.typography.h2.family}, sans-serif;
-`;
-
-const NotFoundCopy = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
 const InlineStatus = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.warning};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const AppStatus = styled.span<{ $tone: 'primary' | 'warning' | 'danger' | 'neutral' }>`
   flex: 0 0 auto;
   color: ${({ theme, $tone }) => $tone === 'primary' ? theme.colors.primary : $tone === 'warning' ? theme.colors.warning : $tone === 'danger' ? theme.colors.danger : theme.colors.muted};
-  font: ${({ theme }) => theme.typography.label.weight} ${({ theme }) => theme.typography.label.size}px/${({ theme }) => theme.typography.label.lineHeight}px ${({ theme }) => theme.typography.label.family}, sans-serif;
+  ${font('label')}
 `;
 
 const SubsectionDivider = styled.div`
@@ -439,7 +391,7 @@ function LiveAppOverviewPage() {
     return shell(
       <Page>
         <Breadcrumb>Apps</Breadcrumb>
-        <Heading><TitleBlock><LoadingCard width={280} height={42} /><LoadingCard width={340} height={22} /></TitleBlock></Heading>
+        <Heading><TitleGroup><LoadingCard width={280} height={42} /><LoadingCard width={340} height={22} /></TitleGroup></Heading>
         <LoadingCard height={42} />
         <LoadingCard height={82} />
         <EnvironmentCard><LoadingCard height={42} /></EnvironmentCard>
@@ -454,9 +406,9 @@ function LiveAppOverviewPage() {
       <Page>
         <Breadcrumb>Apps</Breadcrumb>
         <NotFoundCard>
-          <NotFoundTitle>앱을 찾을 수 없습니다</NotFoundTitle>
-          <NotFoundCopy>· 주소가 바뀌었거나 지워진 앱입니다.</NotFoundCopy>
-          <NotFoundCopy>· 볼 수 있는 권한이 없는 앱도 이렇게 보입니다.</NotFoundCopy>
+          <DialogTitle>앱을 찾을 수 없습니다</DialogTitle>
+          <Description>· 주소가 바뀌었거나 지워진 앱입니다.</Description>
+          <Description>· 볼 수 있는 권한이 없는 앱도 이렇게 보입니다.</Description>
           <Button variant="secondary" onClick={() => navigate('/apps')}>Apps 목록</Button>
         </NotFoundCard>
       </Page>,
@@ -477,10 +429,10 @@ function LiveAppOverviewPage() {
     <Page>
       <Breadcrumb>Apps</Breadcrumb>
       <Heading>
-        <TitleBlock>
+        <TitleGroup>
           <Title title={value.name}>{value.name}</Title>
           <Subtitle>{value.owner.name} · {value.owner.type === 'team' ? '팀 앱' : '개인 앱'} · {value.created_by}</Subtitle>
-        </TitleBlock>
+        </TitleGroup>
         <HeaderActions>
           <Button variant="secondary" icon={<Octicon name="plus" size={16} />} disabled title="서비스 추가는 아직 사용할 수 없습니다.">서비스 추가</Button>
         </HeaderActions>
@@ -511,9 +463,9 @@ function LiveAppOverviewPage() {
             onChange={setSelectedEnvironmentId}
           />
         ) : <EmptyPanel>환경 정보를 불러올 수 없습니다.</EmptyPanel>}
-        <EnvironmentHelp>
+        <Caption>
           {activeEnvironment ? `선택된 환경: ${activeEnvironment.name} · 환경별 서비스 연결 정보가 없어 아래에는 앱 전체 서비스가 표시됩니다.` : '환경 정보를 불러올 수 없습니다.'}
-        </EnvironmentHelp>
+        </Caption>
       </EnvironmentCard>
 
       <SummaryRow aria-label="앱 사용량">

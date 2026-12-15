@@ -7,17 +7,13 @@ import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { Breadcrumb, DemoPage, DemoShell, FactValue, Heading, Hint, Row, StatusText, Surface, SurfaceTitle, Table, TableWrap } from './VmDemoPrimitives';
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
+import { font } from '../../shared/theme';
+import { PageTitle } from '../../shared/ui/typography';
 
 const StatusLine = styled.p`
   margin: 4px 0 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 
 const TableAction = styled.button`
@@ -59,7 +55,7 @@ export function TeamVmListPage() {
   return <DemoShell activeItem="home" scopeLabel={`${team?.name ?? '팀'} · 팀장`} teamScopeId={teamId} userName="김지민">
     <DemoPage>
       <Breadcrumb>{team?.name ?? '팀'} / 팀 Resources</Breadcrumb>
-      <Heading><div><Title>팀 VM</Title><StatusLine>팀에서 사용하는 가상 머신을 확인하고 관리합니다.</StatusLine></div><Button variant="primary" icon={<Octicon name="plus" />} disabled={!canCreateInTeam || Boolean(createQuotaReason)} title={createQuotaReason ?? (!canCreateInTeam ? '승인된 팀의 팀장 또는 DevOps만 만들 수 있습니다.' : undefined)} onClick={() => navigate(`/teams/${encodeURIComponent(teamId)}/vms/new`)}>팀 VM 만들기</Button></Heading>
+      <Heading><div><PageTitle>팀 VM</PageTitle><StatusLine>팀에서 사용하는 가상 머신을 확인하고 관리합니다.</StatusLine></div><Button variant="primary" icon={<Octicon name="plus" />} disabled={!canCreateInTeam || Boolean(createQuotaReason)} title={createQuotaReason ?? (!canCreateInTeam ? '승인된 팀의 팀장 또는 DevOps만 만들 수 있습니다.' : undefined)} onClick={() => navigate(`/teams/${encodeURIComponent(teamId)}/vms/new`)}>팀 VM 만들기</Button></Heading>
       <Surface>
         <Row><SurfaceTitle>VM 목록</SurfaceTitle><Button variant="secondary" icon={<Octicon name="sync" />} onClick={() => setRefresh(value => value + 1)}>새로고침</Button></Row>
         <TableWrap><Table>

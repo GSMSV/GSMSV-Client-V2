@@ -1,5 +1,5 @@
 import { requestJson } from '../../../../shared/api';
-import type { AppSummary } from '../../../../entities/app/model/types';
+import type { AppSummary } from '../../../../entities/app';
 
 export interface AppEnvironment {
   id: string;

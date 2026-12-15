@@ -7,6 +7,16 @@ import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { prepareDemoFirstVisit } from '../demo/prepareDemoFirstVisit';
+import { font } from '../../shared/theme';
+import { SectionTitle } from '../../shared/ui/typography';
+
+/** 마지막으로 고른 역할 표시. 위치 표시(Breadcrumb)와 CSS는 같지만 뜻이 달라 따로 둔다. */
+const LastUsed = styled.p`
+  width: 100%;
+  margin: 0;
+  color: ${({ theme }) => theme.colors.faint};
+  ${font('caption')}
+`;
 
 const Screen = styled.main`
   position: relative;
@@ -81,14 +91,14 @@ const Title = styled.h1`
   width: 680px;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
+  ${font('h1')}
   @media (max-width: 1024px) { width: 100%; }
 `;
 
 const Subtitle = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
   white-space: nowrap;
   @media (max-width: 1024px) { white-space: normal; }
 `;
@@ -102,12 +112,6 @@ const RoleCard = styled.section`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
   @media (max-width: 480px) { padding: 20px 16px; }
-`;
-
-const CardTitle = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
 `;
 
 const RoleOption = styled.div`
@@ -141,21 +145,14 @@ const RoleName = styled.h3`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
 `;
 
 const RoleDescription = styled.p`
   width: 100%;
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
-const LastUsed = styled.p`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const RoleActions = styled.div`
@@ -187,7 +184,7 @@ const ScopeNote = styled.div`
 const ScopeTitle = styled.h2`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.button.weight} ${({ theme }) => theme.typography.button.size}px/${({ theme }) => theme.typography.button.lineHeight}px ${({ theme }) => theme.typography.button.family}, sans-serif;
+  ${font('button')}
 `;
 
 const ScopeDescription = styled.p`
@@ -195,7 +192,7 @@ const ScopeDescription = styled.p`
   flex-direction: column;
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 
 const ContinueActions = styled.div`
@@ -236,7 +233,7 @@ export default function RoleSelectionDemoPage() {
         </Heading>
 
         <RoleCard aria-labelledby="role-card-title">
-          <CardTitle id="role-card-title">내 역할</CardTitle>
+          <SectionTitle id="role-card-title">내 역할</SectionTitle>
           <RoleOption>
             <RoleIcon aria-hidden="true"><Octicon name="person" size={20} /></RoleIcon>
             <RoleContent>

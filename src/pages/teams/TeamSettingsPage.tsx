@@ -15,6 +15,8 @@ import type { TeamMember } from '../../entities/team';
 import { isDemoFixtureMode, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { AccountDialog, DialogCopy } from '../../features/settings/demo-account/ui/AccountDialog';
 import { getDemoDisbandResources } from '../../features/settings/demo-account/model/approveTeamDisband';
+import { font } from '../../shared/theme';
+import { PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 const TransferDemoTeamLeader = lazy(() => import('../../features/settings/demo-account/ui/DemoTeamWithdrawalActions').then(module => ({ default: module.TransferDemoTeamLeader })));
 const DemoTeamDisbandRequest = lazy(() => import('../../features/settings/demo-account/ui/DemoTeamWithdrawalActions').then(module => ({ default: module.DemoTeamDisbandRequest })));
@@ -50,15 +52,10 @@ const Heading = styled.header`
   display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
 `;
 
-const TitleBlock = styled.div`display: flex; min-width: 0; flex-direction: column; gap: 8px;`;
-const Title = styled.h1`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.h1.weight} ${({ theme }) => theme.typography.h1.size}px/${({ theme }) => theme.typography.h1.lineHeight}px ${({ theme }) => theme.typography.h1.family}, sans-serif;
-`;
 const Subtitle = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
   overflow-wrap: anywhere;
-  font: ${({ theme }) => theme.typography.body.weight} ${({ theme }) => theme.typography.body.size}px/${({ theme }) => theme.typography.body.lineHeight}px ${({ theme }) => theme.typography.body.family}, sans-serif;
+  ${font('body')}
 `;
 const RoleName = styled.strong`color: ${({ theme }) => theme.colors.primary}; font-weight: 500;`;
 
@@ -70,19 +67,15 @@ const Panel = styled.section`
     padding: 16px;
   }
 `;
-const PanelTitle = styled.h2`
-  margin: 0; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.title.weight} ${({ theme }) => theme.typography.title.size}px/${({ theme }) => theme.typography.title.lineHeight}px ${({ theme }) => theme.typography.title.family}, sans-serif;
-`;
 const Muted = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const MemberTable = styled.div`display: flex; flex-direction: column; width: 100%;`;
 const TableHeader = styled.div`
   display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 1fr) minmax(140px, .7fr) minmax(160px, .8fr);
   gap: 12px; padding: 12px 16px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.raised};
-  color: ${({ theme }) => theme.colors.faint}; font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  color: ${({ theme }) => theme.colors.faint}; ${font('caption')}
 
   @container team-settings (max-width: 1040px) {
     display: none;
@@ -91,7 +84,7 @@ const TableHeader = styled.div`
 const MemberRow = styled.div`
   display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 1fr) minmax(140px, .7fr) minmax(160px, .8fr);
   gap: 12px; align-items: center; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  color: ${({ theme }) => theme.colors.text}; font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  color: ${({ theme }) => theme.colors.text}; ${font('bodySmall')}
 
   @container team-settings (max-width: 1040px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -140,7 +133,7 @@ const InviteHeader = styled.div`
 const InviteForm = styled.form`display: flex; flex-direction: column; gap: 12px; width: 100%;`;
 const Hint = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.muted}; white-space: pre-line;
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const InvitationList = styled.ul`display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none;`;
 const InvitationRow = styled.li`
@@ -159,11 +152,11 @@ const InvitationCopy = styled.div`
 `;
 const InvitationEmail = styled.strong`
   overflow-wrap: anywhere; color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
+  ${font('bodySmall')}
 `;
 const InvitationMeta = styled.span`
   color: ${({ theme }) => theme.colors.muted};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 const InviteRowActions = styled.div`
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-top: 8px;
@@ -214,7 +207,7 @@ const DangerActions = styled.div`
 `;
 const InlineError = styled.p`
   margin: 0; color: ${({ theme }) => theme.colors.danger};
-  font: ${({ theme }) => theme.typography.caption.weight} ${({ theme }) => theme.typography.caption.size}px/${({ theme }) => theme.typography.caption.lineHeight}px ${({ theme }) => theme.typography.caption.family}, sans-serif;
+  ${font('caption')}
 `;
 
 const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps 엔지니어', member: '일반 팀원' };
@@ -471,9 +464,9 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
 
   let content;
   if (loading) {
-    content = <Page><Breadcrumb>{scopeLabel} / 팀 설정</Breadcrumb><Heading><TitleBlock><Title>팀 설정</Title><Subtitle>팀 설정을 불러오는 중입니다.</Subtitle></TitleBlock></Heading><LoadingCard height={260} /><LoadingCard height={210} /><LoadingCard height={180} /></Page>;
+    content = <Page><Breadcrumb>{scopeLabel} / 팀 설정</Breadcrumb><Heading><TitleGroup><PageTitle>팀 설정</PageTitle><Subtitle>팀 설정을 불러오는 중입니다.</Subtitle></TitleGroup></Heading><LoadingCard height={260} /><LoadingCard height={210} /><LoadingCard height={180} /></Page>;
   } else if (error || !team || !selectedTeamId) {
-    content = <Page><Breadcrumb>팀 / 설정</Breadcrumb><Heading><TitleBlock><Title>팀 설정</Title><Subtitle>팀 정보를 불러오지 못했습니다.</Subtitle></TitleBlock></Heading><ErrorCard onRetry={refresh} /><Button variant="secondary" onClick={() => navigate('/teams')}>팀 목록</Button></Page>;
+    content = <Page><Breadcrumb>팀 / 설정</Breadcrumb><Heading><TitleGroup><PageTitle>팀 설정</PageTitle><Subtitle>팀 정보를 불러오지 못했습니다.</Subtitle></TitleGroup></Heading><ErrorCard onRetry={refresh} /><Button variant="secondary" onClick={() => navigate('/teams')}>팀 목록</Button></Page>;
   } else {
     const quota = team.quota?.vm;
     const transferCandidate = team.members.find(member => member.role === 'devops') ?? team.members.find(member => member.role !== 'leader');
@@ -487,14 +480,14 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
       <Page>
         <Breadcrumb>{team.name} / 팀 설정</Breadcrumb>
         <Heading>
-          <TitleBlock><Title>팀 설정</Title><Subtitle>{team.name} · 내 역할 <RoleName>{team.my_role ? roleLabels[team.my_role] : '관리자'}</RoleName></Subtitle></TitleBlock>
+          <TitleGroup><PageTitle>팀 설정</PageTitle><Subtitle>{team.name} · 내 역할 <RoleName>{team.my_role ? roleLabels[team.my_role] : '관리자'}</RoleName></Subtitle></TitleGroup>
         </Heading>
 
         {team.status === 'pending' && <Banner title="팀 승인 대기 중" description="승인 전에는 팀 자원을 만들 수 없습니다. 초대 관리와 팀 설정을 계속 이용할 수 있습니다." tone="warning" icon={<Octicon name="clock" size={20} />} />}
         {team.status === 'rejected' && <Banner title="팀 승인이 거절되었습니다" description={team.rejection_reason ?? '거절 사유가 제공되지 않았습니다.'} tone="danger" icon={<Octicon name="alert" size={20} />} />}
 
         <Panel aria-labelledby="team-members-title">
-          <PanelTitle id="team-members-title">팀원 · <RoleName>{team.members.length}명</RoleName></PanelTitle>
+          <SectionTitle id="team-members-title">팀원 · <RoleName>{team.members.length}명</RoleName></SectionTitle>
           <MemberTable>
             <TableHeader><span>이름</span><span>역할</span><span>합류일</span><span>관리</span></TableHeader>
             {team.members.map(member => (
@@ -524,7 +517,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
 
         <TwoColumns>
           <Panel aria-labelledby="invite-form-title">
-            <InviteHeader><PanelTitle id="invite-form-title">팀원 초대</PanelTitle><Button type="submit" form="team-invite-form" variant="primary" icon={<Octicon name="plus" size={16} />} disabled={!inviteAllowed || busyAction === 'invite'}>{busyAction === 'invite' ? '보내는 중…' : '초대 보내기'}</Button></InviteHeader>
+            <InviteHeader><SectionTitle id="invite-form-title">팀원 초대</SectionTitle><Button type="submit" form="team-invite-form" variant="primary" icon={<Octicon name="plus" size={16} />} disabled={!inviteAllowed || busyAction === 'invite'}>{busyAction === 'invite' ? '보내는 중…' : '초대 보내기'}</Button></InviteHeader>
             <InviteForm id="team-invite-form" onSubmit={handleInvite}>
               {demoMode && <Hint>{isDemoFixtureMode() ? '초대할 학생의 학교 이메일을 정확히 입력하세요.\nGSM SV에 한 번 로그인한 학생만 초대할 수 있습니다.' : '초대할 팀원의 이메일을 입력하세요.'}</Hint>}
               <TextField label="학교 이메일" type="email" autoComplete="email" value={email} onChange={event => { setEmail(event.currentTarget.value); setFormError(''); }} placeholder="student@school.example" error={formError || undefined} disabled={!inviteAllowed || busyAction === 'invite'} />
@@ -537,7 +530,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
           </Panel>
 
           <Panel aria-labelledby="pending-invites-title">
-            <InviteHeader><PanelTitle id="pending-invites-title">대기 중인 초대 · <RoleName>{invitations.length}</RoleName></PanelTitle>{!demoMode && <Button variant="ghost" icon={<Octicon name="sync" size={16} />} onClick={refresh} disabled={loading || inviteLoadError}>새로고침</Button>}</InviteHeader>
+            <InviteHeader><SectionTitle id="pending-invites-title">대기 중인 초대 · <RoleName>{invitations.length}</RoleName></SectionTitle>{!demoMode && <Button variant="ghost" icon={<Octicon name="sync" size={16} />} onClick={refresh} disabled={loading || inviteLoadError}>새로고침</Button>}</InviteHeader>
             {!team.permissions.invite_member ? <Muted>초대 목록은 팀장 권한으로만 확인할 수 있습니다.</Muted> : inviteLoadError ? <ErrorCard onRetry={refresh} size="compact" /> : invitations.length === 0 ? <Muted>보낸 초대가 없습니다.</Muted> : (
               <InvitationList>
                 {invitations.map(invitation => (
@@ -557,7 +550,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
         </TwoColumns>
 
         <Panel aria-labelledby="team-quota-title">
-          <PanelTitle id="team-quota-title">팀 할당량 · {team.status === 'approved' ? quotaTier(quota?.vcpu.limit) : '승인 대기'}</PanelTitle>
+          <SectionTitle id="team-quota-title">팀 할당량 · {team.status === 'approved' ? quotaTier(quota?.vcpu.limit) : '승인 대기'}</SectionTitle>
           {!quota ? <Muted>팀이 승인되면 VM 할당량이 표시됩니다.</Muted> : <QuotaRows>
             {([['vCPU', quota.vcpu, ''], ['RAM', quota.ram_gb, ' GB'], ['SSD', quota.ssd_gb, ' GB']] as const).map(([label, usage, suffix]) => {
               const percent = quotaPercent(usage);
@@ -577,7 +570,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
         </Panel>
 
         <Panel aria-labelledby="role-descriptions-title">
-          <PanelTitle id="role-descriptions-title">역할별 권한</PanelTitle>
+          <SectionTitle id="role-descriptions-title">역할별 권한</SectionTitle>
           <RoleCards>
             <RoleCard><RoleIcon><Octicon name="shield" size={16} /></RoleIcon><RoleCopy><RoleLabel>팀장</RoleLabel><RoleDescription>{demoMode ? '팀원 초대·제외, DevOps 부여, 팀장 넘기기, 해체 요청과 DevOps의 모든 권한' : '초대 관리 및 팀 구성의 책임자입니다. 역할 변경·팀장 이전은 관련 API 계약이 없어 사용할 수 없습니다.'}</RoleDescription></RoleCopy></RoleCard>
             <RoleCard><RoleIcon><Octicon name="terminal" size={16} /></RoleIcon><RoleCopy><RoleLabel>DevOps 엔지니어</RoleLabel><RoleDescription>{demoMode ? '팀 VM 생성·삭제, 전원 제어, 사양·Snapshot·포트·방화벽·HTTPS 설정' : '팀 VM과 인프라 설정 권한은 API가 확인된 기능에서만 적용됩니다.'}</RoleDescription></RoleCopy></RoleCard>

@@ -1,5 +1,6 @@
 import { requestJson, requestNoContent } from '../../../shared/api';
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createId } from '../../../shared/lib';
 
 const demoNotificationSlice = 'notifications';
 
@@ -53,7 +54,7 @@ function persistDemoNotifications(items: NotificationItem[]): void {
 
 export function addDemoNotification(notification: Omit<NotificationItem, 'id' | 'read' | 'created_at'>): boolean {
   if (!isDemoMode()) return false;
-  const next = [{ ...notification, id: `demo-${crypto.randomUUID()}`, read: false, created_at: new Date().toISOString() }, ...getDemoNotifications()].slice(0, 50);
+  const next = [{ ...notification, id: `demo-${createId()}`, read: false, created_at: new Date().toISOString() }, ...getDemoNotifications()].slice(0, 50);
   return saveDemoNotifications(next);
 }
 

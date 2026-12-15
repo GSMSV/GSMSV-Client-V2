@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '../../../../shared/ui/controls';
 import { DeleteConfirmDialog } from '../../../../shared/ui/feedback';
-import { ModalSurface } from '../../../../shared/ui/feedback/ModalSurface';
+import { ModalSurface } from '../../../../shared/ui/feedback';
 import { getWithdrawalItems, getWithdrawalStep, withdrawDemoAccount, type WithdrawalStep } from '../model/demoWithdrawal';
 import { AccountDialog, DialogCopy } from './AccountDialog';
 import { Octicon } from '../../../../shared/ui/icons';

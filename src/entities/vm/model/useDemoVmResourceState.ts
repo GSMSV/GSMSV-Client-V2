@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isDemoMode } from '../../../shared/demo';
+import { isDemoMode, isDemoStateKey } from '../../../shared/demo';
 import { getDemoVmState } from './demoVmStore';
 
 export function useDemoVmResourceState(identifier?: string) {
@@ -13,7 +13,7 @@ export function useDemoVmResourceState(identifier?: string) {
     if (!enabled) return;
     const refresh = () => setState({ ...getDemoVmState() });
     function sync(event: StorageEvent) {
-      if (!event.key || event.key.startsWith('gsmsv.demo.state.v1.')) refresh();
+      if (!event.key || isDemoStateKey(event.key)) refresh();
     }
     window.addEventListener('storage', sync);
     const timer = scheduled ? window.setInterval(refresh, queued ? 1_000 : 30_000) : undefined;
