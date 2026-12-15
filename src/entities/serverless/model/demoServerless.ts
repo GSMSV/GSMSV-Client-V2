@@ -1,4 +1,4 @@
-import { isDemoFixtureMode } from '../../../shared/demo';
+import { DEMO_TEAM, DEMO_USER, isDemoFixtureMode } from '../../../shared/demo';
 import { DemoServerlessStorageError, readDemoServerlessMirror, transactDemoServerlessState } from './demoServerlessStorage';
 import { validateCronExpression } from './cron';
 import { formatServerlessExpiry, getServerlessExtendedExpiry } from './serverlessExpiry';
@@ -78,9 +78,9 @@ const seed: DemoServerlessState = {
       variables: [{ name: 'GREETING', secret: false, value: '안녕하세요' }, { name: 'API_KEY', secret: true }],
       triggers: [{ id: 'http', type: 'HTTP', schedule: 'POST', enabled: true }, { id: 'cron', type: 'Cron', schedule: '0 9 * * *', enabled: true }],
       versions: [
-        { id: '7', label: '버전 7', savedAt: '2026. 09. 29. 14:32', author: '김지민', changeSummary: '코드', current: true, code: jsCode, runtime: 'javascript', timeoutSeconds: 30, memoryMb: 128 },
-        { id: '6', label: '버전 6', savedAt: '2026. 09. 29. 11:05', author: '김지민', changeSummary: '실행 제한', current: false, code: jsCode, runtime: 'javascript', timeoutSeconds: 30, memoryMb: 128 },
-        { id: '5', label: '버전 5', savedAt: '2026. 09. 28. 17:20', author: '김지민', changeSummary: '코드 · Runtime', current: false, code: jsCode, runtime: 'javascript', timeoutSeconds: 30, memoryMb: 128 },
+        { id: '7', label: '버전 7', savedAt: '2026. 09. 29. 14:32', author: DEMO_USER.name, changeSummary: '코드', current: true, code: jsCode, runtime: 'javascript', timeoutSeconds: 30, memoryMb: 128 },
+        { id: '6', label: '버전 6', savedAt: '2026. 09. 29. 11:05', author: DEMO_USER.name, changeSummary: '실행 제한', current: false, code: jsCode, runtime: 'javascript', timeoutSeconds: 30, memoryMb: 128 },
+        { id: '5', label: '버전 5', savedAt: '2026. 09. 28. 17:20', author: DEMO_USER.name, changeSummary: '코드 · Runtime', current: false, code: jsCode, runtime: 'javascript', timeoutSeconds: 30, memoryMb: 128 },
       ],
       runs: initialLogHistory,
       testResult: { responseJson: '{\n  "message": "안녕하세요, 지민!"\n}', statusLabel: '성공', statusMessage: '함수가 정상적으로 응답했습니다', pathLabel: '수동 실행', pathCaption: '오늘 실행 1,285 / 10,000회에 포함됩니다', durationLabel: '182ms', durationCaption: '메모리 46MB 사용', logs: 'Greeting sent 지민', timestampLabel: '2026. 09. 29. 14:34:12', dailyExecutionsUsed: 1285 },
@@ -91,8 +91,8 @@ const seed: DemoServerlessState = {
       triggers: [{ id: 'health-http', type: 'HTTP', schedule: 'GET', enabled: false }], versions: [], runs: [], testResult: null,
     },
     {
-      id: 'connect-api', name: 'connect-api', description: 'GSM Connect 팀 API', runtime: 'javascript', timeoutSeconds: 30, memoryMb: 128,
-      code: jsCode, active: true, expiresAt: '2026. 10. 06.', teamId: 'demo-team', variables: [],
+      id: 'connect-api', name: 'connect-api', description: `${DEMO_TEAM.name} 팀 API`, runtime: 'javascript', timeoutSeconds: 30, memoryMb: 128,
+      code: jsCode, active: true, expiresAt: '2026. 10. 06.', teamId: DEMO_TEAM.id, variables: [],
       triggers: [{ id: 'connect-http', type: 'HTTP', schedule: 'POST', enabled: true }], versions: [], runs: [], testResult: null,
     },
   ],
@@ -259,7 +259,7 @@ function version(fn: DemoServerlessFunction, state: DemoServerlessState, summary
   const currentId = String(state.sequence + 1);
   const label = `버전 ${currentId}`;
   const now = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Seoul' }).format(new Date());
-  fn.versions = [{ id: currentId, label, savedAt: now, author: '김지민', changeSummary: summary, current: true, code: fn.code, runtime: fn.runtime, timeoutSeconds: fn.timeoutSeconds, memoryMb: fn.memoryMb }, ...fn.versions.map(item => ({ ...item, current: false }))].slice(0, 10);
+  fn.versions = [{ id: currentId, label, savedAt: now, author: DEMO_USER.name, changeSummary: summary, current: true, code: fn.code, runtime: fn.runtime, timeoutSeconds: fn.timeoutSeconds, memoryMb: fn.memoryMb }, ...fn.versions.map(item => ({ ...item, current: false }))].slice(0, 10);
 }
 
 /**

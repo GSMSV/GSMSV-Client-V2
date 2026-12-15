@@ -1,4 +1,4 @@
-import { createDemoStore, isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
+import { createDemoStore, DEMO_TEAM, DEMO_USER, isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
 import { listDemoTeams } from '../../team/demo';
 import { createId } from '../../../shared/lib';
 
@@ -22,15 +22,15 @@ export interface DemoProfile {
 };
 
 const seedProfile: DemoProfile = {
-  name: '김지민',
+  name: DEMO_USER.name,
   grade: 2,
   classNumber: 1,
   studentNumber: 7,
   major: '소프트웨어개발과',
-  email: 'jimin@example.com',
+  email: DEMO_USER.email,
   userId: 'user-8hq2m5v7c3kx',
   joinedAt: '2026-03-02',
-  teamName: 'GSM Connect',
+  teamName: DEMO_TEAM.name,
   teamRole: '팀장',
   photoDataUrl: null,
   github: '@gsm-jimin',

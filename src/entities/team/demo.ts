@@ -1,6 +1,6 @@
 import type { TeamDetail, TeamSummary } from './model/types';
 import { getSessionUser } from '../session';
-import { createDemoStore, isDemoFixtureMode, isDemoMode } from '../../shared/demo';
+import { createDemoStore, DEMO_TEAM, DEMO_USER, isDemoFixtureMode, isDemoMode } from '../../shared/demo';
 import { createId } from '../../shared/lib';
 
 export interface DemoTeamInvitation {
@@ -39,7 +39,7 @@ const demoStudentDirectory: DemoStudentAccount[] = [
   { name: '오세린', email: 'serin@example.com', classLabel: '1학년 2반 5번' },
   { name: '박민준', email: 'minjun@example.com', classLabel: '2학년 1반 12번' },
   { name: '이서아', email: 'student@example.com', classLabel: '2학년 3반 8번' },
-  { name: '김지민', email: 'jimin@example.com', classLabel: '2학년 1반 7번' },
+  { name: DEMO_USER.name, email: DEMO_USER.email, classLabel: '2학년 1반 7번' },
   { name: '한도윤', email: 'doyoon@example.com', classLabel: '2학년 1반 12번' },
   { name: '윤채원', email: 'chaewon@example.com', classLabel: '2학년 1반 15번' },
 ];
@@ -63,20 +63,20 @@ interface DemoTeamState {
 
 const seedState: DemoTeamState = {
   teams: [{
-    id: 'demo-team',
-    name: 'GSM Connect',
+    id: DEMO_TEAM.id,
+    name: DEMO_TEAM.name,
     status: 'pending',
     rejection_reason: null,
     my_role: 'leader',
     members: [
-      { member_id: 'demo-student', name: '김지민', email: 'jimin@example.com', role: 'leader', profile_image_url: null, joined_at: '2026-09-29' },
+      { member_id: DEMO_USER.id, name: DEMO_USER.name, email: DEMO_USER.email, role: 'leader', profile_image_url: null, joined_at: '2026-09-29' },
       { member_id: 'demo-member-1', name: '한도윤', email: 'doyoon@example.com', role: 'devops', profile_image_url: null, joined_at: '2026-09-29' },
       { member_id: 'demo-member-2', name: '윤채원', email: 'chaewon@example.com', role: 'member', profile_image_url: null, joined_at: '2026-09-30' },
     ],
     quota: { vm: { vcpu: { used: 4, limit: 4 }, ram_gb: { used: 6, limit: 8 }, ssd_gb: { used: 50, limit: 60 } } },
     permissions: { invite_member: true, remove_member: true, grant_devops: true, transfer_leader: true, disband_team: true, leave_team: true, resubmit_team: false },
   }],
-  invitations: [{ id: 'demo-invite-token', token: 'demo-invite-token', teamId: 'demo-team', email: 'student@example.com', sent_at: '2026-11-12T09:00:00.000Z', expires_at: '2026-11-19T09:00:00.000Z' }],
+  invitations: [{ id: 'demo-invite-token', token: 'demo-invite-token', teamId: DEMO_TEAM.id, email: 'student@example.com', sent_at: '2026-11-12T09:00:00.000Z', expires_at: '2026-11-19T09:00:00.000Z' }],
   quotaRequests: [],
   nextTeamNumber: 1,
 };
@@ -130,7 +130,7 @@ export function createDemoTeam(name: string): TeamSummary {
     status: 'pending',
     rejection_reason: null,
     my_role: 'leader',
-    members: [{ member_id: 'demo-student', name: '김지민', email: 'jimin@example.com', role: 'leader', profile_image_url: null, joined_at: new Date().toISOString() }],
+    members: [{ member_id: DEMO_USER.id, name: DEMO_USER.name, email: DEMO_USER.email, role: 'leader', profile_image_url: null, joined_at: new Date().toISOString() }],
     quota: { vm: { vcpu: { used: 0, limit: 4 }, ram_gb: { used: 0, limit: 8 }, ssd_gb: { used: 0, limit: 60 } } },
     permissions: { invite_member: true, remove_member: true, grant_devops: true, transfer_leader: true, disband_team: true, leave_team: true, resubmit_team: true },
   };
@@ -290,7 +290,7 @@ export function leaveDemoTeam(teamId: string): boolean {
   const next: DemoTeamDetail = {
     ...team,
     my_role: null,
-    members: team.members.filter(member => member.member_id !== 'demo-student'),
+    members: team.members.filter(member => member.member_id !== DEMO_USER.id),
     permissions: { invite_member: false, remove_member: false, grant_devops: false, transfer_leader: false, disband_team: false, leave_team: false, resubmit_team: false },
   };
   return saveState({ ...state, teams: state.teams.map(item => item.id === id ? next : item) });
@@ -366,7 +366,7 @@ export function leaveDemoTeamsForWithdrawal(): boolean {
 
   const teams = state.teams.map(team => {
     if (team.my_role === null) return team;
-    const members = team.members.filter(member => member.member_id !== 'demo-student');
+    const members = team.members.filter(member => member.member_id !== DEMO_USER.id);
     if (team.my_role === 'leader' && members.length) {
       const successor = members.find(member => member.role === 'devops') ?? members[0];
       return {

@@ -1,3 +1,4 @@
+import { DEMO_USER } from './demoIdentity';
 import { saveSessionUser, type SessionUserRole } from '../../../entities/session';
 
 const demoModeKey = 'gsmsv.demo.mode.v2';
@@ -91,8 +92,8 @@ export function startDemoSession(role: SessionUserRole): boolean {
   }
 
   saveSessionUser({
-    id: role === 'admin' ? 'demo-admin' : 'demo-student',
-    name: role === 'admin' ? '관리자' : '김지민',
+    id: role === 'admin' ? 'demo-admin' : DEMO_USER.id,
+    name: role === 'admin' ? '관리자' : DEMO_USER.name,
     role,
   });
   return true;

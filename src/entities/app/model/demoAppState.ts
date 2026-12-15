@@ -1,4 +1,4 @@
-import { createDemoStore, isDemoFixtureMode, isDemoMode } from "../../../shared/demo";
+import { createDemoStore, DEMO_TEAM, DEMO_USER, isDemoFixtureMode, isDemoMode } from "../../../shared/demo";
 import type { AppOwner, AppListItem } from "./types";
 import { getDemoTeam } from "../../team/demo";
 import { getDemoDatabaseState, saveDemoDatabaseState } from "../../database/demo";
@@ -81,11 +81,14 @@ const minute = 60_000;
 const day = 24 * 60 * minute;
 const demoNow = Date.now();
 
+/** 개인 앱의 소유자. 목데이터에서 로그인한 학생이다. */
+export const demoPersonalAppOwner = { type: "user", id: DEMO_USER.id, name: DEMO_USER.name } as const;
+
 const demoAppSeed: DemoManagedApp[] = [
   {
     id: "demo-portfolio-web",
     name: "portfolio-web",
-    owner: { type: "user", id: "demo-student", name: "김지민" },
+    owner: { ...demoPersonalAppOwner },
     sourceType: "github",
     repository: "gsm-jimin/portfolio-web",
     branch: "main",
@@ -134,7 +137,7 @@ const demoAppSeed: DemoManagedApp[] = [
             id: "a1b2c3d",
             status: "running",
             commit: "메인 화면 문구 수정",
-            author: "김지민",
+            author: DEMO_USER.name,
             at: "11월 2일 14:20",
             message: "빌드 로그 보기",
           },
@@ -151,7 +154,7 @@ const demoAppSeed: DemoManagedApp[] = [
             status: "failed",
             failure: "build",
             commit: "의존성 업데이트",
-            author: "김지민",
+            author: DEMO_USER.name,
             at: "11월 1일 22:40",
             message: "빌드 로그 보기",
           },
@@ -159,7 +162,7 @@ const demoAppSeed: DemoManagedApp[] = [
             id: "3d2e1f0",
             status: "previous",
             commit: "첫 화면 만들기",
-            author: "김지민",
+            author: DEMO_USER.name,
             at: "10월 30일 18:02",
             message: "되돌리기",
           },
@@ -205,7 +208,7 @@ const demoAppSeed: DemoManagedApp[] = [
             id: "c9d8e7f",
             status: "previous",
             commit: "일일 리포트 작업",
-            author: "김지민",
+            author: DEMO_USER.name,
             at: "11월 2일 03:00",
             message: "성공",
           },
@@ -219,16 +222,16 @@ const demoAppSeed: DemoManagedApp[] = [
 ];
 
 const failureDeployments: DemoDeployment[] = [
-  { id: "8b5f3a2", status: "failed", failure: "timeout", commit: "빌드 설정 수정", author: "김지민", at: "11월 1일 20:25", message: "빌드 로그 보기" },
-  { id: "6e4d2c1", status: "failed", failure: "pre-deploy", commit: "마이그레이션 추가", author: "김지민", at: "11월 1일 16:14", message: "빌드 로그 보기" },
-  { id: "5c3b2a1", status: "failed", failure: "health", commit: "상태 확인 경로 수정", author: "김지민", at: "11월 1일 10:05", message: "빌드 로그 보기" },
+  { id: "8b5f3a2", status: "failed", failure: "timeout", commit: "빌드 설정 수정", author: DEMO_USER.name, at: "11월 1일 20:25", message: "빌드 로그 보기" },
+  { id: "6e4d2c1", status: "failed", failure: "pre-deploy", commit: "마이그레이션 추가", author: DEMO_USER.name, at: "11월 1일 16:14", message: "빌드 로그 보기" },
+  { id: "5c3b2a1", status: "failed", failure: "health", commit: "상태 확인 경로 수정", author: DEMO_USER.name, at: "11월 1일 10:05", message: "빌드 로그 보기" },
 ];
 
 const demoTeamAppSeed: DemoManagedApp = {
   ...structuredClone(demoAppSeed[0]),
   id: "demo-team-portal",
   name: "connect-portal",
-  owner: { type: "team", id: "demo-team", name: "GSM Connect" },
+  owner: { type: "team", id: DEMO_TEAM.id, name: DEMO_TEAM.name },
   repository: "gsm-jimin/connect-portal",
   services: demoAppSeed[0].services.map((service, index) => ({
     ...structuredClone(service),
@@ -341,12 +344,12 @@ export function getDemoAppSummaries(owner?: AppOwner): AppListItem[] {
     .filter((app) => (!isDemoAppExpired(app) || Date.now() < getDemoAppDeletionTime(app)) &&
       (!owner || (app.owner?.type === owner.type && app.owner.id === owner.id)))
     .map((app) => ({
-      grn: `grn:gsmsv:app:${app.owner?.id ?? "demo-student"}:${app.id}`,
+      grn: `grn:gsmsv:app:${app.owner?.id ?? DEMO_USER.id}:${app.id}`,
       id: app.id,
       name: app.name,
-      owner: app.owner ?? { type: "user", id: "demo-student", name: "김지민" },
+      owner: app.owner ?? { ...demoPersonalAppOwner },
       status: isDemoAppExpired(app) ? "suspended" : "active",
-      created_by: "demo-student",
+      created_by: DEMO_USER.id,
       created_at: app.createdAtMs ? new Date(app.createdAtMs).toISOString() : "2026-10-01T00:00:00.000Z",
       updated_at: app.createdAtMs ? new Date(app.createdAtMs).toISOString() : "2026-11-13T04:00:00.000Z",
       demoDetails: {
@@ -529,7 +532,6 @@ export function getDemoAppQuota(owner: Pick<AppOwner, "type" | "id">) {
   };
 }
 
-export const demoPersonalAppOwner = { type: "user", id: "demo-student", name: "김지민" } as const;
 
 export function isDemoAppSubdomainAvailable(value: string, currentServiceId?: string) {
   const reserved = ["www", "api", "admin", "status", "docs", "reserved", "login"];

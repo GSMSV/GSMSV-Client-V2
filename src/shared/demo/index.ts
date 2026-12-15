@@ -1,3 +1,4 @@
+export { DEMO_TEAM, DEMO_USER } from './model/demoIdentity';
 export {
   DEMO_STORAGE_VERSION,
   isDemoMode,

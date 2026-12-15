@@ -1,5 +1,5 @@
 import { getDemoTeam } from '../../team/demo';
-import { createDemoStore, isDemoFixtureMode, subscribeDemoState, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createDemoStore, DEMO_TEAM, DEMO_USER, isDemoFixtureMode, readDemoState, subscribeDemoState, writeDemoState } from '../../../shared/demo';
 
 export type VmStatus = 'queued' | 'running' | 'stopped';
 export type VmOwner = 'personal' | 'team';
@@ -161,7 +161,7 @@ const initialVmState: DemoVmState = {
       name: 'portfolio-api',
       purpose: '포트폴리오 프로젝트의 API 서버 운영',
       owner: 'personal',
-      creator: '김지민',
+      creator: DEMO_USER.name,
       role: 'leader',
       status: 'running',
       cpu: 2,
@@ -188,7 +188,7 @@ const initialVmState: DemoVmState = {
       name: 'portfolio-worker',
       purpose: '포트폴리오 프로젝트의 백그라운드 작업 서버 운영',
       owner: 'personal',
-      creator: '김지민',
+      creator: DEMO_USER.name,
       role: 'leader',
       status: 'queued',
       cpu: 2,
@@ -210,12 +210,12 @@ const initialVmState: DemoVmState = {
       id: 'connect-api',
       grn: 'team-vm-connect-api',
       name: 'connect-api',
-      purpose: 'GSM Connect 서비스 API 서버 운영',
+      purpose: `${DEMO_TEAM.name} 서비스 API 서버 운영`,
       owner: 'team',
-      teamId: 'demo-team',
-      teamName: 'GSM Connect',
+      teamId: DEMO_TEAM.id,
+      teamName: DEMO_TEAM.name,
       teamScenario: 'member-view',
-      creator: '김지민',
+      creator: DEMO_USER.name,
       role: 'member',
       status: 'running',
       cpu: 2,
@@ -236,10 +236,10 @@ const initialVmState: DemoVmState = {
       id: 'connect-db',
       grn: 'team-vm-connect-db',
       name: 'connect-db',
-      purpose: 'GSM Connect 서비스 Database 운영',
+      purpose: `${DEMO_TEAM.name} 서비스 Database 운영`,
       owner: 'team',
-      teamId: 'demo-team',
-      teamName: 'GSM Connect',
+      teamId: DEMO_TEAM.id,
+      teamName: DEMO_TEAM.name,
       teamScenario: 'member-view',
       creator: '한도윤',
       role: 'member',
@@ -261,7 +261,7 @@ const initialVmState: DemoVmState = {
   // Matches the seed rows (portfolio-api and portfolio-worker each count 10 GB of SSD); saveDemoVmState recomputes the same totals.
   personalQuota: { cpu: 4, memory: 8, disk: 20, cpuLimit: 4, memoryLimit: 8, diskLimit: 30 },
   teamQuota: { cpu: 0, memory: 0, disk: 0, cpuLimit: 4, memoryLimit: 8, diskLimit: 60 },
-  teamQuotas: { 'demo-team': { cpu: 0, memory: 0, disk: 0, cpuLimit: 4, memoryLimit: 8, diskLimit: 60 } },
+  teamQuotas: { [DEMO_TEAM.id]: { cpu: 0, memory: 0, disk: 0, cpuLimit: 4, memoryLimit: 8, diskLimit: 60 } },
   sequence: 1,
 };
 
@@ -297,7 +297,7 @@ const teamDraft: VmDraft = {
   disk: 20,
   os: 'Linux Ubuntu 22.04 LTS',
   name: 'connect-web',
-  purpose: 'GSM Connect 서비스 API 서버 운영',
+  purpose: `${DEMO_TEAM.name} 서비스 API 서버 운영`,
 };
 
 function defaultVmDraft(owner: VmOwner): VmDraft {
@@ -405,14 +405,14 @@ export function cancelDemoVmCreateRequest(vmId: string): boolean {
 export function saveDemoVmState(state: DemoVmState): boolean {
   const personalVms = state.vms.filter(vm => vm.owner === 'personal');
   const teamIds = new Set([
-    'demo-team',
+    DEMO_TEAM.id,
     ...Object.keys(state.teamQuotas ?? {}),
-    ...state.vms.filter(vm => vm.owner === 'team').map(vm => vm.teamId || 'demo-team'),
+    ...state.vms.filter(vm => vm.owner === 'team').map(vm => vm.teamId || DEMO_TEAM.id),
   ]);
   const teamQuotas = Object.fromEntries([...teamIds].map(teamId => {
-    const previous = state.teamQuotas?.[teamId] ?? (teamId === 'demo-team' ? state.teamQuota : undefined);
+    const previous = state.teamQuotas?.[teamId] ?? (teamId === DEMO_TEAM.id ? state.teamQuota : undefined);
     const vms = state.vms.filter(vm => vm.owner === 'team'
-      && (vm.teamId || 'demo-team') === teamId
+      && (vm.teamId || DEMO_TEAM.id) === teamId
       && teamQuotaScenario(vm) === 'leader-create');
     return [teamId, {
       cpu: vms.reduce((sum, vm) => sum + vm.cpu, 0),
@@ -432,7 +432,7 @@ export function saveDemoVmState(state: DemoVmState): boolean {
       disk: personalVms.reduce((sum, vm) => sum + quotaDisk(vm), 0),
     },
     teamQuotas,
-    teamQuota: teamQuotas['demo-team'],
+    teamQuota: teamQuotas[DEMO_TEAM.id],
   });
 }
 
@@ -446,7 +446,7 @@ function quotaDisk(vm: DemoVm): number {
 
 function vmDraftKey(owner: VmOwner, teamId?: string): string {
   if (owner === 'personal') return personalDraftKey;
-  return !teamId || teamId === 'demo-team' ? teamDraftKey : `${teamDraftKey}.${teamId}`;
+  return !teamId || teamId === DEMO_TEAM.id ? teamDraftKey : `${teamDraftKey}.${teamId}`;
 }
 
 export function getDemoVmDraft(owner: VmOwner, teamId?: string): VmDraft {
@@ -462,7 +462,7 @@ export function resetDemoVmDraft(owner: VmOwner, teamId?: string): void {
 }
 
 export function getDemoVmQuota(state: DemoVmState, teamId: string): DemoVmQuota {
-  const quota = (teamId === 'demo-team' ? state.teamQuota : state.teamQuotas?.[teamId])
+  const quota = (teamId === DEMO_TEAM.id ? state.teamQuota : state.teamQuotas?.[teamId])
     ?? { cpu: 0, memory: 0, disk: 0, cpuLimit: 4, memoryLimit: 8, diskLimit: 60 };
   const limits = getDemoTeam(teamId)?.quota?.vm;
   if (!limits) return quota;
@@ -475,10 +475,10 @@ export function getDemoVmQuota(state: DemoVmState, teamId: string): DemoVmQuota 
 }
 
 export function listDemoTeamVms(state: DemoVmState, teamId: string): DemoVm[] {
-  return state.vms.filter(vm => vm.owner === 'team' && (vm.teamId || 'demo-team') === teamId);
+  return state.vms.filter(vm => vm.owner === 'team' && (vm.teamId || DEMO_TEAM.id) === teamId);
 }
 
-export function makeDemoVm(state: DemoVmState, draft: VmDraft, owner: VmOwner, teamId = 'demo-team', teamName = 'GSM Connect', creatorName = '김지민'): { state: DemoVmState; vm: DemoVm } {
+export function makeDemoVm(state: DemoVmState, draft: VmDraft, owner: VmOwner, teamId: string = DEMO_TEAM.id, teamName: string = DEMO_TEAM.name, creatorName: string = DEMO_USER.name): { state: DemoVmState; vm: DemoVm } {
   const sequence = state.sequence;
   const team = owner === 'team';
   const suffix = String(sequence).padStart(3, '0');
@@ -491,7 +491,7 @@ export function makeDemoVm(state: DemoVmState, draft: VmDraft, owner: VmOwner, t
     owner,
     ...(team ? { teamId, teamName } : {}),
     ...(team ? { teamScenario: 'leader-create' as const } : {}),
-    creator: team ? creatorName : '김지민',
+    creator: team ? creatorName : DEMO_USER.name,
     role: 'leader',
     status: 'queued',
     requestedAtMs: Date.now(),
@@ -514,7 +514,7 @@ export function makeDemoVm(state: DemoVmState, draft: VmDraft, owner: VmOwner, t
     vms: [...state.vms, vm],
     sequence: sequence + 1,
     ...(team ? {
-      teamQuota: teamId === 'demo-team' ? { ...getDemoVmQuota(state, teamId), cpu: state.teamQuota.cpu + vm.cpu, memory: state.teamQuota.memory + vm.memory, disk: state.teamQuota.disk + vm.disk } : state.teamQuota,
+      teamQuota: teamId === DEMO_TEAM.id ? { ...getDemoVmQuota(state, teamId), cpu: state.teamQuota.cpu + vm.cpu, memory: state.teamQuota.memory + vm.memory, disk: state.teamQuota.disk + vm.disk } : state.teamQuota,
       teamQuotas: {
         ...state.teamQuotas,
         [teamId]: { ...getDemoVmQuota(state, teamId), cpu: getDemoVmQuota(state, teamId).cpu + vm.cpu, memory: getDemoVmQuota(state, teamId).memory + vm.memory, disk: getDemoVmQuota(state, teamId).disk + vm.disk },

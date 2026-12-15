@@ -1,4 +1,4 @@
-import { createDemoStore, DEMO_DATABASE_STATE_CHANGE_EVENT, isDemoFixtureMode } from '../../../shared/demo';
+import { createDemoStore, DEMO_DATABASE_STATE_CHANGE_EVENT, DEMO_TEAM, DEMO_USER, isDemoFixtureMode } from '../../../shared/demo';
 import type { DatabaseQuota } from '../../quota';
 import type { DatabaseBackup, DatabaseCredentials, DatabaseDetail, DatabaseEngine, DatabaseSummary } from './types';
 import { createId } from '../../../shared/lib';
@@ -14,11 +14,11 @@ export interface DemoDatabaseState {
   unlockedAt?: Record<string, string>;
 }
 
-const welcomeGrn = 'grn:gsmsv:database:demo-student:welcome-db';
-const teamGrn = 'grn:gsmsv:database:demo-team:connect-db';
-const teamSuspendedGrn = 'grn:gsmsv:database:demo-team:connect-legacy-db';
-const teamMemberViewGrn = 'grn:gsmsv:database:demo-team:connect-stats-db';
-const demoTeamMemberNames = ['김지민', '한도윤', '윤채원'];
+const welcomeGrn = `grn:gsmsv:database:${DEMO_USER.id}:welcome-db`;
+const teamGrn = `grn:gsmsv:database:${DEMO_TEAM.id}:connect-db`;
+const teamSuspendedGrn = `grn:gsmsv:database:${DEMO_TEAM.id}:connect-legacy-db`;
+const teamMemberViewGrn = `grn:gsmsv:database:${DEMO_TEAM.id}:connect-stats-db`;
+const demoTeamMemberNames = [DEMO_USER.name, '한도윤', '윤채원'];
 /** 쿼리 콘솔에서 INSERT·UPDATE 한 번이 늘리는(DELETE·TRUNCATE·DROP 한 번이 줄이는) 용량. */
 export const DEMO_DATABASE_WRITE_STEP_GB = 0.26;
 const fullPermissions = { view: true, view_credentials: true, update: true, rotate_password: true, delete: true, extend: true, read_backup: true, restore_backup: true };
@@ -29,34 +29,34 @@ const demoDatabaseSeed: DemoDatabaseState = {
   databases: [
     {
       grn: welcomeGrn, id: 'welcome-db', name: 'welcome-db',
-      owner: { type: 'user', id: 'demo-student', name: '김지민' },
+      owner: { type: 'user', id: DEMO_USER.id, name: DEMO_USER.name },
       engine: 'mysql', isolation: 'shared', status: 'active', write_locked: false,
       connection: { host: 'db-demo.gs-msv.local', port: 3306, database: 'welcome_db', username: 'welcome_user', tls: true },
       storage: { used_gb: 0.3, owner_total_used_gb: 0.3, owner_limit_gb: 1 }, max_connections: 10,
-      created_by: { name: '김지민' }, created_at: '2026-09-29T00:00:00.000Z', updated_at: '2026-10-01T04:00:00.000Z', expires_at: '2026-10-06T14:59:59.000Z',
+      created_by: { name: DEMO_USER.name }, created_at: '2026-09-29T00:00:00.000Z', updated_at: '2026-10-01T04:00:00.000Z', expires_at: '2026-10-06T14:59:59.000Z',
       permissions: { view: true, view_credentials: true, update: true, rotate_password: true, delete: true, extend: true, read_backup: true, restore_backup: true },
     },
     {
       grn: teamGrn, id: 'connect-db', name: 'connect-db',
-      owner: { type: 'team', id: 'demo-team', name: 'GSM Connect' },
+      owner: { type: 'team', id: DEMO_TEAM.id, name: DEMO_TEAM.name },
       engine: 'mysql', isolation: 'shared', status: 'active', write_locked: false,
       connection: { host: 'team-db-demo.gs-msv.local', port: 3306, database: 'connect_db', username: 'connect_admin', tls: true },
       storage: { used_gb: 7.4, owner_total_used_gb: 10.7, owner_limit_gb: 60 }, max_connections: 100,
-      created_by: { name: '김지민' }, created_at: '2026-10-03T00:00:00.000Z', updated_at: '2026-11-12T04:00:00.000Z', expires_at: '2026-12-31T14:59:59.000Z',
+      created_by: { name: DEMO_USER.name }, created_at: '2026-10-03T00:00:00.000Z', updated_at: '2026-11-12T04:00:00.000Z', expires_at: '2026-12-31T14:59:59.000Z',
       permissions: { ...fullPermissions },
     },
     {
       grn: teamSuspendedGrn, id: 'connect-legacy-db', name: 'connect-legacy-db',
-      owner: { type: 'team', id: 'demo-team', name: 'GSM Connect' },
+      owner: { type: 'team', id: DEMO_TEAM.id, name: DEMO_TEAM.name },
       engine: 'mysql', isolation: 'shared', status: 'suspended', write_locked: false,
       connection: { host: 'team-db-demo.gs-msv.local', port: 3306, database: 'connect_legacy_db', username: 'connect_legacy', tls: true },
       storage: { used_gb: 1.2, owner_total_used_gb: 10.7, owner_limit_gb: 60 }, max_connections: 100,
-      created_by: { name: '김지민' }, created_at: '2026-09-06T05:00:00.000Z', updated_at: '2026-10-06T05:00:00.000Z', expires_at: '2026-10-06T05:00:00.000Z',
+      created_by: { name: DEMO_USER.name }, created_at: '2026-09-06T05:00:00.000Z', updated_at: '2026-10-06T05:00:00.000Z', expires_at: '2026-10-06T05:00:00.000Z',
       permissions: { ...fullPermissions },
     },
     {
       grn: teamMemberViewGrn, id: 'connect-stats-db', name: 'connect-stats-db',
-      owner: { type: 'team', id: 'demo-team', name: 'GSM Connect' },
+      owner: { type: 'team', id: DEMO_TEAM.id, name: DEMO_TEAM.name },
       engine: 'mysql', isolation: 'shared', status: 'active', write_locked: false,
       connection: { host: 'team-db-demo.gs-msv.local', port: 3306, database: 'connect_stats_db', username: 'connect_stats', tls: true },
       storage: { used_gb: 2.1, owner_total_used_gb: 10.7, owner_limit_gb: 60 }, max_connections: 100,
@@ -293,7 +293,7 @@ export function createDemoDatabase(
   const state = getDemoDatabaseState();
   const ownerInfo = owner
     ? { type: 'team' as const, id: owner.id, name: owner.name }
-    : { type: 'user' as const, id: 'demo-student', name: '김지민' };
+    : { type: 'user' as const, id: DEMO_USER.id, name: DEMO_USER.name };
   const id = `demo-${createId()}`;
   const now = new Date().toISOString();
   const dedicated = isolation === 'dedicated';
@@ -309,7 +309,7 @@ export function createDemoDatabase(
     connection: { host: dedicated ? 'team-db-demo.gs-msv.local' : 'db-demo.gs-msv.local', port: engine === 'mysql' ? 3306 : 5432, database: id.replaceAll('-', '_'), username: `${ownerInfo.id}_user`, tls: true },
     storage: { used_gb: 0, owner_total_used_gb: 0, owner_limit_gb: owner ? 60 : 1 },
     max_connections: dedicated ? 100 : 10,
-    created_by: { name: '김지민' },
+    created_by: { name: DEMO_USER.name },
     created_at: now,
     updated_at: now,
     expires_at: new Date(Date.now() + (dedicated ? 31 : 7) * 86_400_000).toISOString(),
