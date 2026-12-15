@@ -231,15 +231,6 @@ export default function AppsListPage() {
     return () => controller.abort();
   }, [demoMode, loadApps, loadQuota, loadTeams, retryKey]);
 
-  useEffect(() => {
-    if (!quotaOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setQuotaOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [quotaOpen]);
-
   const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
     if (item === 'apps') navigate('/apps');
     if (item === 'database') navigate('/databases');

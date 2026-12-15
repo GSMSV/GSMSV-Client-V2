@@ -163,13 +163,6 @@ export default function DatabaseBackupsPage() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    if (!selectedBackup) return;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && !restoring) setSelectedBackup(null); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedBackup, restoring]);
-
   const sortedBackups = useMemo(() => [...(backups.value ?? [])].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()), [backups.value]);
   const databaseListPath = (database: DatabaseDetail) => database.owner.type === 'team'
     ? `/databases?owner=${encodeURIComponent(database.owner.id)}`

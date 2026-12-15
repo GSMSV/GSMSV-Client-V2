@@ -179,11 +179,6 @@ export default function DatabaseSettingsPage(){
     },4_000);
     return()=>window.clearTimeout(timer);
   },[deleteOperation,navigate,detail.value]);
-  useEffect(()=>{
-    if(!showRotationDialog&&!rotationResult&&!showDeleteDialog)return;
-    const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!rotating&&!deleting){setShowRotationDialog(false);setRotationResult(null);setShowDeleteDialog(false);}};
-    window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown);
-  },[showRotationDialog,rotationResult,showDeleteDialog,rotating,deleting]);
 
   const databaseListPath=(database:DatabaseDetail)=>database.owner.type==='team'?`/databases?owner=${encodeURIComponent(database.owner.id)}`:'/databases';
   const teamPath=(database:DatabaseDetail,suffix='')=>`/teams/${encodeURIComponent(database.owner.id)}${suffix}`;
