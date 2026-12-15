@@ -1,5 +1,5 @@
 import { requestJson, requestNoContent } from '../../../shared/api';
-import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createDemoStore, isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
 import { createId } from '../../../shared/lib';
 
 const demoNotificationSlice = 'notifications';
@@ -37,15 +37,18 @@ function seededDemoNotifications(): NotificationItem[] {
   ];
 }
 
+const notificationStore = createDemoStore<NotificationItem[]>({
+  slice: demoNotificationSlice,
+  seed: () => isDemoFixtureMode() ? seededDemoNotifications() : [],
+  validate: (value): value is NotificationItem[] => Array.isArray(value) && value.every(item => item && typeof item.id === 'string'),
+});
+
 function getDemoNotifications(): NotificationItem[] {
-  const seed = isDemoFixtureMode() ? seededDemoNotifications() : [];
-  const stored = readDemoState<unknown>(demoNotificationSlice, seed);
-  if (Array.isArray(stored) && stored.every(item => item && typeof item.id === 'string')) return stored;
-  return seed;
+  return notificationStore.get();
 }
 
 function saveDemoNotifications(items: NotificationItem[]): boolean {
-  return writeDemoState(demoNotificationSlice, items);
+  return notificationStore.save(items);
 }
 
 function persistDemoNotifications(items: NotificationItem[]): void {

@@ -1,5 +1,5 @@
 import { getDemoTeam } from '../../team/demo';
-import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createDemoStore, isDemoFixtureMode, subscribeDemoState, readDemoState, writeDemoState } from '../../../shared/demo';
 
 export type VmStatus = 'queued' | 'running' | 'stopped';
 export type VmOwner = 'personal' | 'team';
@@ -65,7 +65,6 @@ export interface DeletedDemoVm {
 }
 
 export interface DemoVmState {
-  schemaVersion?: number;
   vms: DemoVm[];
   deletedVms?: DeletedDemoVm[];
   personalQuota: DemoVmQuota;
@@ -154,10 +153,7 @@ function expiredTeamVmTimes(now = Date.now()): Pick<DemoVm, 'requestedAtMs' | 'c
   return { requestedAtMs: createdAt, createdAt: formatDemoVmDate(createdAt), expiresAt: formatDemoVmDate(expiresAt) };
 }
 
-const currentSchemaVersion = 5;
-
 const initialVmState: DemoVmState = {
-  schemaVersion: currentSchemaVersion,
   vms: [
     {
       id: 'portfolio-api',
@@ -270,7 +266,6 @@ const initialVmState: DemoVmState = {
 };
 
 const emptyVmState: DemoVmState = {
-  schemaVersion: currentSchemaVersion,
   vms: [],
   deletedVms: [],
   personalQuota: { cpu: 0, memory: 0, disk: 0, cpuLimit: 4, memoryLimit: 8, diskLimit: 30 },
@@ -307,7 +302,7 @@ const teamDraft: VmDraft = {
 
 function defaultVmDraft(owner: VmOwner): VmDraft {
   const fixtureDraft = owner === 'team' ? teamDraft : personalDraft;
-  return isDemoFixtureMode() ? fixtureDraft : { ...fixtureDraft, name: '', purpose: '' };
+  return isDemoFixtureMode() ? { ...fixtureDraft } : { ...fixtureDraft, name: '', purpose: '' };
 }
 
 /** Workspace VMs get a distinct mock SSH port derived from their sequence suffix. */
@@ -368,113 +363,28 @@ export function getDemoVmState(): DemoVmState {
   return saveDemoVmState(next) ? readStoredDemoVmState() : state;
 }
 
-function migrateToSchema5(stored: DemoVmState): DemoVmState {
-  const vms = stored.vms.map(vm => {
-    if (vm.id === 'portfolio-worker' && vm.owner === 'personal' && vm.status === 'queued'
-      && vm.requestedAtMs === undefined && vm.demoQuotaDisk === 20) {
-      return { ...vm, demoQuotaDisk: 10 };
-    }
-    if (vm.id === 'connect-db' && vm.owner === 'team' && vm.status === 'stopped'
-      && vm.requestedAtMs === undefined && vm.expiresAt === '2026.10.31 14:00 (KST)') {
-      return { ...vm, ...expiredTeamVmTimes() };
-    }
-    return vm;
-  });
-  const migrated = { ...stored, schemaVersion: currentSchemaVersion, vms };
-  saveDemoVmState(migrated);
-  return readDemoState<DemoVmState | null>(stateKey, migrated) ?? migrated;
+function isDemoVmState(value: unknown): value is DemoVmState {
+  if (!value || typeof value !== 'object') return false;
+  const state = value as Partial<DemoVmState>;
+  return Array.isArray(state.vms) && Boolean(state.personalQuota) && Boolean(state.teamQuota);
 }
 
+const vmStore = createDemoStore<DemoVmState>({
+  slice: stateKey,
+  seed: () => isDemoFixtureMode() ? initialVmState : emptyVmState,
+  validate: isDemoVmState,
+});
+
 function readStoredDemoVmState(): DemoVmState {
-  const stored = readDemoState<DemoVmState | null>(stateKey, null);
-  if (!stored || !Array.isArray(stored.vms) || !stored.personalQuota || !stored.teamQuota) return isDemoFixtureMode() ? initialVmState : emptyVmState;
-  if ((stored.schemaVersion ?? 0) >= currentSchemaVersion) return stored;
-  if ((stored.schemaVersion ?? 0) === 4) return migrateToSchema5(stored);
+  return vmStore.get();
+}
 
-  if ((stored.schemaVersion ?? 0) >= 3) {
-    const vms = stored.vms.map(vm => {
-      if (vm.id === 'portfolio-api' && vm.owner === 'personal' && vm.disk === 20) {
-        return { ...vm, demoQuotaDisk: 10 };
-      }
-      if (vm.id === 'portfolio-worker' && vm.owner === 'personal' && vm.status === 'queued'
-        && vm.cpu === 2 && vm.memory === 4 && vm.disk === 10
-        && vm.createdAt === '요청 접수 · 대기 2건') {
-        return { ...vm, disk: 20, demoQuotaDisk: 20 };
-      }
-      return vm;
-    });
-    return migrateToSchema5({ ...stored, schemaVersion: 4, vms });
-  }
-
-  const legacySeedVms = initialVmState.vms
-    .filter(vm => vm.id === 'portfolio-api' || vm.id === 'connect-api')
-    .map(vm => vm.owner === 'team' ? { ...vm, teamId: 'gsm-connect' } : vm);
-  const hasUnchangedLegacySeed = stored.schemaVersion === undefined
-    && stored.vms.length === legacySeedVms.length
-    && legacySeedVms.every(seed => {
-      const existing = stored.vms.find(vm => vm.id === seed.id);
-      return Boolean(existing && JSON.stringify(existing) === JSON.stringify(seed));
-    })
-    && stored.personalQuota.cpu === 2 && stored.personalQuota.memory === 4 && stored.personalQuota.disk === 20
-    && stored.personalQuota.cpuLimit === 4 && stored.personalQuota.memoryLimit === 8 && stored.personalQuota.diskLimit === 30
-    && stored.teamQuota.cpu === 0 && stored.teamQuota.memory === 0 && stored.teamQuota.disk === 0
-    && stored.teamQuota.cpuLimit === 4 && stored.teamQuota.memoryLimit === 8 && stored.teamQuota.diskLimit === 60;
-
-  let vms = stored.vms.map(vm => {
-    if (vm.owner !== 'team') return vm;
-    const normalized = vm.teamId === 'gsm-connect'
-      ? { ...vm, teamId: 'demo-team', teamName: vm.teamName || 'GSM Connect' }
-      : vm;
-    return {
-      ...normalized,
-      teamScenario: normalized.teamScenario ?? (normalized.role === 'member' ? 'member-view' : 'leader-create'),
-    };
-  });
-  // Add the newer Figma rows only when the complete persisted state still matches
-  // the original seed. An absent row in any user-modified state may be a deletion.
-  if (hasUnchangedLegacySeed) {
-    for (const seedId of ['portfolio-worker', 'connect-db']) {
-      const seed = initialVmState.vms.find(vm => vm.id === seedId);
-      if (seed && !vms.some(vm => vm.id === seed.id)) vms = [...vms, seed];
-    }
-  }
-  const existingTeamQuotas = stored.teamQuotas && typeof stored.teamQuotas === 'object' ? stored.teamQuotas : {};
-  const teamIds = new Set(vms.filter(vm => vm.owner === 'team').map(vm => vm.teamId || 'demo-team'));
-  teamIds.add('demo-team');
-  const teamQuotas: Record<string, DemoVmQuota> = {};
-
-  for (const id of teamIds) {
-    const previous = existingTeamQuotas[id] ?? (id === 'demo-team' ? stored.teamQuota : undefined);
-    const teamVms = vms.filter(vm => vm.owner === 'team'
-      && (vm.teamId || 'demo-team') === id
-      && teamQuotaScenario(vm) === 'leader-create');
-    teamQuotas[id] = {
-      cpu: teamVms.reduce((sum, vm) => sum + vm.cpu, 0),
-      memory: teamVms.reduce((sum, vm) => sum + vm.memory, 0),
-      disk: teamVms.reduce((sum, vm) => sum + quotaDisk(vm), 0),
-      cpuLimit: previous?.cpuLimit ?? 4,
-      memoryLimit: previous?.memoryLimit ?? 8,
-      diskLimit: previous?.diskLimit ?? 60,
-    };
-  }
-
-  const personalVms = vms.filter(vm => vm.owner === 'personal');
-  const personalQuota = {
-    ...stored.personalQuota,
-    cpu: personalVms.reduce((sum, vm) => sum + vm.cpu, 0),
-    memory: personalVms.reduce((sum, vm) => sum + vm.memory, 0),
-    disk: personalVms.reduce((sum, vm) => sum + quotaDisk(vm), 0),
-  };
-
-  const migratedState: DemoVmState = {
-    ...stored,
-    schemaVersion: 4,
-    vms,
-    personalQuota,
-    teamQuotas,
-    teamQuota: teamQuotas['demo-team'],
-  };
-  return migrateToSchema5(migratedState);
+/**
+ * VM 목데이터가 바뀌면(다른 탭 포함) `listener`를 부른다. 팀 권한·할당량이 VM 화면에 드러나므로
+ * 팀 목데이터가 바뀌어도 부른다. 해제 함수를 돌려준다.
+ */
+export function subscribeDemoVmState(listener: () => void): () => void {
+  return subscribeDemoState(slice => slice === vmStore.slice || slice === 'teams', listener);
 }
 
 export function removeDemoVm(state: DemoVmState, vm: DemoVm): DemoVmState {
@@ -513,9 +423,8 @@ export function saveDemoVmState(state: DemoVmState): boolean {
       diskLimit: previous?.diskLimit ?? 60,
     } satisfies DemoVmQuota];
   }));
-  return writeDemoState(stateKey, {
+  return vmStore.save({
     ...state,
-    schemaVersion: currentSchemaVersion,
     personalQuota: {
       ...state.personalQuota,
       cpu: personalVms.reduce((sum, vm) => sum + vm.cpu, 0),
@@ -541,18 +450,7 @@ function vmDraftKey(owner: VmOwner, teamId?: string): string {
 }
 
 export function getDemoVmDraft(owner: VmOwner, teamId?: string): VmDraft {
-  const draft = readDemoState<VmDraft | null>(vmDraftKey(owner, teamId), null);
-  if (!draft) return defaultVmDraft(owner);
-  const isPreviousPersonalSeed = owner === 'personal'
-    && draft.cpu === 2 && draft.memory === 4 && draft.disk === 10
-    && draft.os === 'Linux Ubuntu 22.04 LTS'
-    && draft.name === 'portfolio-batch'
-    && draft.purpose === '포트폴리오 프로젝트의 배치 작업 서버 운영';
-  const isPreviousTeamSeed = owner === 'team' && draft.name === 'connect-api'
-    && draft.purpose === teamDraft.purpose && draft.cpu === teamDraft.cpu
-    && draft.memory === teamDraft.memory && draft.disk === teamDraft.disk && draft.os === teamDraft.os;
-  if (isPreviousTeamSeed) return defaultVmDraft('team');
-  return isPreviousPersonalSeed ? defaultVmDraft('personal') : draft;
+  return readDemoState<VmDraft | null>(vmDraftKey(owner, teamId), null) ?? defaultVmDraft(owner);
 }
 
 export function saveDemoVmDraft(owner: VmOwner, draft: VmDraft, teamId?: string): void {

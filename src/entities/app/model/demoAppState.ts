@@ -1,9 +1,4 @@
-import {
-  isDemoMode,
-  readDemoState,
-  isDemoFixtureMode,
-  writeDemoState,
-} from "../../../shared/demo";
+import { createDemoStore, isDemoFixtureMode, isDemoMode } from "../../../shared/demo";
 import type { AppOwner, AppListItem } from "./types";
 import { getDemoTeam } from "../../team/demo";
 import { getDemoDatabaseState, saveDemoDatabaseState } from "../../database/demo";
@@ -280,7 +275,17 @@ const readOnlyApp: DemoManagedApp = {
   }],
 };
 
-const seedApps = [...demoAppSeed, demoTeamAppSeed, expiredApp, readOnlyApp];
+/** 웹 서비스의 배포 기록 끝에 실패 사례(시간 초과·배포 전 명령·상태 확인)를 붙인다. 최근 10건만 남긴다. */
+function withFailureDeployments(app: DemoManagedApp): DemoManagedApp {
+  return {
+    ...app,
+    services: app.services.map(service => service.type === "웹"
+      ? { ...service, deployments: [...service.deployments, ...failureDeployments.filter(item => !service.deployments.some(previous => previous.id === item.id))].slice(0, 10) }
+      : service),
+  };
+}
+
+const seedApps = [...demoAppSeed, demoTeamAppSeed, expiredApp, readOnlyApp].map(withFailureDeployments);
 
 function isDemoManagedApp(value: unknown): value is DemoManagedApp {
   if (!value || typeof value !== "object") return false;
@@ -319,39 +324,15 @@ function isDemoManagedApp(value: unknown): value is DemoManagedApp {
   );
 }
 
+const appStore = createDemoStore<DemoManagedApp[]>({
+  slice: "apps.services",
+  seed: () => isDemoFixtureMode() ? seedApps : [],
+  validate: (value): value is DemoManagedApp[] => Array.isArray(value) && value.every(isDemoManagedApp),
+});
+
 export function getDemoApps(): DemoManagedApp[] {
   if (!isDemoMode()) return [];
-  const teamFixtureRemoved = readDemoState("apps.teamFixtureRemoved", false);
-  const storedApps = readDemoState<unknown>("apps.services.v2", undefined);
-  const legacyApps = storedApps === undefined ? readDemoState<unknown>("apps.services", undefined) : undefined;
-  const saved = storedApps ?? legacyApps;
-  const valid = Array.isArray(saved) && saved.every(isDemoManagedApp);
-  let apps: DemoManagedApp[] = valid
-    ? saved.map((app: DemoManagedApp) => ({ ...app, owner: app.owner ?? demoPersonalAppOwner }))
-    : (isDemoFixtureMode() ? structuredClone(seedApps) : []);
-  if (valid && storedApps !== undefined) return apps;
-  if (valid && isDemoFixtureMode()) {
-    const migrationFixtures = teamFixtureRemoved
-      ? [expiredApp, readOnlyApp]
-      : [demoTeamAppSeed, expiredApp, readOnlyApp];
-    for (const app of migrationFixtures) {
-      if (!apps.some((item) => item.id === app.id)) apps.push(structuredClone(app));
-    }
-  } else if (teamFixtureRemoved) {
-    apps = apps.filter((app) => app.id !== demoTeamAppSeed.id);
-  }
-  return apps.map((app) => ({
-    ...seedApps.find((seed) => seed.id === app.id),
-    ...app,
-    services: app.services.map((service) => {
-      const seeded = seedApps.find((seed) => seed.id === app.id)?.services.find((item) => item.id === service.id);
-      const existing = service.deployments;
-      const deployments = seeded?.type === "웹"
-        ? [...existing, ...failureDeployments.filter((item) => !existing.some((previous) => previous.id === item.id))].slice(0, 10)
-        : existing;
-      return { ...seeded, ...service, deployments };
-    }),
-  }));
+  return appStore.get().map(app => ({ ...app, owner: app.owner ?? demoPersonalAppOwner }));
 }
 
 export function getDemoAppSummaries(owner?: AppOwner): AppListItem[] {
@@ -381,7 +362,7 @@ export function getDemoAppSummaries(owner?: AppOwner): AppListItem[] {
 }
 
 export function saveDemoApps(apps: DemoManagedApp[]): boolean {
-  return isDemoMode() && writeDemoState("apps.services.v2", apps);
+  return isDemoMode() && appStore.save(apps);
 }
 
 export function getDemoApp(id: string): DemoManagedApp | undefined {
@@ -571,6 +552,5 @@ export function isDemoAppId(id: string): boolean {
 
 export function removeDemoAppsByTeam(teamId: string): boolean {
   const apps = getDemoApps();
-  return saveDemoApps(apps.filter(app => app.owner?.type !== "team" || app.owner.id !== teamId))
-    && (teamId !== demoTeamAppSeed.owner?.id || writeDemoState("apps.teamFixtureRemoved", true));
+  return saveDemoApps(apps.filter(app => app.owner?.type !== "team" || app.owner.id !== teamId));
 }

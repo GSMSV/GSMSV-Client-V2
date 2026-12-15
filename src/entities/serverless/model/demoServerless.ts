@@ -1,5 +1,5 @@
-import { isDemoFixtureMode, readDemoState } from '../../../shared/demo';
-import { DemoServerlessStorageError, transactDemoServerlessState } from './demoServerlessStorage';
+import { isDemoFixtureMode } from '../../../shared/demo';
+import { DemoServerlessStorageError, readDemoServerlessMirror, transactDemoServerlessState } from './demoServerlessStorage';
 import { validateCronExpression } from './cron';
 import { formatServerlessExpiry, getServerlessExtendedExpiry } from './serverlessExpiry';
 import { createId } from '../../../shared/lib';
@@ -31,7 +31,6 @@ export interface DemoServerlessFunction {
 }
 export interface DemoServerlessState { functions: DemoServerlessFunction[]; dailyLimit: number; executionsToday: number; sequence: number; }
 
-const key = 'serverless.functions';
 /** 개인 함수 개수 한도. Figma 13-02(698:3860)의 "개인 3 / 3"을 따른다. */
 export const demoServerlessFunctionLimit = 3;
 export class DemoServerlessFunctionLimitError extends Error {
@@ -109,39 +108,13 @@ function isState(value: unknown): value is DemoServerlessState {
 }
 
 function normalizeState(value: unknown): { value: DemoServerlessState; changed: boolean } {
-  if (!isState(value)) return { value: structuredClone(getSeed()), changed: true };
-  const migrated = structuredClone(value);
-  let changed = false;
-  for (const fn of migrated.functions) {
-    if (fn.id === 'welcome-api' && fn.databaseId === 'student-db') {
-      fn.databaseId = 'welcome-db';
-      changed = true;
-    }
-    for (const trigger of fn.triggers) {
-      if (trigger.type === 'HTTP' && trigger.schedule.endsWith(' 요청 시')) {
-        trigger.schedule = trigger.schedule.slice(0, -' 요청 시'.length).toUpperCase();
-        changed = true;
-      } else if (trigger.type === 'Cron' && trigger.schedule === '매일 오전 9:00') {
-        trigger.schedule = '0 9 * * *';
-        changed = true;
-      }
-    }
-    if (fn.id === 'welcome-api' && fn.runs.length === initialRuns.length && initialRuns.every((run, index) => fn.runs[index]?.id === run.id)) {
-      fn.runs = structuredClone(initialLogHistory);
-      changed = true;
-    }
-    if (fn.id === 'welcome-api' && fn.testResult && fn.testResult.dailyExecutionsUsed === undefined) {
-      const used = migrated.executionsToday === 1284 ? 1285 : migrated.executionsToday;
-      fn.testResult.dailyExecutionsUsed = used;
-      fn.testResult.pathCaption = `오늘 실행 ${used.toLocaleString('ko-KR')} / ${migrated.dailyLimit.toLocaleString('ko-KR')}회에 포함됩니다`;
-      changed = true;
-    }
-  }
-  return { value: migrated, changed };
+  return isState(value)
+    ? { value: structuredClone(value), changed: false }
+    : { value: structuredClone(getSeed()), changed: true };
 }
 
 export function getDemoServerlessState(): DemoServerlessState {
-  return normalizeState(readDemoState<unknown>(key, structuredClone(getSeed()))).value;
+  return normalizeState(readDemoServerlessMirror()).value;
 }
 
 /**

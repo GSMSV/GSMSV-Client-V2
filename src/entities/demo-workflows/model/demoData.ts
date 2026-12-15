@@ -239,11 +239,7 @@ export function getDemoCliRequest(): StoredCliLoginRequest {
     writeDemoState(cliRequestKey, request);
     return request;
   }
-  if (typeof stored.expiresAtMs === 'number' && Number.isFinite(stored.expiresAtMs)) return stored;
-  const remainingMinutes = Number(stored.expiresAt.match(/(\d+)\s*분/)?.[1] ?? 10);
-  const migrated = { ...stored, expiresAtMs: Date.now() + Math.max(0, Math.min(10, remainingMinutes)) * 60_000 };
-  writeDemoState(cliRequestKey, migrated);
-  return migrated;
+  return stored;
 }
 
 export function normalizeCliCode(value: string): string | null {

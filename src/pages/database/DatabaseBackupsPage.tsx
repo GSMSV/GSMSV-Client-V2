@@ -5,7 +5,7 @@ import { downloadDatabaseBackup, getDatabase, listDatabaseBackups, restoreDataba
 import type { DatabaseBackup, DatabaseDetail, RestoreDatabaseBackupResponse } from '../../entities/database';
 import { getSessionUser } from '../../entities/session';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
-import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
+import { DEMO_DATABASE_STATE_CHANGE_EVENT, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
@@ -142,8 +142,8 @@ export default function DatabaseBackupsPage() {
   useEffect(() => {
     if (!isDemoMode()) return;
     const refresh = () => setRetryKey(value => value + 1);
-    window.addEventListener('gsmsv:demo-database-state-change', refresh);
-    return () => window.removeEventListener('gsmsv:demo-database-state-change', refresh);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
+    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
   }, []);
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import type { AppSummary } from '../../app';
 import type { MyQuota } from '../../quota';
 import type { TeamSummary } from '../../team';
-import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createDemoStore, isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
 import { getDemoVmState } from '../../vm';
 import { getDemoServerlessFunctions } from '../../serverless';
 import { getDemoDatabaseState } from '../../database/model/demoDatabase';
@@ -68,8 +68,13 @@ export const demoHomeApps: AppSummary[] = [{
   permissions: { view: true, update: true, extend: true, delete: true },
 }];
 
+const homeStore = createDemoStore<DemoHomeState>({
+  slice: 'home',
+  seed: () => isDemoFixtureMode() ? seedHome : { firstVisit: true, functions: [] },
+});
+
 export function getDemoHomeState(): DemoHomeState | null {
-  return isDemoMode() ? readDemoState('home', isDemoFixtureMode() ? seedHome : { firstVisit: true, functions: [] }) : null;
+  return isDemoMode() ? homeStore.get() : null;
 }
 
 export function isDemoWorkspaceFirstVisit(): boolean {
@@ -80,7 +85,7 @@ export function isDemoWorkspaceFirstVisit(): boolean {
 }
 
 export function saveDemoHomeState(value: DemoHomeState): boolean {
-  return isDemoMode() && writeDemoState('home', value);
+  return isDemoMode() && homeStore.save(value);
 }
 
 export function setDemoFirstVisit(firstVisit: boolean): boolean {

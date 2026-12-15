@@ -1,4 +1,4 @@
-import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createDemoStore, isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
 import { listDemoTeams } from '../../team/demo';
 import { createId } from '../../../shared/lib';
 
@@ -42,14 +42,18 @@ const seedProfile: DemoProfile = {
   accountDeleted: false,
 };
 
-export function getDemoProfile(): DemoProfile | null {
-  if (!isDemoMode()) return null;
-  const fallback = isDemoFixtureMode() ? seedProfile : {
+const profileStore = createDemoStore<DemoProfile>({
+  slice: 'profile',
+  seed: () => isDemoFixtureMode() ? seedProfile : {
     ...seedProfile,
     joinedAt: new Date().toISOString().slice(0, 10),
     teamName: '', teamRole: '', github: null, cliDevices: [],
-  };
-  const profile = readDemoState('profile', fallback);
+  },
+});
+
+export function getDemoProfile(): DemoProfile | null {
+  if (!isDemoMode()) return null;
+  const profile = profileStore.get();
   if (isDemoFixtureMode()) return profile;
   const teams = listDemoTeams();
   const team = teams.find(item => item.status === 'approved') ?? teams[0];
@@ -61,7 +65,7 @@ export function getDemoProfile(): DemoProfile | null {
 }
 
 export function saveDemoProfile(profile: DemoProfile): boolean {
-  return isDemoMode() && writeDemoState('profile', profile);
+  return isDemoMode() && profileStore.save(profile);
 }
 
 export function updateDemoProfile(changes: Partial<DemoProfile>): DemoProfile | null {
