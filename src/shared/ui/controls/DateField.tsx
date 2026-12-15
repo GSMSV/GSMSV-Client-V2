@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import type { ReactNode } from 'react';
+import { useDismissOnOutside } from '../../lib';
 import { Octicon } from '../icons';
 
 export interface DateFieldProps {
@@ -198,7 +199,12 @@ export function DateField({
     const initial = selected ?? new Date();
     return new Date(initial.getFullYear(), initial.getMonth(), 1);
   });
+  const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  useDismissOnOutside(rootRef, open, (reason) => {
+    setOpen(false);
+    if (reason === 'escape') triggerRef.current?.focus();
+  });
   const firstWeekday = new Date(view.getFullYear(), view.getMonth(), 1).getDay();
   const daysInMonth = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
 
@@ -207,7 +213,7 @@ export function DateField({
   };
 
   return (
-    <Root>
+    <Root ref={rootRef}>
       {label && <Label htmlFor={triggerId}>{label}</Label>}
       <DateTrigger
         ref={triggerRef}
