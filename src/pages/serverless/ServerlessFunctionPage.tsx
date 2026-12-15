@@ -31,6 +31,8 @@ export interface ServerlessFunctionPageProps {
   active?: boolean;
   code?: string;
   expiresAtLabel?: string;
+  /** 정지 시각까지 남은 날짜 수. 0 이하면 사용 기간이 끝난 것으로 안내한다. */
+  daysLeft?: number;
   extensionMessage?: string;
   savedVersionLabel?: string;
   triggerSummary?: string;
@@ -307,6 +309,7 @@ export function ServerlessFunctionPage({
   active: initialActive = true,
   code: initialCode = defaultCode,
   expiresAtLabel = '10월 6일 14:00',
+  daysLeft = 7,
   extensionMessage = '지금 연장하면 10월 20일 14:00까지 사용할 수 있습니다.',
   savedVersionLabel = '버전 7 · 2026. 09. 29. 14:32 저장',
   triggerSummary = 'HTTP POST · 매일 09:00 예약 실행',
@@ -398,8 +401,8 @@ export function ServerlessFunctionPage({
         action={<Button variant="secondary" icon={<Octicon name="calendar" size={16} />} disabled={!onExtend} onClick={onExtend}>사용 기간 연장</Button>}
       /> : <Banner
         tone="primary"
-        title={`만료까지 7일 남았습니다`}
-        description={`${expiresAtLabel}에 정지됩니다. ${extensionMessage}`}
+        title={daysLeft > 0 ? `만료까지 ${daysLeft}일 남았습니다` : '사용 기간이 끝났습니다'}
+        description={`${expiresAtLabel}에 ${daysLeft > 0 ? '정지됩니다' : '만료됐습니다'}. ${extensionMessage}`}
         icon={<Octicon name="clock" size={20} />}
         action={<Button variant="secondary" icon={<Octicon name="calendar" size={16} />} disabled={!onExtend} onClick={onExtend}>사용 기간 연장</Button>}
       />}

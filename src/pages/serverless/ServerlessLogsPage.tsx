@@ -32,7 +32,8 @@ export interface ServerlessLogsPageProps {
   emptyMessage?: string;
   enabledTabs?: readonly ServerlessLogsTab[];
   onSelectTab?: (tab: ServerlessLogsTab) => void;
-  onSelectRun?: (runId: string) => void;
+  /** 펼칠 실행 ID. 이미 펼친 행을 다시 누르면 null(접기)을 전달한다. */
+  onSelectRun?: (runId: string | null) => void;
   onPageChange?: (page: number) => void;
   onRefresh?: () => void;
   onDeleteAll?: () => void;
@@ -330,8 +331,10 @@ export function ServerlessLogsPage({
   const lastRecord = Math.min(page * pageSize, totalCount);
 
   const selectRun = (runId: string) => {
-    if (selectedRunId === undefined) setLocalSelection(runId === currentSelection ? null : runId);
-    onSelectRun?.(runId);
+    const nextSelection = runId === currentSelection ? null : runId;
+    // 부모가 null로 제어해도 기본 펼침(localSelection)으로 되돌아가지 않도록 함께 갱신한다.
+    setLocalSelection(nextSelection);
+    onSelectRun?.(nextSelection);
   };
 
   return (

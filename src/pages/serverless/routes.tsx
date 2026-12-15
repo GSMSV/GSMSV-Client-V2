@@ -14,12 +14,16 @@ import {
   extendDemoServerlessFunction,
   findDemoServerlessCodeError,
   formatCronExecution,
+  formatServerlessExpiryLabel,
   getDemoServerlessAccessibleFunction,
   getDemoServerlessFileName,
   getDemoServerlessFunctions,
+  getDemoServerlessNow,
   getDemoServerlessQuota,
   getDemoServerlessUrl,
   getNextCronExecution,
+  getServerlessExpiryDaysLeft,
+  getServerlessExtendedExpiry,
   loadDemoServerlessState,
   regenerateDemoServerlessUrl,
   redactDemoServerlessSecrets,
@@ -79,12 +83,6 @@ function getFunctionAccess(functionId: string | undefined, demoMode: boolean): {
   const role = fn?.teamId ? teams.find(team => team.id === fn.teamId)?.my_role : undefined;
   return { fn, readOnly: role === 'member' };
 }
-/** 시드의 'YYYY. MM. DD.' 만료일을 Figma 15(52:3378) 배너 형식 'M월 D일 14:00'으로 바꾼다. */
-function formatExpiryLabel(expiresAt: string) {
-  const match = /^\d{4}\. (\d{1,2})\. (\d{1,2})\.$/.exec(expiresAt.trim());
-  return match ? `${Number(match[1])}월 ${Number(match[2])}일 14:00` : expiresAt;
-}
-
 function refresh(setRevision: Dispatch<SetStateAction<number>>) { setRevision(value => value + 1); }
 
 function useServerlessStateRevision(functionId: string | undefined, demoMode: boolean) {
@@ -203,6 +201,7 @@ export function ServerlessFunctionRoute() {
   const enabledTabs: ServerlessFunctionTab[] = ['코드', '버전', 'Trigger', '환경변수', '테스트', 'Logs'];
   const changed = () => refresh(setRevision);
   const currentVersion = fn.versions.find(version => version.current) ?? fn.versions[0];
+  const now = getDemoServerlessNow();
   return (
     <ServerlessShell>
       <FunctionPage
@@ -214,7 +213,9 @@ export function ServerlessFunctionRoute() {
         memoryMb={fn.memoryMb}
         code={fn.code}
         active={fn.active}
-        expiresAtLabel={formatExpiryLabel(fn.expiresAt)}
+        expiresAtLabel={formatServerlessExpiryLabel(fn.expiresAt)}
+        daysLeft={getServerlessExpiryDaysLeft(fn.expiresAt, now) ?? undefined}
+        extensionMessage={`지금 연장하면 ${formatServerlessExpiryLabel(getServerlessExtendedExpiry(fn.expiresAt, now))}까지 사용할 수 있습니다.`}
         suspended={fn.suspended}
         readOnly={readOnly}
         savedVersionLabel={fn.versions[0] ? `${fn.versions[0].label} · ${fn.versions[0].savedAt} 저장` : '저장된 버전 없음'}

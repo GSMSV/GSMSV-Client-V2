@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { canManageDemoVm, getDemoVmState, isDemoVmExpired, saveDemoVmState, useDemoVmResourceState } from '../../entities/vm';
+import { canManageDemoVm, getDemoVmState, isDemoVmExpired, saveDemoVmState, startDemoVm, useDemoVmResourceState } from '../../entities/vm';
 import { getDemoTeam } from '../../entities/team/demo';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
@@ -184,20 +184,25 @@ export function VmMonitoringPage() {
   }
 
   function startVm() {
+    // 개요 화면과 같은 규칙(전원 요청 한도·마지막 시작 시각 기록)으로 시작한다.
     const latest = getDemoVmState();
-    const target = latest.vms.find(item => item.id === vmRecord.id);
-    if (!target || target.status !== 'stopped' || !canManageDemoVm(target) || isDemoVmExpired(target)) {
+    const now = Date.now();
+    const result = startDemoVm(latest, vmRecord.id, now);
+    if (result.kind === 'unavailable') {
       setState(latest);
       setNotice('현재 상태에서는 VM을 시작할 수 없습니다.');
       return;
     }
-    const next = { ...latest, vms: latest.vms.map(item => item.id === target.id ? { ...item, status: 'running' as const } : item) };
-    if (!saveDemoVmState(next)) {
+    if (result.kind === 'rate-limited') {
+      setNotice(`요청이 너무 많습니다. ${Math.ceil((result.availableAt - now) / 1000)}초 뒤 다시 시도해 주세요.`);
+      return;
+    }
+    if (!saveDemoVmState(result.state)) {
       setState(latest);
       setNotice('전원 상태를 저장하지 못했습니다. 다시 시도해 주세요.');
       return;
     }
-    setState(next);
+    setState(result.state);
     setNotice('VM을 시작했습니다.');
   }
 
