@@ -4,7 +4,7 @@ import { Button } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { SectionTitle } from '../../shared/ui/typography';
-import { roleLabel } from './teamsHomeModel';
+import { isCurrentUserMember, roleLabel } from './teamsHomeModel';
 import { BottomGrid, Member, MemberCopy, MemberCount, MemberIcon, MemberList, MemberName, MemberPanel, MemberRole, TeamWarning } from './teamsHomeStyles';
 
 export interface TeamMembersSectionProps {
@@ -23,7 +23,7 @@ export function TeamMembersSection({ currentTeam, invitedMembers, invitationsErr
           {currentTeam.members.map(member => (
             <Member key={member.member_id}>
               <MemberIcon aria-hidden="true"><Octicon name="person" size={18} /></MemberIcon>
-              <MemberCopy><MemberName>{member.name}{member.role === currentTeam.my_role ? ' (나)' : ''}</MemberName><MemberRole>{roleLabel[member.role]}</MemberRole></MemberCopy>
+              <MemberCopy><MemberName>{member.name}{isCurrentUserMember(member) ? ' (나)' : ''}</MemberName><MemberRole>{roleLabel[member.role]}</MemberRole></MemberCopy>
             </Member>
           ))}
           {invitedMembers.map(invitation => (

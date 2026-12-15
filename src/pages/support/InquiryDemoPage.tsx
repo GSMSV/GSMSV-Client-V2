@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import styled from 'styled-components';
 import { getDemoInquiries, saveDemoInquiries, type Inquiry } from '../../entities/demo-workflows';
+import { submitDemoInquiry } from '../../features/support/create-inquiry';
+import { getSessionUser } from '../../entities/session';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { Alert, Badge, Breadcrumb as WorkflowBreadcrumb, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Select, Subtitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
-import { createId } from '../../shared/lib';
 import { DialogTitle } from '../../shared/ui/typography';
 
 const Breadcrumb = styled(WorkflowBreadcrumb)`
@@ -186,10 +187,13 @@ export default function InquiryDemoPage() {
     if (!isDemoMode()) return;
     const text = content.trim();
     if (!text || text.length > 500) { setNotice('문의 내용은 1~500자로 입력해 주세요.'); return; }
-    const createdAt = new Date().toISOString().slice(0, 16).replaceAll('-', '.').replace('T', ' ');
-    const next: Inquiry = { id: `inquiry-${createId()}`, title: text.length > 48 ? `${text.slice(0, 48)}…` : text, author: '김지민', studentId: '2107', createdAt, vmName, content: text, ...(article ? { source: { title: article, ...(articleUrl ? { url: articleUrl } : {}) } } : {}), reply: '', status: '대기 중', isMine: true };
-    const updated = [next, ...getDemoInquiries()];
-    if (!saveDemoInquiries(updated)) { setNotice('질문을 등록하지 못했습니다. 다시 시도해 주세요.'); return; }
+    const updated = submitDemoInquiry({
+      content: text,
+      vmName,
+      source: article ? { title: article, ...(articleUrl ? { url: articleUrl } : {}) } : undefined,
+      fallbackAuthor: getSessionUser()?.name,
+    });
+    if (!updated) { setNotice('질문을 등록하지 못했습니다. 다시 시도해 주세요.'); return; }
     setItems(updated);
     setNotice('질문을 등록했습니다. 답변을 받으면 이 화면에서 확인할 수 있습니다.');
     setContent('');

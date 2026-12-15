@@ -237,9 +237,15 @@ export function getDemoTeamInvitationPreview(token: string): DemoTeamInvitationP
   const state = getState();
   const invitation = state.invitations.find(item => item.id === token || item.token === token);
   const team = invitation ? state.teams.find(item => item.id === invitation.teamId) : undefined;
-  if (!invitation || !team) return undefined;
+  if (!invitation || !team || isDemoTeamInvitationExpired(invitation)) return undefined;
   const leader = team.members.find(member => member.role === 'leader');
   return { teamName: team.name, memberCount: team.members.length, inviterName: leader?.name ?? '팀장', expiresAt: invitation.expires_at };
+}
+
+/** 만료 시각이 지났거나 읽을 수 없는 초대는 더 이상 쓸 수 없다. */
+export function isDemoTeamInvitationExpired(invitation: Pick<DemoTeamInvitation, 'expires_at'>, now = Date.now()): boolean {
+  const expiresAt = Date.parse(invitation.expires_at);
+  return !Number.isFinite(expiresAt) || expiresAt <= now;
 }
 
 export function listDemoTeamInvitations(teamId: string): DemoTeamInvitation[] {
@@ -275,7 +281,14 @@ export function acceptDemoTeamInvitation(token: string) {
   const state = getState();
   const invitation = state.invitations.find(item => item.id === token || item.token === token);
   const team = invitation ? state.teams.find(item => item.id === invitation.teamId) : undefined;
-  if (!isDemoMode() || !invitation || !team) throw new Error('GONE');
+  if (!isDemoMode() || !invitation || !team || isDemoTeamInvitationExpired(invitation)) throw new Error('GONE');
+  const remainingInvitations = state.invitations.filter(item => item.id !== invitation.id);
+  const email = invitation.email.trim().toLowerCase();
+  // 이미 팀원인 계정이 다시 수락해도 팀원을 두 번 넣지 않는다. 초대는 사용한 것으로 처리한다.
+  if (team.members.some(member => member.email.trim().toLowerCase() === email)) {
+    saveState({ ...state, invitations: remainingInvitations });
+    return { team: { id: team.id, name: team.name }, my_role: 'member' as const };
+  }
   const updatedTeam = {
     ...team,
     members: [...team.members, {
@@ -287,7 +300,7 @@ export function acceptDemoTeamInvitation(token: string) {
       joined_at: new Date().toISOString(),
     }],
   };
-  saveState({ ...state, teams: state.teams.map(item => item.id === team.id ? updatedTeam : item), invitations: state.invitations.filter(item => item.id !== invitation.id) });
+  saveState({ ...state, teams: state.teams.map(item => item.id === team.id ? updatedTeam : item), invitations: remainingInvitations });
   return { team: { id: team.id, name: team.name }, my_role: 'member' as const };
 }
 

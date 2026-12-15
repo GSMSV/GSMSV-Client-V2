@@ -13,7 +13,7 @@ import { findDemoStudentAccount, getDemoTeam, setDemoTeamApproval } from '../../
 import { createDemoTeamRequest } from '../../../features/team/create-team';
 import { getDefaultDemoAppSourceDraft, getDemoInstalledRepositories, installDemoRepository } from '../../../features/apps/createDemoAppDraft';
 import { getDemoInquiries, getDemoDbRequests, getDemoTeamRequests, getDemoAdminVms, getDemoAdminGrantCandidates } from '../../../entities/demo-workflows';
-import { getDemoInfraSnapshot, setDemoAdminVmPower } from '../../../entities/infra-node/demo';
+import { deleteDemoAdminVm, getDemoInfraSnapshot, setDemoAdminVmPower, updateDemoAdminVmDetails } from '../../../entities/infra-node/demo';
 import { listNotifications } from '../../../entities/notification';
 
 function visitWorkspace() {
@@ -96,6 +96,23 @@ describe('fresh interactive workspace', () => {
     expect(setDemoAdminVmPower(created.vm.grn, 'running')).toBe(true);
     expect(getDemoVmState().vms.find(vm => vm.id === created.vm.id)?.status).toBe('running');
     expect(getDemoInfraSnapshot().resources[0].power_state).toBe('running');
+  });
+
+  it('keeps admin VM detail edits after the admin inventory is rebuilt from the VM store', () => {
+    visitWorkspace();
+    const created = makeDemoVm(getDemoVmState(), { name: 'my-vm', purpose: 'study', cpu: 1, memory: 1, disk: 10, os: 'Linux Ubuntu 22.04 LTS' }, 'personal');
+    expect(saveDemoVmState(created.state)).toBe(true);
+    const { grn } = created.vm;
+    expect(updateDemoAdminVmDetails(grn, { purpose: '수업 실습', autoSnapshot: true, retainedSnapshots: 3 })).toBe(true);
+    expect(getDemoVmState().vms.find(vm => vm.grn === grn)).toMatchObject({ purpose: '수업 실습', autoSnapshots: true, snapshotRetention: 3 });
+    expect(getDemoInfraSnapshot().vmDetails[grn]).toMatchObject({ purpose: '수업 실습', autoSnapshot: true, retainedSnapshots: 3 });
+    expect(updateDemoAdminVmDetails('grn:missing', { purpose: 'x' })).toBe(false);
+
+    expect(deleteDemoAdminVm(grn)).toBe(true);
+    expect(getDemoVmState().vms.some(vm => vm.grn === grn)).toBe(false);
+    expect(getDemoInfraSnapshot().resources.some(vm => vm.grn === grn)).toBe(false);
+    expect(getDemoInfraSnapshot().vmDetails[grn]).toBeUndefined();
+    expect(deleteDemoAdminVm(grn)).toBe(false);
   });
 
   it('carries a user-created team from request to admin approval', () => {

@@ -1,6 +1,12 @@
-import type { TeamDetail, TeamQuota, TeamQuotaUsage, TeamRole } from '../../entities/team';
+import { getSessionUser, type SessionUser } from '../../entities/session';
+import type { TeamDetail, TeamMember, TeamQuota, TeamQuotaUsage, TeamRole } from '../../entities/team';
 
 export type TeamVmQuota = TeamQuota['vm'];
+
+/** 팀원 목록의 '(나)' 표시: 역할이 아니라 로그인한 사용자 ID로 본인을 찾는다. */
+export function isCurrentUserMember(member: Pick<TeamMember, 'member_id'>, user: SessionUser | null = getSessionUser()) {
+  return Boolean(user && member.member_id === user.id);
+}
 
 export function formatKoreanDate(value: string | null | undefined, withTime: boolean) {
   if (!value) return null;

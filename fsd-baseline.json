@@ -38,6 +38,7 @@
   "fsd/insignificant-slice | src/features/settings/demo-account | ",
   "fsd/insignificant-slice | src/features/settings/notification-settings | ",
   "fsd/insignificant-slice | src/features/status/get-api-health | ",
+  "fsd/insignificant-slice | src/features/support/create-inquiry | ",
   "fsd/insignificant-slice | src/features/team/accept-invitation | ",
   "fsd/insignificant-slice | src/features/team/create-team | ",
   "fsd/insignificant-slice | src/features/team/manage-invitations | ",

@@ -324,7 +324,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
 
         <TeamVmSection teamId={currentTeam.id} demoMode={demoMode} demoTeamVms={demoTeamVms} navigate={navigate} />
 
-        <TeamServicesSection teamId={currentTeam.id} />
+        <TeamServicesSection teamId={currentTeam.id} teamName={currentTeam.name} />
 
         <TeamMembersSection currentTeam={currentTeam} invitedMembers={invitedMembers} invitationsError={pendingInvitations.error} onRetry={retry} />
         <TeamHomeDialogs

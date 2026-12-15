@@ -1,6 +1,6 @@
 import type { AdminResource, InfraNode, NodeVm } from './model/types';
 import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../shared/demo';
-import { getDemoVmState, saveDemoVmState } from '../vm';
+import { getDemoVmState, removeDemoVm, saveDemoVmState } from '../vm';
 
 export interface DemoInfraFailure {
   name: string;
@@ -193,7 +193,7 @@ export function getDemoInfraSnapshot(): DemoInfraSnapshot {
       createdAt: vm.createdAt, uptime: vm.status === 'running' ? '실행 중' : '정지',
       sshUser: vm.sshUser, internalIp: '—',
       sshCommand: (vm.sshPort ? `ssh ${vm.sshUser}@ssh.gsmsv.site -p ${vm.sshPort}` : ''), initialPassword: vm.password,
-      autoSnapshot: vm.autoSnapshots, retainedSnapshots: vm.snapshots.length,
+      autoSnapshot: vm.autoSnapshots, retainedSnapshots: vm.snapshotRetention ?? vm.snapshots.length,
       externalPorts: vm.sshPort ? 1 : 0, externalPortLimit: 30,
       httpsDomains: 0, httpsDomainLimit: 2,
     } satisfies DemoVmDetails])),
@@ -218,4 +218,55 @@ export function setDemoAdminVmPower(grn: string, powerState: 'running' | 'stoppe
   const state = getDemoVmState();
   if (!state.vms.some(vm => vm.grn === grn)) return false;
   return saveDemoVmState({ ...state, vms: state.vms.map(vm => vm.grn === grn ? { ...vm, status: powerState } : vm) });
+}
+
+/** 관리자 VM 상세에서 바꿀 수 있는 운영 정보. */
+export type DemoAdminVmDetailsPatch = Partial<Pick<DemoVmDetails, 'purpose' | 'autoSnapshot' | 'retainedSnapshots'>>;
+
+/**
+ * 관리자 VM 상세의 사용 목적·자동 Snapshot 설정을 저장한다.
+ * 체험 공간에서는 관리자 스냅샷이 VM 저장소에서 다시 만들어지므로 VM 저장소에 직접 쓴다.
+ */
+export function updateDemoAdminVmDetails(grn: string, patch: DemoAdminVmDetailsPatch): boolean {
+  if (isDemoFixtureMode()) {
+    const snapshot = getDemoInfraSnapshot();
+    const details = snapshot.vmDetails[grn];
+    if (!details) return false;
+    return saveDemoInfraSnapshot({ ...snapshot, vmDetails: { ...snapshot.vmDetails, [grn]: { ...details, ...patch } } });
+  }
+  const state = getDemoVmState();
+  if (!state.vms.some(vm => vm.grn === grn)) return false;
+  return saveDemoVmState({
+    ...state,
+    vms: state.vms.map(vm => vm.grn === grn
+      ? {
+        ...vm,
+        ...(patch.purpose !== undefined && { purpose: patch.purpose }),
+        ...(patch.autoSnapshot !== undefined && { autoSnapshots: patch.autoSnapshot }),
+        ...(patch.retainedSnapshots !== undefined && { snapshotRetention: patch.retainedSnapshots }),
+      }
+      : vm),
+  });
+}
+
+/** 관리자가 VM을 삭제한다. 체험 공간에서는 VM 저장소에서 지워 새로고침 뒤에도 되살아나지 않는다. */
+export function deleteDemoAdminVm(grn: string): boolean {
+  if (isDemoFixtureMode()) {
+    const snapshot = getDemoInfraSnapshot();
+    if (!snapshot.resources.some(resource => resource.grn === grn)) return false;
+    const vmDetails = { ...snapshot.vmDetails };
+    delete vmDetails[grn];
+    return saveDemoInfraSnapshot({
+      ...snapshot,
+      resources: snapshot.resources.filter(resource => resource.grn !== grn),
+      nodeVms: Object.fromEntries(Object.entries(snapshot.nodeVms).map(([node, items]) => [node, items.filter(item => item.grn !== grn)])),
+      vmDetails,
+      expiringGrns: snapshot.expiringGrns.filter(item => item !== grn),
+      expiringWithinThreeDays: Math.max(0, snapshot.expiringWithinThreeDays - Number(snapshot.expiringGrns.includes(grn))),
+    });
+  }
+  const state = getDemoVmState();
+  const target = state.vms.find(vm => vm.grn === grn);
+  if (!target) return false;
+  return saveDemoVmState(removeDemoVm(state, target));
 }
