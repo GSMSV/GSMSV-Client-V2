@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
+import { font } from '../../theme';
 
 export type StatusTone = 'neutral' | 'primary' | 'warning' | 'danger';
 
@@ -9,10 +10,7 @@ const StyledBadge = styled.span<{ $tone: StatusTone }>`
   min-height: 26px;
   padding: 0 8px;
   border-radius: ${({ theme }) => theme.radii.base}px;
-  font-family: ${({ theme }) => theme.typography.label.family};
-  font-size: ${({ theme }) => theme.typography.label.size}px;
-  font-weight: ${({ theme }) => theme.typography.label.weight};
-  line-height: ${({ theme }) => theme.typography.label.lineHeight}px;
+  ${font('label')}
   white-space: nowrap;
   color: ${({ theme, $tone }) =>
     $tone === 'primary' ? theme.colors.primary :

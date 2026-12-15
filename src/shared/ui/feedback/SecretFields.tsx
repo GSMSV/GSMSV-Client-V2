@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Button } from '../controls';
 import { Octicon } from '../icons';
+import { font } from '../../theme';
 
 const SecretRow = styled.div`
   display: flex;
@@ -32,10 +33,7 @@ const ValueStack = styled.div`
 
 const SecretLabel = styled.span`
   color: ${({ theme }) => theme.colors.faint};
-  font-family: ${({ theme }) => theme.typography.label.family};
-  font-size: ${({ theme }) => theme.typography.label.size}px;
-  font-weight: ${({ theme }) => theme.typography.label.weight};
-  line-height: ${({ theme }) => theme.typography.label.lineHeight}px;
+  ${font('label')}
 `;
 
 const SecretValue = styled.span<{ $shown: boolean }>`

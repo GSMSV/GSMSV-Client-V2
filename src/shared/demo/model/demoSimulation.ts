@@ -9,7 +9,7 @@ import { isDemoMode } from './demoMode';
  *   오류 화면이 막다른 길이 되지 않는다. 새로고침하면 다시 한 번 실패한다.
  */
 
-export const demoLatencyMs = 600;
+const demoLatencyMs = 600;
 
 const demoErrorParam = 'demoError';
 const consumedFailures = new Set<string>();

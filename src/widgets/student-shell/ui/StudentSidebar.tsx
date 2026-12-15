@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Button, NavigationItem } from '../../../shared/ui/controls';
 import { mobileNavigationMedia } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
+import { font } from '../../../shared/theme';
 
 export type StudentNavigationKey =
   | 'home'
@@ -68,10 +69,7 @@ const Logo = styled.img`
 
 const BrandName = styled.span`
   color: ${({ theme }) => theme.colors.text};
-  font-family: ${({ theme }) => theme.typography.h2.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.h2.size}px;
-  font-weight: ${({ theme }) => theme.typography.h2.weight};
-  line-height: ${({ theme }) => theme.typography.h2.lineHeight}px;
+  ${font('h2')}
 `;
 
 const BrandSpacer = styled.div`
@@ -92,13 +90,13 @@ const NavigationDivider = styled.div`
   background: ${({ theme }) => theme.colors.border};
 `;
 
-const SidebarActions = styled.div<{ $atBottom: boolean }>`
+const SidebarActions = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: ${({ theme }) => theme.space[8]}px;
-  margin-top: ${({ $atBottom }) => $atBottom ? 'auto' : '0'};
-  padding-top: ${({ $atBottom }) => $atBottom ? '0' : '60px'};
+  margin-top: 0;
+  padding-top: 60px;
 `;
 
 interface StudentSidebarProps {
@@ -111,7 +109,6 @@ interface StudentSidebarProps {
   onOpenStatus: () => void;
   disabledItems?: readonly StudentNavigationKey[];
   disabledReasons?: Partial<Record<StudentNavigationKey, string>>;
-  actionsAtBottom?: boolean;
 }
 
 const primaryNavigation = [
@@ -129,7 +126,7 @@ const secondaryNavigation = [
   { key: 'settings', label: '설정', icon: 'gear' },
 ] as const;
 
-export function StudentSidebar({ sidebarRef, open = false, onKeyDown, activeItem, onNavigate, onCreateTeam, onOpenStatus, disabledItems = [], disabledReasons = {}, actionsAtBottom = false }: StudentSidebarProps) {
+export function StudentSidebar({ sidebarRef, open = false, onKeyDown, activeItem, onNavigate, onCreateTeam, onOpenStatus, disabledItems = [], disabledReasons = {} }: StudentSidebarProps) {
   return (
     <Sidebar id="student-navigation" ref={sidebarRef} $open={open} onKeyDown={onKeyDown} aria-label="학생 메뉴">
       <Brand>
@@ -162,7 +159,7 @@ export function StudentSidebar({ sidebarRef, open = false, onKeyDown, activeItem
           />
         ))}
       </Navigation>
-      <SidebarActions $atBottom={actionsAtBottom}>
+      <SidebarActions>
         <Button variant="secondary" icon={<Octicon name="people" size={16} />} onClick={onCreateTeam}>
           팀 만들기
         </Button>
