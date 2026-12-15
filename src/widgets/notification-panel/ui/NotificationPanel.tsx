@@ -16,11 +16,11 @@ import { Octicon, type OcticonName } from '../../../shared/ui/icons';
 import { font } from '../../../shared/theme';
 import { Caption, Description, SectionTitle } from '../../../shared/ui/typography';
 
-const Panel = styled.aside<{ $top: number; $right: number; $anchorToTrigger: boolean }>`
+const Panel = styled.aside<{ $anchorToTrigger: boolean }>`
   position: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'absolute' : 'fixed'};
   z-index: 40;
-  top: ${({ $anchorToTrigger, $top }) => $anchorToTrigger ? `calc(100% + 8px)` : `${$top}px`};
-  right: ${({ $anchorToTrigger, $right }) => $anchorToTrigger ? 0 : `${$right}px`};
+  top: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'calc(100% + 8px)' : '66px'};
+  right: ${({ $anchorToTrigger }) => $anchorToTrigger ? 0 : '24px'};
   display: flex;
   width: min(480px, calc(100vw - 32px));
   max-height: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'min(720px, calc(100dvh - 128px))' : 'min(720px, calc(100vh - 82px))'};
@@ -79,7 +79,7 @@ const List = styled.ul`
   list-style: none;
 `;
 
-const Row = styled.li<{ $unread: boolean; $selected: boolean }>`
+const Row = styled.li<{ $selected: boolean }>`
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) 28px;
   align-items: start;
@@ -110,7 +110,7 @@ const NotificationButton = styled.button<{ $unread: boolean }>`
   border: 0;
   background: transparent;
   color: ${({ theme }) => theme.colors.text};
-  font: ${({ theme, $unread }) => `${$unread ? theme.typography.bodySmall.weight : theme.typography.caption.weight} ${$unread ? theme.typography.bodySmall.size : theme.typography.caption.size}px/${$unread ? theme.typography.bodySmall.lineHeight : theme.typography.caption.lineHeight}px ${theme.typography.bodySmall.family}, sans-serif`};
+  ${({ $unread }) => font($unread ? 'bodySmall' : 'caption')}
   text-align: left;
   cursor: pointer;
 
@@ -189,8 +189,6 @@ const LoadError = styled.div`
 export interface NotificationPanelProps {
   open: boolean;
   onClose: () => void;
-  top?: number;
-  right?: number;
   anchorToTrigger?: boolean;
   onUnreadCountChange?: (count: number) => void;
   onOpenResource?: (path: string) => void;
@@ -234,7 +232,7 @@ function iconFor(notification: NotificationItem): OcticonName {
   return notification.kind === 'warning' ? 'alert' : 'bell';
 }
 
-export function NotificationPanel({ open, onClose, top = 66, right = 24, anchorToTrigger = false, onUnreadCountChange, onOpenResource }: NotificationPanelProps) {
+export function NotificationPanel({ open, onClose, anchorToTrigger = false, onUnreadCountChange, onOpenResource }: NotificationPanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [state, setState] = useState<LoadState>(initialState);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -369,8 +367,6 @@ export function NotificationPanel({ open, onClose, top = 66, right = 24, anchorT
     <Panel
       id="notification-panel"
       ref={panelRef}
-      $top={top}
-      $right={right}
       $anchorToTrigger={anchorToTrigger}
       role="dialog"
       aria-label="알림"
@@ -396,7 +392,7 @@ export function NotificationPanel({ open, onClose, top = 66, right = 24, anchorT
       ) : (
         <List>
           {state.items.map(item => (
-            <Row key={item.id} $unread={!item.read} $selected={selected.has(item.id)}>
+            <Row key={item.id} $selected={selected.has(item.id)}>
               <CategoryIcon aria-hidden="true"><Octicon name={iconFor(item)} size={16} /></CategoryIcon>
               <NotificationContent>
                 <NotificationButton

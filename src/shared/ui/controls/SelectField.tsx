@@ -1,7 +1,9 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import styled from 'styled-components';
-import { useDismissOnOutside } from '../../lib';
+import { getNextEnabledIndex, useDismissOnOutside } from '../../lib';
+import { font } from '../../theme';
 import { Octicon } from '../icons';
+import { AnchoredField, FieldLabel, FieldMessage } from './Field';
 
 export interface SelectOption {
   value: string;
@@ -25,22 +27,6 @@ export interface ComboboxProps extends SelectFieldProps {
   value?: string;
   onInputChange?: (query: string) => void;
 }
-
-const Root = styled.div`
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.space[8]}px;
-`;
-
-const Label = styled.label`
-  color: ${({ theme }) => theme.colors.text};
-  font-family: ${({ theme }) => theme.typography.label.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.label.size}px;
-  font-weight: ${({ theme }) => theme.typography.label.weight};
-  line-height: ${({ theme }) => theme.typography.label.lineHeight}px;
-`;
 
 const Trigger = styled.button<{ $open: boolean; $invalid: boolean; $disabled: boolean }>`
   display: flex;
@@ -77,10 +63,7 @@ const Trigger = styled.button<{ $open: boolean; $invalid: boolean; $disabled: bo
 const ValueText = styled.span<{ $placeholder: boolean }>`
   overflow: hidden;
   color: ${({ theme, $placeholder }) => ($placeholder ? theme.colors.faint : theme.colors.text)};
-  font-family: ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.bodySmall.size}px;
-  font-weight: ${({ theme }) => theme.typography.bodySmall.weight};
-  line-height: ${({ theme }) => theme.typography.bodySmall.lineHeight}px;
+  ${font('bodySmall')}
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -161,13 +144,6 @@ const Caption = styled.span`
   line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
 `;
 
-const Message = styled.span<{ $error: boolean }>`
-  color: ${({ theme, $error }) => ($error ? theme.colors.danger : theme.colors.muted)};
-  font-family: ${({ theme }) => theme.typography.caption.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.caption.size}px;
-  line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
-`;
-
 function getOptionLabel(options: SelectOption[], value?: string) {
   return options.find((option) => option.value === value)?.label;
 }
@@ -210,13 +186,8 @@ export function SelectField({
   });
 
   const move = (direction: 1 | -1) => {
-    const enabled = options.map((option, index) => (option.disabled ? -1 : index)).filter((i) => i >= 0);
-    if (enabled.length === 0) return;
-    const currentPosition = enabled.indexOf(activeIndex);
-    const nextPosition = currentPosition < 0
-      ? (direction === 1 ? 0 : enabled.length - 1)
-      : (currentPosition + direction + enabled.length) % enabled.length;
-    setActiveValue(options[enabled[nextPosition]].value);
+    const next = getNextEnabledIndex(options.map(option => Boolean(option.disabled)), activeIndex, direction);
+    if (next >= 0) setActiveValue(options[next].value);
   };
 
   const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -240,8 +211,8 @@ export function SelectField({
   };
 
   return (
-    <Root ref={rootRef}>
-      {label && <Label id={`${id}-label`} htmlFor={id}>{label}</Label>}
+    <AnchoredField ref={rootRef}>
+      {label && <FieldLabel id={`${id}-label`} htmlFor={id}>{label}</FieldLabel>}
       <Trigger
         ref={triggerRef}
         id={id}
@@ -290,8 +261,8 @@ export function SelectField({
           ))}
         </Menu>
       )}
-      {error && <Message $error role="alert">{error}</Message>}
-    </Root>
+      {error && <FieldMessage as="span" $error role="alert">{error}</FieldMessage>}
+    </AnchoredField>
   );
 }
 
@@ -328,7 +299,7 @@ const ComboIcon = styled.span<{ $open?: boolean }>`
   transition: transform 120ms ease;
 `;
 
-const ComboInput = styled.input<{ $open: boolean; $invalid: boolean }>`
+const ComboInput = styled.input`
   box-sizing: border-box;
   width: auto;
   flex: 1 1 auto;
@@ -402,15 +373,12 @@ export function Combobox({
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       setOpen(true);
-      const direction = event.key === 'ArrowDown' ? 1 : -1;
-      const enabled = filteredOptions.map((option, index) => (option.disabled ? -1 : index)).filter((i) => i >= 0);
-      if (enabled.length > 0) {
-        const currentPosition = enabled.indexOf(activeIndex);
-        const nextPosition = currentPosition < 0
-          ? (direction === 1 ? 0 : enabled.length - 1)
-          : (currentPosition + direction + enabled.length) % enabled.length;
-        setActiveIndex(enabled[nextPosition]);
-      }
+      const next = getNextEnabledIndex(
+        filteredOptions.map(option => Boolean(option.disabled)),
+        activeIndex,
+        event.key === 'ArrowDown' ? 1 : -1,
+      );
+      if (next >= 0) setActiveIndex(next);
     } else if (event.key === 'Enter' && open && activeIndex >= 0) {
       event.preventDefault();
       const option = filteredOptions[activeIndex];
@@ -419,8 +387,8 @@ export function Combobox({
   };
 
   return (
-    <Root ref={rootRef}>
-      {label && <Label id={`${id}-label`} htmlFor={id}>{label}</Label>}
+    <AnchoredField ref={rootRef}>
+      {label && <FieldLabel id={`${id}-label`} htmlFor={id}>{label}</FieldLabel>}
       <ComboControl $open={open} $invalid={Boolean(error)} $disabled={disabled}>
         <ComboIcon aria-hidden="true"><Octicon name="search" size={16} /></ComboIcon>
         <ComboInput
@@ -430,8 +398,6 @@ export function Combobox({
         value={open ? query : getOptionLabel(options, selectedValue) ?? query}
         placeholder={placeholder}
         disabled={disabled}
-        $open={open}
-        $invalid={Boolean(error)}
         aria-labelledby={label ? `${id}-label` : undefined}
         aria-autocomplete="list"
         aria-haspopup="listbox"
@@ -475,7 +441,7 @@ export function Combobox({
           ))}
         </Menu>
       )}
-      {error && <Message $error role="alert">{error}</Message>}
-    </Root>
+      {error && <FieldMessage as="span" $error role="alert">{error}</FieldMessage>}
+    </AnchoredField>
   );
 }

@@ -1,5 +1,8 @@
 import { useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import styled from 'styled-components';
+import { getNextEnabledIndex } from '../../lib';
+import { font } from '../../theme';
+import { visuallyHidden } from '../a11y';
 
 export interface SwitchProps {
   label: string;
@@ -48,13 +51,7 @@ const SwitchTrack = styled.span<{ $checked: boolean; $disabled: boolean }>`
 `;
 
 const HiddenSwitch = styled.input`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
+  ${visuallyHidden}
 
   &:focus-visible + ${SwitchTrack} {
     outline: 2px solid ${({ theme }) => theme.colors.primary};
@@ -135,10 +132,7 @@ const SegmentButton = styled.button<{ $selected: boolean }>`
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme, $selected }) => ($selected ? theme.colors.primary : theme.colors.muted)};
   background: ${({ theme, $selected }) => ($selected ? theme.colors.primarySoft : 'transparent')};
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
+  ${font('button')}
   text-align: center;
   cursor: pointer;
 
@@ -182,17 +176,11 @@ export function SegmentedControl({
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const enabled = options.map((option, optionIndex) => (option.disabled || disabled ? -1 : optionIndex)).filter((i) => i >= 0);
-    if (enabled.length === 0) return;
-    const current = enabled.indexOf(index);
-    let next = current;
-    if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = enabled.length - 1;
-    else if (event.key === 'ArrowRight') next = (current + 1 + enabled.length) % enabled.length;
-    else next = (current - 1 + enabled.length) % enabled.length;
-    const option = options[enabled[next]];
-    if (option) choose(option.value);
-    buttonRefs.current[enabled[next]]?.focus();
+    const move = event.key === 'Home' ? 'first' : event.key === 'End' ? 'last' : event.key === 'ArrowRight' ? 1 : -1;
+    const next = getNextEnabledIndex(options.map(option => Boolean(option.disabled || disabled)), index, move);
+    if (next < 0) return;
+    choose(options[next].value);
+    buttonRefs.current[next]?.focus();
   };
 
   return (

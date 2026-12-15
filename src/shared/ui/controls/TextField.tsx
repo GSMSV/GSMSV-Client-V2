@@ -1,26 +1,13 @@
 import { useId, type InputHTMLAttributes } from 'react';
 import styled, { css } from 'styled-components';
+import { font } from '../../theme';
+import { Field, FieldLabel, FieldMessage } from './Field';
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: string;
   hint?: string;
   error?: string;
 }
-
-const FieldGroup = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.space[8]}px;
-`;
-
-const FieldLabel = styled.label`
-  color: ${({ theme }) => theme.colors.text};
-  font-family: ${({ theme }) => theme.typography.label.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.label.size}px;
-  font-weight: ${({ theme }) => theme.typography.label.weight};
-  line-height: ${({ theme }) => theme.typography.label.lineHeight}px;
-`;
 
 const FieldInput = styled.input<{ $invalid: boolean }>`
   box-sizing: border-box;
@@ -33,10 +20,7 @@ const FieldInput = styled.input<{ $invalid: boolean }>`
   outline: none;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.field};
-  font-family: ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.bodySmall.size}px;
-  font-weight: ${({ theme }) => theme.typography.bodySmall.weight};
-  line-height: ${({ theme }) => theme.typography.bodySmall.lineHeight}px;
+  ${font('bodySmall')}
 
   &::placeholder {
     color: ${({ theme }) => theme.colors.faint};
@@ -68,15 +52,6 @@ const FieldInput = styled.input<{ $invalid: boolean }>`
   }
 `;
 
-const FieldMessage = styled.p<{ $error: boolean }>`
-  margin: 0;
-  color: ${({ theme, $error }) => ($error ? theme.colors.danger : theme.colors.muted)};
-  font-family: ${({ theme }) => theme.typography.caption.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.caption.size}px;
-  font-weight: ${({ theme }) => theme.typography.caption.weight};
-  line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
-`;
-
 export function TextField({ id, label, hint, error, disabled, 'aria-describedby': describedBy, ...props }: TextFieldProps) {
   const generatedId = useId();
   const inputId = id ?? `field-${generatedId}`;
@@ -84,7 +59,7 @@ export function TextField({ id, label, hint, error, disabled, 'aria-describedby'
   const ariaDescribedBy = [describedBy, hint || error ? messageId : undefined].filter(Boolean).join(' ') || undefined;
 
   return (
-    <FieldGroup>
+    <Field>
       {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
       <FieldInput
         {...props}
@@ -99,6 +74,6 @@ export function TextField({ id, label, hint, error, disabled, 'aria-describedby'
           {error ?? hint}
         </FieldMessage>
       )}
-    </FieldGroup>
+    </Field>
   );
 }

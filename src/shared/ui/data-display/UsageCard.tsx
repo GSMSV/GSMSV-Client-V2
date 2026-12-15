@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Meter, type MeterTone } from './Meter';
+import { font } from '../../theme';
 
 const Card = styled.article`
   display: flex;
@@ -33,19 +34,13 @@ const IconSlot = styled.span`
 const Label = styled.h3`
   margin: 0;
   color: ${({ theme }) => theme.colors.muted};
-  font-family: ${({ theme }) => theme.typography.label.family};
-  font-size: ${({ theme }) => theme.typography.label.size}px;
-  font-weight: ${({ theme }) => theme.typography.label.weight};
-  line-height: ${({ theme }) => theme.typography.label.lineHeight}px;
+  ${font('label')}
 `;
 
 const Value = styled.strong`
   display: block;
   color: ${({ theme }) => theme.colors.text};
-  font-family: ${({ theme }) => theme.typography.h2.family};
-  font-size: ${({ theme }) => theme.typography.h2.size}px;
-  font-weight: ${({ theme }) => theme.typography.h2.weight};
-  line-height: ${({ theme }) => theme.typography.h2.lineHeight}px;
+  ${font('h2')}
 `;
 
 const Caption = styled.p`

@@ -32,7 +32,7 @@ export interface ApiRequestInit extends RequestInit {
 const defaultTimeoutMs = 15_000;
 
 /** 브라우저가 호출하는 API origin. 비어 있으면 같은 origin(`/api`를 Vite·Vercel이 프록시)이다. */
-export function getApiOrigin(): string {
+function getApiOrigin(): string {
   return import.meta.env.VITE_API_ORIGIN?.replace(/\/+$/, '') ?? '';
 }
 

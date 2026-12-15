@@ -11,7 +11,7 @@ const Track = styled.div`
 `;
 
 const Fill = styled.div<{ $value: number; $tone: MeterTone }>`
-  width: ${({ $value }) => `${Math.max(0, Math.min(100, $value))}%`};
+  width: ${({ $value }) => `${$value}%`};
   height: 100%;
   border-radius: inherit;
   background: ${({ theme, $tone }) =>

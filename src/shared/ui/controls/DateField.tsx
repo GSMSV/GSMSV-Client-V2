@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import type { ReactNode } from 'react';
 import { useDismissOnOutside } from '../../lib';
 import { Octicon } from '../icons';
+import { AnchoredField, FieldLabel } from './Field';
 
 export interface DateFieldProps {
   label?: string;
@@ -14,22 +15,6 @@ export interface DateFieldProps {
   nextIcon?: ReactNode;
   onChange?: (value: string) => void;
 }
-
-const Root = styled.div`
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.space[8]}px;
-`;
-
-const Label = styled.label`
-  color: ${({ theme }) => theme.colors.text};
-  font-family: ${({ theme }) => theme.typography.label.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.label.size}px;
-  font-weight: ${({ theme }) => theme.typography.label.weight};
-  line-height: ${({ theme }) => theme.typography.label.lineHeight}px;
-`;
 
 const DateValue = styled.span<{ $placeholder: boolean }>`
   color: ${({ theme, $placeholder }) => ($placeholder ? theme.colors.faint : theme.colors.text)};
@@ -213,8 +198,8 @@ export function DateField({
   };
 
   return (
-    <Root ref={rootRef}>
-      {label && <Label htmlFor={triggerId}>{label}</Label>}
+    <AnchoredField ref={rootRef}>
+      {label && <FieldLabel htmlFor={triggerId}>{label}</FieldLabel>}
       <DateTrigger
         ref={triggerRef}
         id={triggerId}
@@ -272,6 +257,6 @@ export function DateField({
           </WeekGrid>
         </Calendar>
       )}
-    </Root>
+    </AnchoredField>
   );
 }

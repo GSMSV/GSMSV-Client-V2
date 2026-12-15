@@ -1,6 +1,5 @@
 export {
   ApiRequestError,
-  getApiOrigin,
   getApiUrl,
   requestBlob,
   requestJson,

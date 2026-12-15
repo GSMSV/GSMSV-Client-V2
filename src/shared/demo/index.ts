@@ -11,7 +11,6 @@ export {
 } from './model/demoMode';
 export {
   consumeDemoFailure,
-  demoLatencyMs,
   DemoSimulatedError,
   simulateDemoRequest,
   waitForDemoLatency,

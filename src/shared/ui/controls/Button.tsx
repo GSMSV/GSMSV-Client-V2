@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styled, { css } from 'styled-components';
+import { font } from '../../theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -69,10 +70,7 @@ const StyledButton = styled.button<{ $variant: ButtonVariant; $hasIcon: boolean 
   padding: 0 ${({ theme }) => theme.space[16]}px;
   border: 0;
   border-radius: ${({ theme }) => theme.radii.base}px;
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
+  ${font('button')}
   letter-spacing: ${({ theme }) => theme.typography.button.letterSpacing}px;
   text-align: center;
   white-space: nowrap;
