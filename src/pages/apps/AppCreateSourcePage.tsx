@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { useAppSourceDraft, type AppSourceType } from '../../features/app/create-app';
@@ -6,6 +6,7 @@ import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamSummary 
 import { getSessionUser } from '../../entities/session';
 import { Button } from '../../shared/ui/controls';
 import { Combobox, SelectField, StepIndicator, TextField } from '../../shared/ui/controls';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
@@ -147,14 +148,10 @@ const FieldGrid = styled.div<{ $stacked: boolean }>`
   @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
 `;
 
-const DialogBackdrop = styled.div`
-  position: fixed;
-  z-index: 20;
-  inset: 0;
+const DialogBackdrop = styled(ModalSurface)`
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #0009;
 `;
 
 const Dialog = styled.section`
@@ -211,6 +208,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
     setDemoLoadAttempt(value => value + 1);
   };
   const [dialog, setDialog] = useState<DialogKind>(null);
+  const dialogId = useId();
   const [demoModules, setDemoModules] = useState<DemoCreateModules | null>(null);
   const [demoDraft, setDemoDraft] = useState<ReturnType<DemoCreateModules['draft']['readDemoAppDraft']> | null>(null);
   const github = demoMode ? demoModules?.profile.getDemoProfile()?.github : null;
@@ -481,9 +479,9 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
         </>}
       </Page>
 
-      {demoMode && dialog && dialog !== 'unsupported-source' && <DialogBackdrop onMouseDown={event => { if (event.target === event.currentTarget) setDialog(null); }}>
-        <Dialog role="dialog" aria-modal="true" aria-labelledby="demo-source-dialog-title">
-          <DialogTitle id="demo-source-dialog-title">{dialog === 'quota' ? '앱을 더 만들 수 없습니다' : dialog === 'github-disconnected' ? 'GitHub 계정을 먼저 연결해 주세요' : '저장소에 접근할 수 없습니다'}</DialogTitle>
+      {demoMode && dialog && dialog !== 'unsupported-source' && <DialogBackdrop layout="viewport" backdrop="strong" labelledBy={`${dialogId}-title`} onDismiss={() => setDialog(null)} dismissOnBackdrop>
+        <Dialog>
+          <DialogTitle id={`${dialogId}-title`}>{dialog === 'quota' ? '앱을 더 만들 수 없습니다' : dialog === 'github-disconnected' ? 'GitHub 계정을 먼저 연결해 주세요' : '저장소에 접근할 수 없습니다'}</DialogTitle>
           <DialogCopy>{dialog === 'quota' ? <>
             <span>· {teamId ? '팀 앱을 모두 쓰고 있습니다.' : '내 앱 2개를 모두 쓰고 있습니다.'}</span>
             <span>· 쓰지 않는 앱을 지우면 다시 만들 수 있습니다.</span>
@@ -509,10 +507,10 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
           </DialogActions>
         </Dialog>
       </DialogBackdrop>}
-      {dialog === 'unsupported-source' && <DialogBackdrop onMouseDown={event => { if (event.target === event.currentTarget) setDialog(null); }}>
-        <Dialog role="dialog" aria-modal="true" aria-labelledby="source-dialog-title" aria-describedby="source-dialog-copy">
-          <DialogTitle id="source-dialog-title">이 소스는 준비 중입니다</DialogTitle>
-          <DialogCopy id="source-dialog-copy">
+      {dialog === 'unsupported-source' && <DialogBackdrop layout="viewport" backdrop="strong" labelledBy={`${dialogId}-title`} describedBy={`${dialogId}-copy`} onDismiss={() => setDialog(null)} dismissOnBackdrop>
+        <Dialog>
+          <DialogTitle id={`${dialogId}-title`}>이 소스는 준비 중입니다</DialogTitle>
+          <DialogCopy id={`${dialogId}-copy`}>
             {dialog === 'unsupported-source' ? <>
               <span>현재 공개 앱 API 계약은 앱 이름만 지원하고, 저장소·이미지·압축 파일 소스 설정은 정의하지 않았습니다.</span>
               <span>GitHub를 선택하면 앱 이름만으로 기본 앱을 만들 수 있지만 소스 설정은 저장되지 않습니다.</span>

@@ -30,7 +30,7 @@ const ProfileName = styled.span`
 
 const Panel = styled.aside`
   position: absolute;
-  z-index: 40;
+  z-index: ${({ theme }) => theme.zIndex.popover};
   top: calc(100% + 8px);
   right: 0;
   display: flex;

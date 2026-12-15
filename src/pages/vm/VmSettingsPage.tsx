@@ -13,7 +13,6 @@ import { Breadcrumb, DemoPage, DemoShell, DetailTabs, FactValue, Heading, Hint, 
 import { VmUnavailablePage } from './VmUnavailablePage';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { findDeletedDemoVm } from './vmDemoHelpers';
-import { useOverlayDismiss } from '../../shared/lib';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 import { Description, Description as ResizeCopy, DialogTitle, DialogTitle as ResizeTitle, PageTitle } from '../../shared/ui/typography';
@@ -89,17 +88,6 @@ const ResizeActions = styled.div`
   gap: 8px;
 `;
 
-const DeleteOverlay = styled.div`
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgb(0 0 0 / 54%);
-`;
-
 const DeleteFailure = styled.div`
   display: flex;
   width: min(480px, calc(100vw - 48px));
@@ -137,7 +125,6 @@ export function VmSettingsPage() {
   const [renamed, setRenamed] = useState<string | null>(null);
   const load = useVmPageLoad('vm-settings', vmId);
   const vm = useMemo(() => state.vms.find(item => item.id === vmId), [state.vms, vmId]);
-  useOverlayDismiss(deleteOpen, () => { if (!deleteSaving) setDeleteOpen(false); });
 
   if (!isDemoMode()) return <Navigate to="/" replace />;
   if (routeTeamId && !getDemoTeam(routeTeamId)) return <Navigate to="/teams" replace />;
@@ -458,18 +445,19 @@ export function VmSettingsPage() {
         </ResizeActions>
       </ResizePanel>
     </ModalSurface>}
-    {deleteOpen && <DeleteOverlay onMouseDown={event => { if (event.target === event.currentTarget && !deleteSaving) setDeleteOpen(false); }}>
-      <DeleteConfirmDialog
-        open
-        title={`${vmRecord.name}를 영구 삭제하시겠습니까?`}
-        description="아래 자원이 모두 삭제됩니다. 삭제한 VM과 데이터는 복구할 수 없습니다."
-        items={<>
-          <div>· 디스크 데이터 {vmRecord.disk} GB</div>
-          <div>· Snapshot {vmRecord.snapshots.length}개</div>
-          <div>· 외부 접속 포트 {network.ports.length}개</div>
-          <div>· HTTPS Domain {network.domains.length}개</div>
-          {vmRecord.status === 'running' && <div>실행 중인 VM은 강제 정지한 뒤 삭제됩니다.</div>}
-        </>}
+    <DeleteConfirmDialog
+      modal
+      dismissOnBackdrop
+      open={deleteOpen}
+      title={`${vmRecord.name}를 영구 삭제하시겠습니까?`}
+      description="아래 자원이 모두 삭제됩니다. 삭제한 VM과 데이터는 복구할 수 없습니다."
+      items={<>
+        <div>· 디스크 데이터 {vmRecord.disk} GB</div>
+        <div>· Snapshot {vmRecord.snapshots.length}개</div>
+        <div>· 외부 접속 포트 {network.ports.length}개</div>
+        <div>· HTTPS Domain {network.domains.length}개</div>
+        {vmRecord.status === 'running' && <div>실행 중인 VM은 강제 정지한 뒤 삭제됩니다.</div>}
+      </>}
         fieldLabel="확인을 위해 VM 이름을 입력하세요"
         confirmationName={vmRecord.name}
         value={deleteName}
@@ -480,7 +468,6 @@ export function VmSettingsPage() {
         confirmDisabled={deleteSaving}
         hint="VM 이름을 정확하게 입력해 주세요."
       />
-    </DeleteOverlay>}
     {renamed && <ModalSurface labelledBy="vm-renamed-title" onDismiss={() => setRenamed(null)}>
       <ResizePanel>
         <ResizeTitle id="vm-renamed-title"><Octicon name="check-circle" size={24} /> 이름을 바꿨습니다</ResizeTitle>

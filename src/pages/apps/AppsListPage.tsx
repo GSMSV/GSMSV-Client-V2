@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { AppResourceCard, listPersonalApps, type AppListItem } from '../../entities/app';
@@ -8,7 +8,7 @@ import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/tea
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
-import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
+import { ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
@@ -74,14 +74,10 @@ const QuotaCaption = styled.span`
   margin-top: 2px;
 `;
 
-const DialogBackdrop = styled.div`
-  position: fixed;
-  z-index: 20;
-  inset: 0;
+const DialogBackdrop = styled(ModalSurface)`
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #00000099;
 `;
 
 const QuotaDialog = styled.section`
@@ -160,6 +156,7 @@ export default function AppsListPage() {
   const [teams, setTeams] = useState<LoadableTeams>(initialTeams);
   const [retryKey, setRetryKey] = useState(0);
   const [quotaOpen, setQuotaOpen] = useState(false);
+  const quotaTitleId = useId();
 
   const loadApps = useCallback(async (signal: AbortSignal, demoRequest?: Promise<void>) => {
     setApps(current => ({ ...current, loading: true, error: false }));
@@ -361,11 +358,11 @@ export default function AppsListPage() {
       </ResourceListPage>
 
       {quotaOpen && (
-        <DialogBackdrop onClick={() => setQuotaOpen(false)}>
-          <QuotaDialog role="dialog" aria-modal="true" aria-labelledby="app-quota-title" onClick={event => event.stopPropagation()}>
+        <DialogBackdrop layout="viewport" backdrop="strong" labelledBy={quotaTitleId} onDismiss={() => setQuotaOpen(false)} dismissOnBackdrop>
+          <QuotaDialog>
             <DialogTitleRow>
               <Octicon name="upload" size={24} aria-hidden="true" />
-              <DialogTitle id="app-quota-title">앱을 더 만들 수 없습니다</DialogTitle>
+              <DialogTitle id={quotaTitleId}>앱을 더 만들 수 없습니다</DialogTitle>
             </DialogTitleRow>
             <DialogCopy>{demoMode
               ? `· 내 앱 ${appQuota?.limit ?? appCount}개를 모두 쓰고 있습니다.`

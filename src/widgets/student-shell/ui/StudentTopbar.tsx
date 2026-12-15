@@ -167,7 +167,7 @@ const ScopeText = styled.span`
 
 const ScopeMenu = styled.div`
   position: absolute;
-  z-index: 30;
+  z-index: ${({ theme }) => theme.zIndex.menu};
   top: calc(100% + 4px);
   left: 0;
   display: flex;

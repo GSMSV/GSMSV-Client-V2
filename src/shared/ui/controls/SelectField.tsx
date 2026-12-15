@@ -101,7 +101,7 @@ const Caret = styled.span<{ $open: boolean }>`
 
 const Menu = styled.ul`
   position: absolute;
-  z-index: 1100;
+  z-index: ${({ theme }) => theme.zIndex.dropdown};
   top: calc(100% + 4px);
   right: 0;
   left: 0;

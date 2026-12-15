@@ -14,7 +14,7 @@ import { TeamQuotaRequestDialog } from '../../features/team/request-quota';
 import type { DemoStudentAccount, DemoTeamDetail } from '../../entities/team/demo';
 import type { TeamMember } from '../../entities/team';
 import { isDemoFixtureMode, isDemoMode, simulateDemoRequest } from '../../shared/demo';
-import { AccountDialog, DialogCopy } from '../../features/settings/demo-account/ui/AccountDialog';
+import { MessageDialog, DialogCopy } from '../../shared/ui/feedback';
 import { getDemoDisbandResources } from '../../features/settings/demo-account/model/approveTeamDisband';
 import { font } from '../../shared/theme';
 import { PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
@@ -597,7 +597,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
             onSave={() => { setShowDisband(false); refresh(); }} />
         </Suspense>}
         {demoMode && inviteDialog && (inviteDialog.account
-          ? <AccountDialog title="팀원 초대" icon="people"
+          ? <MessageDialog title="팀원 초대" icon="people"
             description={`· ${isDemoFixtureMode() ? `${inviteDialog.account.name} · ${inviteDialog.account.classLabel}` : inviteDialog.account.email}\n· 일반 팀원으로 초대됩니다. 링크는 7일 동안 1번만 쓸 수 있습니다.`}
             onDismiss={() => setInviteDialog(null)} actions={<>
               <Button variant="secondary" icon={<Octicon name="x" size={16} />} onClick={() => setInviteDialog(null)} disabled={busyAction === 'invite'}>취소</Button>
@@ -605,8 +605,8 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
             </>}>
             <TextField label="학교 이메일" type="email" value={inviteDialog.email} onChange={event => { const value = event.currentTarget.value; setInviteDialog(current => current && { ...current, email: value }); setInviteDialogError(''); }} />
             {inviteDialogError && <DialogCopy role="alert">{inviteDialogError}</DialogCopy>}
-          </AccountDialog>
-          : <AccountDialog title="초대할 계정을 찾지 못했습니다" icon="search"
+          </MessageDialog>
+          : <MessageDialog title="초대할 계정을 찾지 못했습니다" icon="search"
             description={'GSM SV에 한 번 로그인한 학생만 초대할 수 있습니다.\n먼저 로그인해 달라고 알려주세요.'}
             onDismiss={() => setInviteDialog(null)} actions={
               <Button variant="secondary" icon={<Octicon name="plus" size={16} />} disabled={inviteDialog.email.trim() === inviteDialog.lookedUpEmail}
@@ -615,7 +615,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
             }>
             <TextField label="학교 이메일" type="email" value={inviteDialog.email} onChange={event => { const value = event.currentTarget.value; setInviteDialog(current => current && { ...current, email: value }); setInviteDialogError(''); }} />
             <DialogCopy role="alert">{inviteDialogError || (inviteDialog.email.trim() === inviteDialog.lookedUpEmail ? '일치하는 계정이 없습니다.' : '')}</DialogCopy>
-          </AccountDialog>)}
+          </MessageDialog>)}
         {demoMode && showQuotaRequest && <TeamQuotaRequestDialog
           onDismiss={() => setShowQuotaRequest(false)} onSubmit={submitQuotaRequest} />}
         {demoMode && showLeave && <Suspense fallback={null}>

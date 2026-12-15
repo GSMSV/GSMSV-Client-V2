@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { isDemoMode } from '../../shared/demo';
 import styled from 'styled-components';
@@ -8,8 +8,7 @@ import { getSessionUser } from '../../entities/session';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { ApiRequestError } from '../../shared/api';
 import { Button } from '../../shared/ui/controls';
-import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
-import { DeleteConfirmDialog } from '../../shared/ui/feedback/DeleteConfirmDialog';
+import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
@@ -220,15 +219,11 @@ const DeleteWarning = styled.div`
   ${font('caption')}
 `;
 
-const Overlay = styled.div`
-  position: fixed;
-  z-index: 40;
-  inset: 0;
+const Overlay = styled(ModalSurface)`
   display: grid;
   place-items: center;
   padding: 24px;
   overflow-y: auto;
-  background: #0009;
 `;
 
 const DeleteDialogContent = styled.div`
@@ -242,7 +237,7 @@ const DeleteDialogContent = styled.div`
 const ResponsiveDeleteConfirmDialog = styled(DeleteConfirmDialog)`
   @media (max-width: 528px) {
     width: 100%;
-    height: auto;
+    min-height: 0;
     max-height: calc(100dvh - 48px);
     overflow-y: auto;
   }
@@ -310,6 +305,7 @@ function LiveAppSettingsPage() {
   const [extending, setExtending] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteTitleId = useId();
   const [deleteMessage, setDeleteMessage] = useState('');
   const [confirmationName, setConfirmationName] = useState('');
   const [mutationMessage, setMutationMessage] = useState('');
@@ -545,11 +541,12 @@ function LiveAppSettingsPage() {
         </>}
       </Page>
 
-      {deleteOpen && current && <Overlay onMouseDown={event => { if (event.target === event.currentTarget && !deleting) setDeleteOpen(false); }}>
+      {deleteOpen && current && <Overlay layout="viewport" backdrop="strong" labelledBy={deleteTitleId} onDismiss={() => { if (!deleting) setDeleteOpen(false); }} dismissOnBackdrop initialFocus="auto">
         <DeleteDialogContent>
           {deleteMessage && <DeleteFailure role="alert">{deleteMessage}</DeleteFailure>}
         <ResponsiveDeleteConfirmDialog
           open
+          titleId={deleteTitleId}
           title="앱을 삭제할까요?"
           description="삭제 작업을 시작하면 앱이 삭제 중 상태로 바뀝니다. 삭제를 확인하려면 앱 이름을 정확히 입력해 주세요."
           items={`서비스 ${current.services.length}개 · 환경 ${current.envs.length}개 · 배포 기록 ${current.deployments.length}개`}
