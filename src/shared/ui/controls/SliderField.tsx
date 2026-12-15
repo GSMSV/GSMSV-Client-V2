@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes } from 'react';
 import styled from 'styled-components';
 
 export interface SliderFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'defaultValue' | 'onChange'> {
@@ -169,7 +169,8 @@ export function SliderField({
   id,
   ...props
 }: SliderFieldProps) {
-  const inputId = id ?? `slider-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const generatedId = useId();
+  const inputId = id ?? `slider-${generatedId}`;
   // min === max(예: 줄일 수 없는 SSD)는 Figma 12처럼 가득 찬 상태로 그린다.
   const percent = max <= min ? (value >= max ? 100 : 0) : Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
   const offset = 10 - (percent * 0.2);

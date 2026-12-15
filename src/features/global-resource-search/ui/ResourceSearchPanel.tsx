@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Button } from '../../../shared/ui/controls';
-import { LoadingCard } from '../../../shared/ui/feedback';
+import { ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { isDemoMode } from '../../../shared/demo';
 import { loadResourceSearch, type SearchableResource } from '../api/loadResourceSearch';
@@ -174,6 +174,7 @@ export function ResourceSearchPanel({ open, onClose, onOpenResource }: Props) {
   const [query, setQuery] = useState('');
   const [resources, setResources] = useState<SearchableResource[] | null>(null);
   const [hadError, setHadError] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
@@ -181,10 +182,15 @@ export function ResourceSearchPanel({ open, onClose, onOpenResource }: Props) {
     setQuery('');
     const controller = new AbortController();
     setResources(null);
+    setLoadFailed(false);
     void loadResourceSearch(controller.signal).then(result => {
       if (controller.signal.aborted) return;
       setResources(result.resources);
       setHadError(result.hadError);
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      // 검색 목록을 전혀 만들지 못하면 로딩 카드 대신 다시 시도할 수 있는 오류 카드를 보여 준다.
+      setLoadFailed(true);
     });
     return () => controller.abort();
   }, [open, retryKey]);
@@ -258,7 +264,7 @@ export function ResourceSearchPanel({ open, onClose, onOpenResource }: Props) {
         </>
       )}
 
-      {resources === null ? <LoadingCard height={132} /> : hadError ? (
+      {loadFailed ? <ErrorCard size="compact" onRetry={() => setRetryKey(value => value + 1)} /> : resources === null ? <LoadingCard height={132} /> : hadError ? (
         <>
           <PartialError role="status">일부 Resource를 불러오지 못했습니다.<Button variant="ghost" onClick={() => setRetryKey(value => value + 1)}>다시 시도</Button></PartialError>
           {filteredResources.length > 0 && (

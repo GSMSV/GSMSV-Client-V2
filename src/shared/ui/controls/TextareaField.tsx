@@ -55,16 +55,17 @@ const Message = styled.span<{ $error: boolean }>`
   line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
 `;
 
-export function TextareaField({ id, label, hint, error, disabled, ...props }: TextareaFieldProps) {
+export function TextareaField({ id, label, hint, error, disabled, 'aria-describedby': describedBy, ...props }: TextareaFieldProps) {
   const generatedId = useId();
-  const inputId = id ?? props.name ?? `textarea-${generatedId}`;
+  const inputId = id ?? `textarea-${generatedId}`;
   const messageId = `${inputId}-message`;
+  const ariaDescribedBy = [describedBy, hint || error ? messageId : undefined].filter(Boolean).join(' ') || undefined;
 
   return <FieldGroup>
     {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
     <FieldTextarea {...props} id={inputId} disabled={disabled} $invalid={Boolean(error)}
       aria-invalid={error ? 'true' : undefined}
-      aria-describedby={hint || error ? messageId : props['aria-describedby']} />
+      aria-describedby={ariaDescribedBy} />
     {(error || hint) && <Message id={messageId} $error={Boolean(error)} role={error ? 'alert' : undefined}>{error ?? hint}</Message>}
   </FieldGroup>;
 }

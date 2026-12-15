@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { canExtendDemoTeamVm, canManageDemoVm, canRecoverDemoVm, cancelDemoVmCreateRequest, demoTeamReferenceTime, formatDemoVmDate, getDemoVmDaysRemaining, getDemoVmExpiryTime, getDemoVmGraceEnd, getDemoVmState, isDemoVmExpired, isDemoVmInitializing, saveDemoVmState, useDemoVmResourceState } from '../../entities/vm';
+import { canExtendDemoTeamVm, canManageDemoVm, canRecoverDemoVm, cancelDemoVmCreateRequest, demoTeamReferenceTime, formatDemoVmDate, getDemoVmDaysRemaining, getDemoVmExpiryTime, getDemoVmGraceEnd, getDemoVmState, isDemoVmExpired, isDemoVmInitializing, requestDemoVmPower, saveDemoVmState, startDemoVm, useDemoVmResourceState } from '../../entities/vm';
 import { getDemoNetworkState, restoreDefaultPortForwards } from '../../entities/network';
 import { DemoVmExtensionDialog, useDemoVmExtension } from '../../features/vm-extension';
 import { getDemoTeam } from '../../entities/team/demo';
@@ -223,16 +223,18 @@ export function VmOverviewPage() {
 
   function nextPowerRequestTimes(target: typeof vmRecord): number[] | null {
     const now = Date.now();
-    const windowMs = 30_000;
-    const recent = (target.powerRequestTimes ?? []).filter(time => time > now - windowMs);
-    if (recent.length >= 3) {
-      const availableAt = recent[0] + windowMs;
-      setRetryAt(availableAt);
-      setRetrySeconds(Math.ceil((availableAt - now) / 1000));
-      setPowerDialog(null);
+    const request = requestDemoVmPower(target.powerRequestTimes, now);
+    if (!request.allowed) {
+      showPowerRetry(request.availableAt, now);
       return null;
     }
-    return [...recent, now];
+    return request.powerRequestTimes;
+  }
+
+  function showPowerRetry(availableAt: number, now: number) {
+    setRetryAt(availableAt);
+    setRetrySeconds(Math.ceil((availableAt - now) / 1000));
+    setPowerDialog(null);
   }
 
   function beginPowerOperation(action: Exclude<PowerOperation, null>) {
@@ -264,16 +266,18 @@ export function VmOverviewPage() {
   function startVm() {
     if (powerOperation) return;
     const current = getDemoVmState();
-    const target = current.vms.find(item => item.id === vmRecord.id);
-    if (!target || target.status !== 'stopped' || !canManageDemoVm(target) || isDemoVmExpired(target)) {
+    const now = Date.now();
+    const result = startDemoVm(current, vmRecord.id, now);
+    if (result.kind === 'unavailable') {
       setState(current);
       return;
     }
-    const powerRequestTimes = nextPowerRequestTimes(target);
-    if (!powerRequestTimes) return;
-    const next = { ...current, vms: current.vms.map(item => item.id === target.id ? { ...item, powerRequestTimes, status: 'running' as const, lastRestartedAt: new Date().toISOString() } : item) };
-    if (saveDemoVmState(next)) {
-      setState(next);
+    if (result.kind === 'rate-limited') {
+      showPowerRetry(result.availableAt, now);
+      return;
+    }
+    if (saveDemoVmState(result.state)) {
+      setState(result.state);
       setNotice('VM을 시작했습니다.');
     } else {
       setNotice('전원 상태를 저장하지 못했습니다. 다시 시도해 주세요.');

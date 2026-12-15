@@ -77,10 +77,11 @@ const FieldMessage = styled.p<{ $error: boolean }>`
   line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
 `;
 
-export function TextField({ id, label, hint, error, disabled, ...props }: TextFieldProps) {
+export function TextField({ id, label, hint, error, disabled, 'aria-describedby': describedBy, ...props }: TextFieldProps) {
   const generatedId = useId();
-  const inputId = id ?? props.name ?? `field-${generatedId}`;
-  const messageId = inputId ? `${inputId}-message` : undefined;
+  const inputId = id ?? `field-${generatedId}`;
+  const messageId = `${inputId}-message`;
+  const ariaDescribedBy = [describedBy, hint || error ? messageId : undefined].filter(Boolean).join(' ') || undefined;
 
   return (
     <FieldGroup>
@@ -91,7 +92,7 @@ export function TextField({ id, label, hint, error, disabled, ...props }: TextFi
         disabled={disabled}
         $invalid={Boolean(error)}
         aria-invalid={error ? 'true' : undefined}
-        aria-describedby={hint || error ? messageId : props['aria-describedby']}
+        aria-describedby={ariaDescribedBy}
       />
       {(error || hint) && (
         <FieldMessage id={messageId} $error={Boolean(error)} role={error ? 'alert' : undefined}>

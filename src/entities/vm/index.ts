@@ -31,4 +31,5 @@ export {
   type VmStatus,
 } from './model/demoVmStore';
 
+export { demoVmPowerRequestLimit, demoVmPowerRequestWindowMs, requestDemoVmPower, startDemoVm, type DemoVmPowerRequestResult, type DemoVmStartResult } from './model/demoVmPower';
 export { useDemoVmResourceState } from './model/useDemoVmResourceState';
