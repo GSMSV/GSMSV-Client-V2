@@ -9,6 +9,7 @@
   "labels": ["chore"],
   "rangeStrategy": "pin",
   "prConcurrentLimit": 5,
+  "constraints": {"node": "22", "npm": "10"},
   "commitMessagePrefix": "build(deps):",
   "commitMessageAction": "",
   "commitMessageTopic": "{{depName}}",
@@ -25,6 +26,12 @@
       "matchManagers": ["github-actions"],
       "groupName": "github-actions 묶음",
       "commitMessagePrefix": "ci(deps):"
+    },
+    {
+      "description": "CI의 Node 버전은 Actions 묶음에서 빼서 따로 올린다. 올릴 때 constraints도 같이 바꾼다",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["node"],
+      "groupName": "Node 버전"
     }
   ],
   "vulnerabilityAlerts": {
