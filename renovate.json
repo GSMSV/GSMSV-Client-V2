@@ -9,7 +9,7 @@
   "labels": ["chore"],
   "rangeStrategy": "pin",
   "prConcurrentLimit": 5,
-  "constraints": {"node": "22", "npm": "10"},
+  "constraints": {"node": "22.24.0", "npm": "10.9.11"},
   "commitMessagePrefix": "build(deps):",
   "commitMessageAction": "",
   "commitMessageTopic": "{{depName}}",
