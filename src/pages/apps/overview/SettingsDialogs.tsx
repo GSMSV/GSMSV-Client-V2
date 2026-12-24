@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useId, type FormEvent } from "react";
 import type { DemoManagedApp } from "../../../entities/app/demo";
 import { Modal } from "../DemoAppDialog";
 import { Button } from "../../../shared/ui/controls";
@@ -22,9 +22,10 @@ export function AddEnvironmentDialog({
   setAddingEnvironment,
   addEnvironment,
 }: AddEnvironmentDialogProps) {
+  const titleId = useId();
   return (
-    <Modal onClose={() => setAddingEnvironment(false)}>
-      <CardTitle id="demo-app-dialog-title">환경 추가</CardTitle>
+    <Modal onClose={() => setAddingEnvironment(false)} titleId={titleId}>
+      <CardTitle id={titleId}>환경 추가</CardTitle>
       <form onSubmit={addEnvironment}>
         <Field>
           환경 이름
@@ -57,9 +58,10 @@ type DeleteAppDialogProps = {
 };
 
 export function DeleteAppDialog({ app, deleteName, setDeleteName, deleteApp }: DeleteAppDialogProps) {
+  const titleId = useId();
   return (
-    <Modal onClose={() => setDeleteName(undefined)} titleId="delete-confirm-title">
-      <DeletePanel open title={`${app.name}을 삭제하시겠습니까?`}
+    <Modal onClose={() => setDeleteName(undefined)} titleId={titleId}>
+      <DeletePanel open titleId={titleId} title={`${app.name}을 삭제하시겠습니까?`}
         description="아래 항목이 모두 지워집니다. 지운 앱은 되살릴 수 없습니다."
         items={`· 서비스 ${app.services.length}개 (${app.services.map(service => service.name).join(", ")})
 · 환경 ${app.environments.length}개 (${app.environments.map(environment => environment.name).join(", ")})

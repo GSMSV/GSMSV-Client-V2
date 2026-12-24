@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import styled from 'styled-components';
 import {
@@ -15,7 +15,7 @@ import { ApiRequestError } from '../../shared/api';
 import { consumeDemoFailure, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
-import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
+import { Banner, ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
@@ -160,14 +160,10 @@ const Retry = styled.button`
   cursor: pointer;
 `;
 
-const DialogBackdrop = styled.div`
-  position: fixed;
-  z-index: 10;
-  inset: 0;
+const DialogBackdrop = styled(ModalSurface)`
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #0009;
 `;
 
 const Dialog = styled.section`
@@ -230,6 +226,7 @@ export default function DatabaseCreatePage() {
   const [name, setName] = useState('');
   const [engine, setEngine] = useState<DatabaseEngine>('mysql');
   const [dialog, setDialog] = useState<DialogState>(null);
+  const dialogId = useId();
   const [submitting, setSubmitting] = useState(false);
   const [nameError, setNameError] = useState('');
   const requestKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
@@ -545,10 +542,10 @@ export default function DatabaseCreatePage() {
         </FormCard>
       </Page>
 
-      {dialog && <DialogBackdrop onMouseDown={event => { if (event.target === event.currentTarget) setDialog(null); }}>
-        <Dialog role="dialog" aria-modal="true" aria-labelledby="database-dialog-title" aria-describedby="database-dialog-copy">
-          <DialogHeader><Octicon name={dialogIcons[dialog]} size={24} /><DialogTitle id="database-dialog-title">{dialogContent[dialog].title}</DialogTitle></DialogHeader>
-          <DialogCopy id="database-dialog-copy">{dialogContent[dialog].copy}</DialogCopy>
+      {dialog && <DialogBackdrop layout="viewport" backdrop="strong" labelledBy={`${dialogId}-title`} describedBy={`${dialogId}-copy`} onDismiss={() => setDialog(null)} dismissOnBackdrop>
+        <Dialog>
+          <DialogHeader><Octicon name={dialogIcons[dialog]} size={24} /><DialogTitle id={`${dialogId}-title`}>{dialogContent[dialog].title}</DialogTitle></DialogHeader>
+          <DialogCopy id={`${dialogId}-copy`}>{dialogContent[dialog].copy}</DialogCopy>
           {dialogContent[dialog].lines?.map(line => <DialogLine key={line}>· {line}</DialogLine>)}
           {dialog === 'postgres' ? (
             <FormSection>

@@ -428,6 +428,6 @@ export const ServiceActions = styled.div`
 
 export const DeletePanel = styled(DeleteConfirmDialog)`
   width: 100%;
-  height: auto;
+  min-height: 0;
   padding: 0;
 `;

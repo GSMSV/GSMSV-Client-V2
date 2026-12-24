@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useId, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { formatCronExecution, getNextCronExecution, validateCronExpression, type DemoServerlessTrigger } from '../../../../entities/serverless';
 import { Button, SelectField, TextField } from '../../../../shared/ui/controls';
+import { ModalSurface } from '../../../../shared/ui/feedback';
 import { Octicon } from '../../../../shared/ui/icons';
 import { font } from '../../../../shared/theme';
 import { Description } from '../../../../shared/ui/typography';
@@ -16,15 +17,11 @@ export interface TriggerDialogProps {
   onClose: () => void;
 }
 
-const Overlay = styled.div`
-  position: fixed;
-  z-index: 1200;
-  inset: 0;
+const Overlay = styled(ModalSurface)`
   display: grid;
   place-items: center;
   overflow-y: auto;
   padding: 24px;
-  background: rgba(14, 12, 16, 0.66);
 `;
 
 const Panel = styled.section`
@@ -40,7 +37,6 @@ const Panel = styled.section`
   border-radius: ${({ theme }) => theme.radii.base}px;
   background: ${({ theme }) => theme.colors.surface};
   box-shadow: 0 12px 16px rgba(0, 0, 0, 0.45);
-  outline: none;
 `;
 
 const Header = styled.header`
@@ -109,10 +105,8 @@ const MethodOptions = [
 ];
 
 export function TriggerDialog({ type, onAdd, onClose }: TriggerDialogProps) {
-  const panelRef = useRef<HTMLElement>(null);
-  const onCloseRef = useRef(onClose);
+  const titleId = useId();
   const isSubmittingRef = useRef(false);
-  onCloseRef.current = onClose;
   const [method, setMethod] = useState('ALL');
   const [cronExpression, setCronExpression] = useState('*/5 * * * *');
   const [submissionError, setSubmissionError] = useState('');
@@ -120,22 +114,6 @@ export function TriggerDialog({ type, onAdd, onClose }: TriggerDialogProps) {
   isSubmittingRef.current = isSubmitting;
   const validation = validateCronExpression(cronExpression);
   const nextExecution = validation.valid ? getNextCronExecution(cronExpression) : undefined;
-
-  useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    panelRef.current?.focus();
-    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape' || isSubmittingRef.current) return;
-      const target = event.target;
-      if (target instanceof HTMLElement && target.closest('[aria-expanded="true"]')) return;
-      onCloseRef.current();
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => {
-      window.removeEventListener('keydown', closeOnEscape);
-      previouslyFocused?.focus();
-    };
-  }, []);
 
   const isCron = type === 'Cron';
   const hasCronError = isCron && !validation.valid;
@@ -150,31 +128,6 @@ export function TriggerDialog({ type, onAdd, onClose }: TriggerDialogProps) {
     : hasCronError && validation.reason === 'calendar'
       ? '날짜·월·요일 조합으로 실행되는 날짜를 찾을 수 없습니다. 표현식을 수정해 주세요.'
       : '표현식이 올바르지 않아 Trigger를 추가하지 않았습니다. 표현식을 수정하면 다음 실행 시각을 확인할 수 있습니다.';
-
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Tab') return;
-    const controls = panelRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)');
-    const focusable = [...(controls ?? [])].filter(control => control.getClientRects().length > 0);
-    if (!focusable.length) {
-      event.preventDefault();
-      panelRef.current?.focus();
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (document.activeElement === panelRef.current) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-      return;
-    }
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
 
   const submit = async () => {
     if ((isCron && !validation.valid) || isSubmittingRef.current) return;
@@ -198,15 +151,18 @@ export function TriggerDialog({ type, onAdd, onClose }: TriggerDialogProps) {
 
   return (
     <Overlay
-      onMouseDown={event => { if (event.target === event.currentTarget && !isSubmitting) onClose(); }}
-      onKeyDown={handleKeyDown}
+      layout="viewport"
+      backdrop="tinted"
+      labelledBy={titleId}
+      onDismiss={() => { if (!isSubmittingRef.current) onClose(); }}
+      dismissOnBackdrop
     >
-      <Panel ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="serverless-trigger-dialog-title" tabIndex={-1}>
+      <Panel>
         <Header>
           <HeaderIcon $error={Boolean(hasCronError)} aria-hidden="true">
             <Octicon name={hasCronError ? 'alert' : isCron ? 'clock' : 'globe'} size={24} />
           </HeaderIcon>
-          <Title id="serverless-trigger-dialog-title" $error={Boolean(hasCronError)}>
+          <Title id={titleId} $error={Boolean(hasCronError)}>
             {hasCronError ? errorTitle : `${type} Trigger 추가`}
           </Title>
         </Header>

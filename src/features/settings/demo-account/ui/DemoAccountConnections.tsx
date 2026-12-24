@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import type { DemoProfile } from '../../../../entities/profile';
 import { Button } from '../../../../shared/ui/controls';
 import { Octicon } from '../../../../shared/ui/icons';
-import { AccountDialog, DialogCopy } from './AccountDialog';
+import { MessageDialog, DialogCopy } from '../../../../shared/ui/feedback';
 import { font } from '../../../../shared/theme';
 
 const ConnectionRow = styled.div`
@@ -102,32 +102,32 @@ export function DemoAccountConnections({ profile, onSave, onLogout, onGitHubConn
   let modal;
   switch (dialog) {
     case 'github-progress':
-      modal = <AccountDialog title="GitHub로 이동하고 있습니다" icon="sync"
+      modal = <MessageDialog title="GitHub로 이동하고 있습니다" icon="sync"
         description="GitHub에서 권한을 허락하면 이 화면으로 돌아옵니다."
         onDismiss={() => show('github-error')} actions={secondary('취소', () => show('github-error'))} />;
       break;
     case 'github-success':
-      modal = <AccountDialog title="GitHub를 연결했습니다" icon="check-circle"
+      modal = <MessageDialog title="GitHub를 연결했습니다" icon="check-circle"
         description={`· ${profile.github}\n· 이 계정의 push로 앱을 자동 배포할 수 있습니다.`}
         onDismiss={dismiss} actions={<Button onClick={onGitHubConnected ?? dismiss}>확인</Button>} />;
       break;
     case 'github-error':
-      modal = <AccountDialog title="GitHub를 연결하지 못했습니다" icon="alert"
+      modal = <MessageDialog title="GitHub를 연결하지 못했습니다" icon="alert"
         description={'연결을 취소했거나 요청이 만료됐습니다.\n다시 연결해 주세요.'}
         onDismiss={dismiss} actions={<>{secondary('닫기')}<Button onClick={retryGithub}>다시 연결</Button></>} />;
       break;
     case 'github-conflict':
-      modal = <AccountDialog title="이미 다른 계정에 연결된 GitHub 계정입니다" icon="alert"
+      modal = <MessageDialog title="이미 다른 계정에 연결된 GitHub 계정입니다" icon="alert"
         description="다른 GitHub 계정으로 연결해 주세요." onDismiss={dismiss}
         actions={<>{secondary('닫기')}<Button onClick={retryGithub}>다른 계정으로 연결</Button></>} />;
       break;
     case 'github-unlink':
-      modal = <AccountDialog title="GitHub 연결을 해제하시겠습니까?" icon="link"
+      modal = <MessageDialog title="GitHub 연결을 해제하시겠습니까?" icon="link"
         description="이 GitHub 계정의 push는 앞으로 자동으로 배포되지 않습니다." onDismiss={dismiss}
-        actions={<>{secondary('취소')}<Button variant="danger" onClick={() => save({ github: null }, null)}>해제</Button></>}>{saveError}</AccountDialog>;
+        actions={<>{secondary('취소')}<Button variant="danger" onClick={() => save({ github: null }, null)}>해제</Button></>}>{saveError}</MessageDialog>;
       break;
     case 'discord-connect':
-      modal = <AccountDialog title="Discord 연결" icon="link"
+      modal = <MessageDialog title="Discord 연결" icon="link"
         description={'Discord에서 계정을 확인한 뒤 GSM SV로 돌아옵니다.\n· 받는 정보 · Discord 사용자 번호와 사용자 이름'}
         onDismiss={dismiss} actions={<>
           {secondary('취소')}
@@ -135,25 +135,25 @@ export function DemoAccountConnections({ profile, onSave, onLogout, onGitHubConn
             if (discordOutcome === 'expired' && !tryDiscordAgain) show('discord-error');
             else save({ discordConnected: true }, 'discord-success');
           }}>Discord로 이동</Button>
-        </>}>{saveError}</AccountDialog>;
+        </>}>{saveError}</MessageDialog>;
       break;
     case 'discord-success':
-      modal = <AccountDialog title="Discord를 연결했습니다" icon="check-circle"
+      modal = <MessageDialog title="Discord를 연결했습니다" icon="check-circle"
         description={'@jimin_2107 계정과 연결됐습니다.\n필수 알림을 이메일과 Discord로 함께 받습니다.'}
         onDismiss={dismiss} actions={<>{secondary('연결 해제', () => show('discord-unlink'))}<Button onClick={dismiss}>확인</Button></>} />;
       break;
     case 'discord-error':
-      modal = <AccountDialog title="Discord를 연결하지 못했습니다" icon="alert"
+      modal = <MessageDialog title="Discord를 연결하지 못했습니다" icon="alert"
         description={'연결을 취소했거나 요청이 만료됐습니다.\n다시 연결해 주세요.\n· 연결하지 않아도 필수 알림은 이메일로 받습니다'}
         onDismiss={dismiss} actions={<>{secondary('닫기')}<Button onClick={() => { setTryDiscordAgain(true); show('discord-connect'); }}>다시 연결</Button></>} />;
       break;
     case 'discord-unlink':
-      modal = <AccountDialog title="Discord 연결을 해제하시겠습니까?" icon="link"
+      modal = <MessageDialog title="Discord 연결을 해제하시겠습니까?" icon="link"
         description={'해제하면 Discord로 알림이 가지 않습니다.\n필수 알림은 이메일로 계속 보냅니다.'} onDismiss={dismiss}
-        actions={<>{secondary('취소')}<Button variant="danger" onClick={() => save({ discordConnected: false }, null)}>해제</Button></>}>{saveError}</AccountDialog>;
+        actions={<>{secondary('취소')}<Button variant="danger" onClick={() => save({ discordConnected: false }, null)}>해제</Button></>}>{saveError}</MessageDialog>;
       break;
     case 'cli-devices':
-      modal = <AccountDialog title="연결된 CLI 기기" icon="terminal" onDismiss={dismiss}
+      modal = <MessageDialog title="연결된 CLI 기기" icon="terminal" onDismiss={dismiss}
         actions={<>{secondary('닫기')}<Button variant="secondary" onClick={() => { setCliReturn('cli-devices'); show('cli-logout'); }}>모든 기기에서 로그아웃</Button></>}>
         {devices.map(device => <div key={device.id}>
           <DialogCopy>· {device.name}{device.platform ? ` · ${device.platform}` : ''} · {device.lastUsed}</DialogCopy>
@@ -162,10 +162,10 @@ export function DemoAccountConnections({ profile, onSave, onLogout, onGitHubConn
         {!devices.length && <DialogCopy>연결된 기기 없음</DialogCopy>}
         <DialogCopy>· 기기마다 30일 동안 로그인이 유지됩니다.</DialogCopy>
         {saveError}
-      </AccountDialog>;
+      </MessageDialog>;
       break;
     case 'cli-logout':
-      modal = <AccountDialog title="모든 기기에서 로그아웃하시겠습니까?" icon="sign-out"
+      modal = <MessageDialog title="모든 기기에서 로그아웃하시겠습니까?" icon="sign-out"
         description={`이 브라우저를 포함해 로그인된 모든 브라우저와 CLI 기기 ${devices.length}대의 로그인이 끝납니다.\n· 실행 중인 VM과 함수는 그대로 동작합니다\n· 다시 DataGSM으로 로그인해야 합니다`}
         onDismiss={() => show(cliReturn)} actions={<>
           {secondary('취소', () => show(cliReturn))}
@@ -173,7 +173,7 @@ export function DemoAccountConnections({ profile, onSave, onLogout, onGitHubConn
             if (onSave({ cliDevices: [], signedOut: true })) onLogout();
             else setSaveFailed(true);
           }}>모든 기기에서 로그아웃</Button>
-        </>}>{saveError}</AccountDialog>;
+        </>}>{saveError}</MessageDialog>;
       break;
   }
 

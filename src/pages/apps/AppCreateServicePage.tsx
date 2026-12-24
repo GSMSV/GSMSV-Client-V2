@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { createPersonalApp, createTeamApp } from '../../features/app/create-app';
@@ -7,6 +8,7 @@ import { getSessionUser } from '../../entities/session';
 import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamStatus, type TeamSummary } from '../../entities/team';
 import { ApiRequestError } from '../../shared/api';
 import { Button, SegmentedControl, SliderField, StepIndicator, TextField } from '../../shared/ui/controls';
+import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
@@ -126,14 +128,10 @@ const PreviewBlock = styled.div`
   & > span { min-width: 0; overflow-wrap: anywhere; }
 `;
 
-const DialogBackdrop = styled.div`
-  position: fixed;
-  z-index: 20;
-  inset: 0;
+const DialogBackdrop = styled(ModalSurface)`
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #0009;
 `;
 
 const Dialog = styled.section`
@@ -217,6 +215,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
     setDemoLoadAttempt(value => value + 1);
   };
   const [dialog, setDialog] = useState<DialogKind>(null);
+  const dialogId = useId();
   const [availability, setAvailability] = useState<AvailabilityState>('idle');
   const [availabilityError, setAvailabilityError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -583,15 +582,15 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
         </>}
       </Page>
 
-      {dialog && <DialogBackdrop onMouseDown={event => { if (event.target === event.currentTarget) setDialog(null); }}>
-        <Dialog role="dialog" aria-modal="true" aria-labelledby="app-service-dialog-title" aria-describedby="app-service-dialog-copy">
+      {dialog && <DialogBackdrop layout="viewport" backdrop="strong" labelledBy={`${dialogId}-title`} describedBy={`${dialogId}-copy`} onDismiss={() => setDialog(null)} dismissOnBackdrop>
+        <Dialog>
           <DialogHeading>
             <DialogIcon $tone={dialogCopy.tone} aria-hidden="true">
               <Octicon name={dialogCopy.tone === 'warning' ? 'globe' : 'info'} size={20} />
             </DialogIcon>
-            <DialogTitle id="app-service-dialog-title">{dialogCopy.title}</DialogTitle>
+            <DialogTitle id={`${dialogId}-title`}>{dialogCopy.title}</DialogTitle>
           </DialogHeading>
-          <DialogCopy id="app-service-dialog-copy" style={demoMode ? { whiteSpace: 'pre-line' } : undefined}>{dialogCopy.description}</DialogCopy>
+          <DialogCopy id={`${dialogId}-copy`} style={demoMode ? { whiteSpace: 'pre-line' } : undefined}>{dialogCopy.description}</DialogCopy>
           <DialogActions>
             {dialog === 'memory' || dialog === 'quota' ? <>
               <Button variant="secondary" onClick={() => navigate(listPath)}>Apps 목록</Button>
@@ -599,7 +598,11 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
             </> : dialog === 'team-pending'
               ? <Button variant="secondary" onClick={() => navigate(`/teams/${encodeURIComponent(teamId ?? '')}`)}>팀 홈으로</Button>
               : dialog === 'domain-unavailable'
-              ? <Button variant="secondary" onClick={() => { setDialog(null); document.getElementById(subdomainInputId)?.focus(); }}>다른 이름 쓰기</Button>
+              ? <Button variant="secondary" onClick={() => {
+                // 대화상자가 닫혀 바깥이 다시 포커스를 받을 수 있게 된 뒤에 입력 칸으로 옮긴다.
+                flushSync(() => setDialog(null));
+                document.getElementById(subdomainInputId)?.focus();
+              }}>다른 이름 쓰기</Button>
               : <Button variant="secondary" onClick={() => setDialog(null)}>확인</Button>}
           </DialogActions>
         </Dialog>

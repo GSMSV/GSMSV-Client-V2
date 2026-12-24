@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { deleteDemoAdminVm, getDemoInfraSnapshot, setDemoAdminVmPower, updateDemoAdminVmDetails, type DemoAdminVmDetailsPatch, type DemoInfraSnapshot } from '../../entities/infra-node/demo';
@@ -95,15 +95,11 @@ const ValueLabel = styled.div`
   gap: 4px;
   color: ${({ theme }) => theme.colors.text};
 `;
-const Overlay = styled.div`
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
+const Overlay = styled(ModalSurface)`
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: #00000099;
 `;
 const Dialog = styled.section`
   display: flex;
@@ -179,6 +175,8 @@ export default function DemoAdminVmDetailPage() {
   const [showDelete, setShowDelete] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [panel, setPanel] = useState<DetailPanel>(null);
+  const panelTitleId = useId();
+  const deleteTitleId = useId();
   const [purposeDraft, setPurposeDraft] = useState('');
   const vm = useMemo(() => snapshot.resources.find(item => item.name === vmId || item.grn === vmId)
     ?? (vmId === 'demo-vm-1' ? snapshot.resources.find(item => item.name === 'portfolio-api') : undefined), [snapshot.resources, vmId]);
@@ -313,9 +311,9 @@ export default function DemoAdminVmDetailPage() {
       </SshActions>
     </Card>
     </>}
-    {showDelete && <ModalSurface labelledBy="admin-vm-delete-title" onDismiss={() => setShowDelete(false)}>
-      <AdminDeleteDialog aria-labelledby="admin-vm-delete-title">
-        <DialogTitle id="admin-vm-delete-title"><Octicon name="alert" size={24} />{vm.name}를 영구 삭제하시겠습니까?</DialogTitle>
+    {showDelete && <ModalSurface labelledBy={deleteTitleId} onDismiss={() => setShowDelete(false)}>
+      <AdminDeleteDialog>
+        <DialogTitle id={deleteTitleId}><Octicon name="alert" size={24} />{vm.name}를 영구 삭제하시겠습니까?</DialogTitle>
         <DeleteSummary>
           <span>사용 목적 위반으로 삭제하는 이유를 입력해 주세요. 삭제 사유가 소유자에게 알림으로 전달됩니다.</span>
           <span>· 디스크 데이터 {details.diskGb} GB</span>
@@ -338,9 +336,9 @@ export default function DemoAdminVmDetailPage() {
         {(!deleteReason.trim() || confirmName !== vm.name) && <DeleteCaption>삭제 사유와 정확한 VM 이름을 입력해 주세요.</DeleteCaption>}
       </AdminDeleteDialog>
     </ModalSurface>}
-    {panel && <Overlay onMouseDown={event => { if (event.target === event.currentTarget) setPanel(null); }}>
-      <Dialog role="dialog" aria-modal="true" aria-labelledby="vm-management-title">
-        <DialogTitle id="vm-management-title">{panel === 'purpose' ? '사용 목적 수정' : '자동 Snapshot 관리'}</DialogTitle>
+    {panel && <Overlay layout="viewport" backdrop="strong" labelledBy={panelTitleId} onDismiss={() => setPanel(null)} dismissOnBackdrop>
+      <Dialog>
+        <DialogTitle id={panelTitleId}>{panel === 'purpose' ? '사용 목적 수정' : '자동 Snapshot 관리'}</DialogTitle>
         {panel === 'purpose' ? <>
           <Field htmlFor="vm-purpose">사용 목적
           <Input id="vm-purpose" value={purposeDraft} onChange={event => setPurposeDraft(event.currentTarget.value)} />

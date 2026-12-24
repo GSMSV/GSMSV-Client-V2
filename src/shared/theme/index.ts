@@ -39,6 +39,26 @@ export const theme = {
   size: {
     control: 42,
   },
+  /**
+   * 모달 대화상자 뒤를 덮는 배경색. 대화상자는 네이티브 `<dialog>`의 top layer에 올라가므로
+   * z-index가 필요 없다. 화면마다 달랐던 색을 그대로 옮겨 둔 것이라, 디자인이 정해지면 하나로 줄인다.
+   */
+  backdrop: {
+    base: 'rgb(0 0 0 / 54%)',
+    dim: 'rgb(0 0 0 / 45%)',
+    strong: '#00000099',
+    tinted: 'rgba(14, 12, 16, 0.66)',
+    /** colors.sidebar에 60% 불투명도 */
+    sidebar: '#23212799',
+  },
+  /** 모달이 아닌 겹침 요소의 쌓임 순서. 모달 대화상자는 top layer라 여기에 없다. */
+  zIndex: {
+    menu: 30,
+    popover: 40,
+    navigationOverlay: 70,
+    navigation: 80,
+    dropdown: 1100,
+  },
   typography: {
     h1: {
       family: 'Pretendard',

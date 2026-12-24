@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
 import { getDemoProfile, updateDemoProfile } from '../../entities/profile';
 import { addDemoNotification } from '../../entities/notification';
-import { AccountDialog, DialogCopy } from '../../features/settings/demo-account';
+import { MessageDialog, DialogCopy } from '../../shared/ui/feedback';
 import { getDemoAccountRecords, getDemoAccounts, getDemoAdminEmergencyAccess, getDemoAdminGrantCandidates, getDemoGraduationDate, grantDemoAdminRole, revokeDemoAdminRole, saveDemoAccounts, saveDemoAdminEmergencyAccess, saveDemoGraduationDate, type DemoAccount, type DemoAdminRevokeResult } from '../../entities/demo-workflows';
 import { Button, DateField, SelectField, TextField } from '../../shared/ui/controls';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
@@ -303,11 +303,11 @@ export default function DemoAdminAccountsPage() {
       <RuleCard icon="people" title="마지막 관리자 보호" copy="관리자가 한 명만 남았다면 권한 회수를 막습니다."><Button variant="secondary" icon={<Octicon name="shield" size={16} />} disabled={admins.length !== 1} onClick={openLastAdminProtection}>권한 회수</Button></RuleCard>
       <RuleCard icon="checklist" title="졸업 후 계정 점검" copy="졸업한 관리자의 접근은 유지됩니다. 인수인계 이후의 회수 절차가 필요합니다."><Button variant="secondary" icon={<Octicon name="shield" size={16} />} onClick={openGraduationDialog}>회수 절차 검토</Button></RuleCard>
     </RuleGrid>
-    {graduationOpen && <AccountDialog title="졸업일 등록" icon="calendar" description={'· 3학년 사용자에게 D-30, D-7에 안내합니다.\n· 졸업 처리 후 개인 VM·함수는 3일 뒤 삭제됩니다.'} onDismiss={() => setGraduationOpen(false)} actions={<Button variant="primary" icon={<Octicon name="check" size={16} />} disabled={!graduationDateDraft} onClick={saveGraduationSchedule}>저장</Button>}>
+    {graduationOpen && <MessageDialog title="졸업일 등록" icon="calendar" description={'· 3학년 사용자에게 D-30, D-7에 안내합니다.\n· 졸업 처리 후 개인 VM·함수는 3일 뒤 삭제됩니다.'} onDismiss={() => setGraduationOpen(false)} actions={<Button variant="primary" icon={<Octicon name="check" size={16} />} disabled={!graduationDateDraft} onClick={saveGraduationSchedule}>저장</Button>}>
       <DateField label="졸업일" value={graduationDateDraft} onChange={value => { setGraduationDateDraft(value); setGraduationError(''); }} />
       {graduationError && <DialogCopy role="alert">{graduationError}</DialogCopy>}
-    </AccountDialog>}
-    {confirm && <AccountDialog
+    </MessageDialog>}
+    {confirm && <MessageDialog
       title={`${confirm.account.name}의 ${confirm.provider === 'github' ? 'GitHub' : 'Discord'} 연결을 해제하시겠습니까?`}
       icon="link" description={confirm.provider === 'github'
         ? `· ${confirm.account.github}\n· 다시 연결할 때까지 이 사람의 push는 자동으로 배포되지 않습니다.`
@@ -317,27 +317,27 @@ export default function DemoAdminAccountsPage() {
         <Button variant="danger" onClick={forceDisconnect}>연결 강제 해제</Button>
       </>}>
       {failed && <DialogCopy role="alert">연결을 해제하지 못했습니다.</DialogCopy>}
-    </AccountDialog>}
+    </MessageDialog>}
     <Hint>관리자 권한 변경 사유와 대상 계정을 로컬 데모에 저장합니다. DataGSM 장애 시 비상 접근도 별도로 설정할 수 있습니다.</Hint>
     <Card><CardHeader><SectionTitle>비상 접근</SectionTitle><Button variant={emergencyEnabled ? 'danger' : 'secondary'} icon={<Octicon name={emergencyEnabled ? 'lock' : 'shield'} size={16} />} onClick={openEmergencyDialog}>{emergencyEnabled ? '비상 접근 해제' : '비상 접근 설정'}</Button></CardHeader><Muted>{emergencyEnabled ? '비상 접근이 설정되어 있습니다. 로컬 데모 상태이며 실제 OTP 인증은 수행하지 않습니다.' : 'DataGSM이 응답하지 않을 때 관리자만 1시간 동안 조회·전원 제어·공지를 할 수 있습니다.'}</Muted></Card>
     </>}
-    {grantOpen && <AccountDialog title="관리자로 지정" icon="shield" description="· 지정하면 대상자와 전체 관리자에게 알립니다." onDismiss={() => setGrantOpen(false)} actions={<><Button variant="secondary" onClick={() => setGrantOpen(false)}>취소</Button><Button variant="primary" disabled={!grantTargetId || !grantReason.trim()} onClick={grantAdminRole}>지정</Button></>}>
+    {grantOpen && <MessageDialog title="관리자로 지정" icon="shield" description="· 지정하면 대상자와 전체 관리자에게 알립니다." onDismiss={() => setGrantOpen(false)} actions={<><Button variant="secondary" onClick={() => setGrantOpen(false)}>취소</Button><Button variant="primary" disabled={!grantTargetId || !grantReason.trim()} onClick={grantAdminRole}>지정</Button></>}>
       <SelectField label="사용자" value={grantTargetId} options={grantOptions} onChange={setGrantTargetId} placeholder="사용자 선택" />
       <TextField label="사유" value={grantReason} maxLength={200} onChange={event => { setGrantReason(event.currentTarget.value); setGrantError(''); }} placeholder="관리자 지정 사유" />
       {grantError && <DialogCopy role="alert">{grantError}</DialogCopy>}
-    </AccountDialog>}
-    {revokeTarget && <AccountDialog title="관리자 권한을 회수하시겠습니까?" icon="shield" description={`${revokeTarget.name}의 관리자 권한이 바로 사라집니다.`} onDismiss={() => setRevokeTarget(null)} actions={<><Button variant="secondary" onClick={() => setRevokeTarget(null)}>취소</Button><Button variant="danger" disabled={!revokeReason.trim()} onClick={revokeAdminRole}>권한 회수</Button></>}>
+    </MessageDialog>}
+    {revokeTarget && <MessageDialog title="관리자 권한을 회수하시겠습니까?" icon="shield" description={`${revokeTarget.name}의 관리자 권한이 바로 사라집니다.`} onDismiss={() => setRevokeTarget(null)} actions={<><Button variant="secondary" onClick={() => setRevokeTarget(null)}>취소</Button><Button variant="danger" disabled={!revokeReason.trim()} onClick={revokeAdminRole}>권한 회수</Button></>}>
       <TextField label="사유" value={revokeReason} maxLength={200} onChange={event => { setRevokeReason(event.currentTarget.value); setRevokeError(''); }} placeholder="인수인계 완료" />
       {revokeError && <DialogCopy role="alert">{revokeError}</DialogCopy>}
-    </AccountDialog>}
-    {emergencyDialog === 'setup' && <AccountDialog title="비상 접근 설정" icon="shield" description="DataGSM이 응답하지 않을 때 관리자만 1시간 동안 조회·전원 제어·공지를 할 수 있습니다. OTP 앱으로 등록한 뒤 비상 복구 코드를 안전한 곳에 보관하세요." onDismiss={() => setEmergencyDialog(null)} actions={<><Button variant="secondary" onClick={() => setEmergencyDialog(null)}>취소</Button><Button variant="primary" onClick={saveEmergencyAccess}>등록</Button></>}>
+    </MessageDialog>}
+    {emergencyDialog === 'setup' && <MessageDialog title="비상 접근 설정" icon="shield" description="DataGSM이 응답하지 않을 때 관리자만 1시간 동안 조회·전원 제어·공지를 할 수 있습니다. OTP 앱으로 등록한 뒤 비상 복구 코드를 안전한 곳에 보관하세요." onDismiss={() => setEmergencyDialog(null)} actions={<><Button variant="secondary" onClick={() => setEmergencyDialog(null)}>취소</Button><Button variant="primary" onClick={saveEmergencyAccess}>등록</Button></>}>
       <DialogCopy>· 1. OTP 앱으로 QR 코드를 스캔하세요<br />· 2. 복구 코드 10개를 안전한 곳에 보관하세요</DialogCopy>
       <TextField label="OTP 6자리" value={otpCode} maxLength={7} onChange={event => { setOtpCode(event.currentTarget.value); setEmergencyError(''); }} placeholder="482 913" autoComplete="one-time-code" inputMode="numeric" />
       <DialogCopy>데모 OTP 코드: 482 913</DialogCopy>
       {emergencyError && <DialogCopy role="alert">{emergencyError}</DialogCopy>}
-    </AccountDialog>}
-    {emergencyDialog === 'disable' && <AccountDialog title="비상 접근을 해제하시겠습니까?" icon="lock" description="해제하면 DataGSM 장애 시 비상 조회·전원 제어·공지를 사용할 수 없습니다." onDismiss={() => setEmergencyDialog(null)} actions={<><Button variant="secondary" onClick={() => setEmergencyDialog(null)}>취소</Button><Button variant="danger" onClick={disableEmergencyAccess}>해제</Button></>}>
+    </MessageDialog>}
+    {emergencyDialog === 'disable' && <MessageDialog title="비상 접근을 해제하시겠습니까?" icon="lock" description="해제하면 DataGSM 장애 시 비상 조회·전원 제어·공지를 사용할 수 없습니다." onDismiss={() => setEmergencyDialog(null)} actions={<><Button variant="secondary" onClick={() => setEmergencyDialog(null)}>취소</Button><Button variant="danger" onClick={disableEmergencyAccess}>해제</Button></>}>
       {emergencyError && <DialogCopy role="alert">{emergencyError}</DialogCopy>}
-    </AccountDialog>}
+    </MessageDialog>}
   </PageStack></WorkflowLayout></DemoOnlyGate>;
 }
