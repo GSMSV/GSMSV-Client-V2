@@ -1,5 +1,5 @@
 import type { AdminResource, InfraNode, NodeVm } from './model/types';
-import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../shared/demo';
+import { DEMO_TEAM, DEMO_USER, isDemoFixtureMode, readDemoState, writeDemoState } from '../../shared/demo';
 import { getDemoVmState, removeDemoVm, saveDemoVmState } from '../vm';
 
 export interface DemoInfraFailure {
@@ -69,28 +69,28 @@ const nodes: InfraNode[] = [
 ];
 
 const vmSeeds = [
-  ['portfolio-api', 'node-01', 'jimin@example.com', '실행 중', 'running'],
+  ['portfolio-api', 'node-01', DEMO_USER.email, '실행 중', 'running'],
   ['meal-web', 'node-01', 'seojun@example.com', '실행 중', 'running'],
   ['club-storage', 'node-01', 'jiwoo@example.com', '만료 정지', 'stopped'],
   ['study-api', 'node-01', 'doyun@example.com', '실행 중', 'running'],
-  ['image-worker', 'node-01', 'jimin@example.com', '실행 중', 'running'],
+  ['image-worker', 'node-01', DEMO_USER.email, '실행 중', 'running'],
   ['notice-api', 'node-01', 'seojun@example.com', '실행 중', 'running'],
   ['club-web', 'node-01', 'jiwoo@example.com', '정지됨', 'stopped'],
   ['attendance-api', 'node-01', 'doyun@example.com', '실행 중', 'running'],
-  ['portfolio-db', 'node-01', 'jimin@example.com', '실행 중', 'running'],
+  ['portfolio-db', 'node-01', DEMO_USER.email, '실행 중', 'running'],
   ['weather-worker', 'node-01', 'seojun@example.com', '실행 중', 'running'],
   ['school-map', 'node-01', 'jiwoo@example.com', '실행 중', 'running'],
   ['schedule-api', 'node-01', 'doyun@example.com', '실행 중', 'running'],
-  ['project-docs', 'node-01', 'jimin@example.com', '실행 중', 'running'],
+  ['project-docs', 'node-01', DEMO_USER.email, '실행 중', 'running'],
   ['image-cache', 'node-01', 'seojun@example.com', '실행 중', 'running'],
-  ['connect-api', 'node-02', 'GSM Connect', '실행 중', 'running'],
-  ['connect-db', 'node-02', 'GSM Connect', '실행 중', 'running'],
-  ['connect-web', 'node-02', 'GSM Connect', '실행 중', 'running'],
-  ['team-bot', 'node-02', 'GSM Connect', '실행 중', 'running'],
-  ['deploy-runner', 'node-02', 'GSM Connect', '정지됨', 'stopped'],
-  ['docs-preview', 'node-02', 'GSM Connect', '실행 중', 'running'],
-  ['monitoring', 'node-02', 'GSM Connect', '실행 중', 'running'],
-  ['student-api', 'node-02', 'jimin@example.com', '실행 중', 'running'],
+  ['connect-api', 'node-02', DEMO_TEAM.name, '실행 중', 'running'],
+  ['connect-db', 'node-02', DEMO_TEAM.name, '실행 중', 'running'],
+  ['connect-web', 'node-02', DEMO_TEAM.name, '실행 중', 'running'],
+  ['team-bot', 'node-02', DEMO_TEAM.name, '실행 중', 'running'],
+  ['deploy-runner', 'node-02', DEMO_TEAM.name, '정지됨', 'stopped'],
+  ['docs-preview', 'node-02', DEMO_TEAM.name, '실행 중', 'running'],
+  ['monitoring', 'node-02', DEMO_TEAM.name, '실행 중', 'running'],
+  ['student-api', 'node-02', DEMO_USER.email, '실행 중', 'running'],
   ['cron-worker', 'node-02', 'seojun@example.com', '실행 중', 'running'],
   ['mail-relay', 'node-02', 'jiwoo@example.com', '정지됨', 'stopped'],
 ] as const;
@@ -105,17 +105,17 @@ const resources: AdminResource[] = vmSeeds.map(([name, node, owner, status, powe
 }));
 
 const featuredVmDetails: Record<string, Pick<DemoVmDetails, 'ownerName' | 'expiresAt' | 'purpose' | 'vcpu' | 'ramGb' | 'diskGb' | 'createdAt' | 'uptime' | 'internalIp' | 'sshCommand'>> = {
-  'portfolio-api': { ownerName: '김지민', expiresAt: '2026.10.03 14:00', purpose: '포트폴리오 프로젝트의 API 서버 운영', vcpu: 2, ramGb: 4, diskGb: 20, createdAt: '2026.09.26 14:00', uptime: '2일 19시간', internalIp: '10.20.0.104', sshCommand: 'ssh ubuntu@ssh.gsmsv.site -p 32104' },
+  'portfolio-api': { ownerName: DEMO_USER.name, expiresAt: '2026.10.03 14:00', purpose: '포트폴리오 프로젝트의 API 서버 운영', vcpu: 2, ramGb: 4, diskGb: 20, createdAt: '2026.09.26 14:00', uptime: '2일 19시간', internalIp: '10.20.0.104', sshCommand: 'ssh ubuntu@ssh.gsmsv.site -p 32104' },
   'meal-web': { ownerName: '이서준', expiresAt: '2026.10.01 14:00', purpose: '급식 알림 서비스', vcpu: 2, ramGb: 4, diskGb: 20, createdAt: '2026.09.24 11:20', uptime: '4일 21시간', internalIp: '10.20.0.105', sshCommand: 'ssh ubuntu@ssh.gsmsv.site -p 32105' },
   'club-storage': { ownerName: '박지우', expiresAt: '2026.09.28 14:00', purpose: '동아리 모집 자료 보관', vcpu: 2, ramGb: 4, diskGb: 20, createdAt: '2026.09.21 09:40', uptime: '만료로 정지됨', internalIp: '10.20.0.106', sshCommand: 'ssh ubuntu@ssh.gsmsv.site -p 32106' },
-  'connect-api': { ownerName: '팀 GSM Connect', expiresAt: '2026.10.30 14:00', purpose: 'GSM Connect API 서버 운영', vcpu: 4, ramGb: 8, diskGb: 60, createdAt: '2026.09.30 10:00', uptime: '1일 23시간', internalIp: '10.20.1.101', sshCommand: 'ssh ubuntu@ssh.gsmsv.site -p 32201' },
+  'connect-api': { ownerName: `팀 ${DEMO_TEAM.name}`, expiresAt: '2026.10.30 14:00', purpose: `${DEMO_TEAM.name} API 서버 운영`, vcpu: 4, ramGb: 8, diskGb: 60, createdAt: '2026.09.30 10:00', uptime: '1일 23시간', internalIp: '10.20.1.101', sshCommand: 'ssh ubuntu@ssh.gsmsv.site -p 32201' },
 };
 
 const vmDetails = Object.fromEntries(resources.map((resource, index) => {
   const featured = featuredVmDetails[resource.name];
-  const ownerName = featured?.ownerName ?? (resource.owner_email === 'GSM Connect'
-    ? '팀 GSM Connect'
-    : ({ 'jimin@example.com': '김지민', 'seojun@example.com': '이서준', 'jiwoo@example.com': '박지우', 'doyun@example.com': '한도윤' }[resource.owner_email] ?? resource.owner_email));
+  const ownerName = featured?.ownerName ?? (resource.owner_email === DEMO_TEAM.name
+    ? `팀 ${DEMO_TEAM.name}`
+    : ({ [DEMO_USER.email]: DEMO_USER.name, 'seojun@example.com': '이서준', 'jiwoo@example.com': '박지우', 'doyun@example.com': '한도윤' }[resource.owner_email] ?? resource.owner_email));
   const createdAt = featured?.createdAt ?? `2026.09.${String(18 + (index % 12)).padStart(2, '0')} 10:00`;
   const port = 32104 + index;
   return [resource.grn, {

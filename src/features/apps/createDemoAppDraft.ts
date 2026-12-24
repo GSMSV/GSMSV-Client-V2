@@ -43,7 +43,6 @@ export function saveDemoAppServiceDraft(teamId: string | undefined, draft: DemoA
   return writeDemoState(serviceKey(teamId), draft);
 }
 const installedRepositoriesKey = 'apps.installed-repositories';
-const legacyInstalledRepositoryKey = 'apps.installed-repository';
 const supportedDemoRepositories = [defaultDemoAppSourceDraft.repository, 'gsm-jimin/study-log'] as const;
 function isSupportedDemoRepository(repository: unknown): repository is string {
   return typeof repository === 'string' && (isDemoFixtureMode()
@@ -53,7 +52,6 @@ function isSupportedDemoRepository(repository: unknown): repository is string {
 
 export function getDemoInstalledRepositories() {
   const saved = readDemoState<unknown>(installedRepositoriesKey, undefined);
-  const legacy = readDemoState<unknown>(legacyInstalledRepositoryKey, undefined);
   const installed = new Set<string>(isDemoFixtureMode() ? [defaultDemoAppSourceDraft.repository] : []);
 
   if (Array.isArray(saved)) {
@@ -61,7 +59,6 @@ export function getDemoInstalledRepositories() {
       if (isSupportedDemoRepository(repository)) installed.add(repository);
     }
   }
-  if (isSupportedDemoRepository(legacy)) installed.add(legacy);
   return [...installed];
 }
 
@@ -71,9 +68,7 @@ export function installDemoRepository(repository: string) {
   const installed = new Set(getDemoInstalledRepositories());
   installed.add(repository);
   const repositories = [...installed];
-  if (!writeDemoState(installedRepositoriesKey, repositories)) return false;
-  writeDemoState(legacyInstalledRepositoryKey, repository);
-  return true;
+  return writeDemoState(installedRepositoriesKey, repositories);
 }
 
 export function readDemoAppDraft(teamId?: string) {

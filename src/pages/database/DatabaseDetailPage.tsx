@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { extendDatabase, getDatabase, getDatabaseCredentials, listDatabaseBackups } from '../../entities/database';
 import type { DatabaseBackup, DatabaseCredentials, DatabaseDetail } from '../../entities/database';
 import { getSessionUser } from '../../entities/session';
-import { DemoSimulatedError, isDemoMode, simulateDemoRequest } from '../../shared/demo';
+import { DEMO_DATABASE_STATE_CHANGE_EVENT, DemoSimulatedError, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
@@ -205,8 +205,8 @@ export default function DatabaseDetailPage() {
   useEffect(() => {
     if (!isDemoMode()) return;
     const refresh = () => setRetry(value => value + 1);
-    window.addEventListener('gsmsv:demo-database-state-change', refresh);
-    return () => window.removeEventListener('gsmsv:demo-database-state-change', refresh);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
+    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
   }, []);
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createDemoStore, DEMO_TEAM, DEMO_USER, isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
 import { listDemoTeams } from '../../team/demo';
 import { createId } from '../../../shared/lib';
 
@@ -22,15 +22,15 @@ export interface DemoProfile {
 };
 
 const seedProfile: DemoProfile = {
-  name: '김지민',
+  name: DEMO_USER.name,
   grade: 2,
   classNumber: 1,
   studentNumber: 7,
   major: '소프트웨어개발과',
-  email: 'jimin@example.com',
+  email: DEMO_USER.email,
   userId: 'user-8hq2m5v7c3kx',
   joinedAt: '2026-03-02',
-  teamName: 'GSM Connect',
+  teamName: DEMO_TEAM.name,
   teamRole: '팀장',
   photoDataUrl: null,
   github: '@gsm-jimin',
@@ -42,14 +42,18 @@ const seedProfile: DemoProfile = {
   accountDeleted: false,
 };
 
-export function getDemoProfile(): DemoProfile | null {
-  if (!isDemoMode()) return null;
-  const fallback = isDemoFixtureMode() ? seedProfile : {
+const profileStore = createDemoStore<DemoProfile>({
+  slice: 'profile',
+  seed: () => isDemoFixtureMode() ? seedProfile : {
     ...seedProfile,
     joinedAt: new Date().toISOString().slice(0, 10),
     teamName: '', teamRole: '', github: null, cliDevices: [],
-  };
-  const profile = readDemoState('profile', fallback);
+  },
+});
+
+export function getDemoProfile(): DemoProfile | null {
+  if (!isDemoMode()) return null;
+  const profile = profileStore.get();
   if (isDemoFixtureMode()) return profile;
   const teams = listDemoTeams();
   const team = teams.find(item => item.status === 'approved') ?? teams[0];
@@ -61,7 +65,7 @@ export function getDemoProfile(): DemoProfile | null {
 }
 
 export function saveDemoProfile(profile: DemoProfile): boolean {
-  return isDemoMode() && writeDemoState('profile', profile);
+  return isDemoMode() && profileStore.save(profile);
 }
 
 export function updateDemoProfile(changes: Partial<DemoProfile>): DemoProfile | null {
