@@ -72,15 +72,23 @@ scripts/      빌드 후처리(미리 렌더링), FSD 검사
 - 디자인 토큰·공용 UI는 `/__design-system`에서 볼 수 있다.
 - 글자 스타일은 `shared/theme`의 `font()`를, 색·간격은 테마 토큰을 쓴다.
 
+### 코드를 추가할 때
+
+- 다른 슬라이스의 기능은 `index.ts`에서 가져온다. 엔티티 간에 꼭 필요한 의존성만 `@x/<사용하는 엔티티>.ts`에 명시한다. 예를 들어 VM은 `entities/team/@x/vm.ts`를 통해 팀을 조회한다.
+- 목데이터 저장과 조회는 `shared/demo`, 세션 생성은 `entities/session`, 여러 자원을 함께 확인하는 로직은 `features/demo-workspace`에 둔다. 테스트에서 `visitDemo()`를 쓰면 독립된 브라우저 저장소가 생긴다. 테스트가 끝나면 `vi.unstubAllGlobals()`를 호출한다.
+- 학생 메뉴의 기본 경로는 `widgets/student-shell/model/navigation.ts`에서 정한다. 팀 화면에서는 `StudentShell`에 `teamScopeId`를 전달하거나 `scopeOptions`에 선택된 팀을 표시한다. 특정 항목의 이동 경로가 다른 경우에만 `pathOverrides`를 쓴다.
+
 ## 개발 검사
 
 | 명령 | 하는 일 |
 | --- | --- |
 | `npm run check` | 타입 검사, 린트(oxlint), FSD 규칙, 단위 테스트를 한 번에 실행 |
-| `npm run lint:fsd` | steiger로 FSD 규칙 검사. 기존 위반은 `fsd-baseline.json`에 있고, 새 위반이 생기면 실패. 위반을 고쳤으면 `npm run lint:fsd -- --update`로 기준선을 줄인다 |
+| `npm run lint:fsd` | steiger로 FSD 규칙 검사. 위반을 고쳤으면 `npm run lint:fsd -- --update`로 `fsd-baseline.json`을 줄인다. 새 위반이 있으면 갱신도 실패한다 |
 | `npm run test:e2e` | 빌드한 앱을 Figma 목데이터로 띄워 전체 화면을 열어 본다. JS 오류·`console.error`·찾을 수 없음 화면이 있거나, `e2e/routes.baseline.json`의 라우트에 닿지 못하면 실패. 라우트를 새로 만들면 `UPDATE_ROUTES=1 npm run test:e2e`로 기준선을 갱신한다 |
 
 PR마다 GitHub Actions(`.github/workflows/ci.yml`)가 위 검사를 모두 돌린다. 시각 회귀 검사는 PR의 base 브랜치 빌드와 화면을 픽셀 단위로 비교하며, 디자인을 일부러 바꾸는 PR은 `visual-change` 라벨로 건너뛴다.
+
+e2e를 처음 실행하기 전에 `npx playwright install chromium`으로 브라우저를 설치한다. 웹폰트를 받으려면 jsDelivr에 연결할 수 있어야 한다. 팀 전환·폼 이탈·함수 로그 조작은 `npm run test:e2e -- e2e/student.e2e.ts`로 따로 확인할 수 있다.
 
 e2e는 기본으로 매번 새로 빌드해 4173 포트에 띄운다. 여러 worktree에서 동시에 돌리면 `E2E_PORT=4180 npm run test:e2e`처럼 포트를 나누고, 같은 트리에서 반복할 때만 `E2E_REUSE_SERVER=1`로 떠 있는 서버를 재사용한다.
 
