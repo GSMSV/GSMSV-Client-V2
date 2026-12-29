@@ -1,6 +1,6 @@
-import { requestJson } from '../../../shared/api';
+import { callApi } from '../../../shared/api';
 import type { DatabaseQuota } from '../model/types';
 
-export function getMyDatabaseQuota(signal?: AbortSignal) {
-  return requestJson<DatabaseQuota>('/api/v2/users/me/quota', { signal });
+export function getMyDatabaseQuota(signal?: AbortSignal): Promise<DatabaseQuota> {
+  return callApi('getMyQuota', { signal });
 }

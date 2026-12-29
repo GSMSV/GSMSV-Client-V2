@@ -3,6 +3,7 @@ import { listDatabases } from '../../../entities/database';
 import type { DatabaseSummary } from '../../../entities/database';
 import { listMyTeams } from '../../../entities/team';
 import type { TeamSummary } from '../../../entities/team';
+import { listVms, vmNetworkPath, vmStatusLabel, type VmSummary } from '../../../entities/vm';
 import { isDemoMode } from '../../../shared/demo';
 
 export type SearchableResource = {
@@ -26,8 +27,22 @@ const databaseStatusLabel: Record<DatabaseSummary['status'], string> = {
   creating: '생성 중',
   suspended: '정지',
   deleting: '삭제 중',
+  restoring: '복원 중',
   failed: '오류',
 };
+
+function mapVms(vms: VmSummary[], team?: TeamSummary): SearchableResource[] {
+  return vms.map(vm => ({
+    id: `vm:${vm.grn}`,
+    name: vm.name,
+    grn: vm.grn,
+    kind: 'vm',
+    status: vmStatusLabel(vm),
+    scopeId: team?.id ?? 'personal',
+    scopeLabel: team ? `${team.name} · 팀` : '내 Resources',
+    path: vmNetworkPath(vm.grn, team?.id),
+  }));
+}
 
 function mapApps(apps: AppSummary[], teams: Map<string, TeamSummary>): SearchableResource[] {
   return apps.map(app => {
@@ -118,11 +133,11 @@ export async function loadResourceSearch(signal: AbortSignal): Promise<ResourceS
     return { resources, hadError: false };
   }
 
-  // Current user-facing list contracts cover Apps and Database. VM and function entries can be added once their APIs are available.
-  const [personalAppsResult, personalDatabasesResult, teamsResult] = await Promise.allSettled([
+  const [personalAppsResult, personalDatabasesResult, teamsResult, personalVms] = await Promise.allSettled([
     listPersonalApps({ signal }),
     listDatabases({ owner: 'me', signal }),
     listMyTeams(signal),
+    listVms('me', signal),
   ]);
 
   if (signal.aborted) return { resources: [], hadError: false };
@@ -132,22 +147,27 @@ export async function loadResourceSearch(signal: AbortSignal): Promise<ResourceS
   const resources: SearchableResource[] = [];
   let hadError = personalAppsResult.status === 'rejected'
     || personalDatabasesResult.status === 'rejected'
-    || teamsResult.status === 'rejected';
+    || teamsResult.status === 'rejected'
+    || personalVms.status === 'rejected';
+
+  if (personalVms.status === 'fulfilled') resources.push(...mapVms(personalVms.value));
 
   if (personalAppsResult.status === 'fulfilled') resources.push(...mapApps(personalAppsResult.value, teamById));
   if (personalDatabasesResult.status === 'fulfilled') resources.push(...mapDatabases(personalDatabasesResult.value, teamById, 'personal'));
 
   const teamResults = await Promise.all(teams.map(async team => {
-    const [appsResult, databasesResult] = await Promise.allSettled([
+    const [appsResult, databasesResult, vmsResult] = await Promise.allSettled([
       listTeamApps({ teamId: team.id, signal }),
       listDatabases({ owner: team.id, signal }),
+      listVms(team.id, signal),
     ]);
     if (signal.aborted) return { items: [], hadError: false };
     const items = [
+      ...(vmsResult.status === 'fulfilled' ? mapVms(vmsResult.value, team) : []),
       ...(appsResult.status === 'fulfilled' ? mapApps(appsResult.value, teamById) : []),
       ...(databasesResult.status === 'fulfilled' ? mapDatabases(databasesResult.value, teamById, team.id) : []),
     ];
-    return { items, hadError: appsResult.status === 'rejected' || databasesResult.status === 'rejected' };
+    return { items, hadError: vmsResult.status === 'rejected' || appsResult.status === 'rejected' || databasesResult.status === 'rejected' };
   }));
 
   teamResults.forEach(result => {

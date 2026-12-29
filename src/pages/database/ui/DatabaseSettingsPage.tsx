@@ -1,3 +1,4 @@
+import { OperationStatus } from './OperationStatus';
 import { useRequest, createId } from '../../../shared/lib';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -273,7 +274,8 @@ export default function DatabaseSettingsPage(){
           <CardHeader><CardTitle>Database 삭제</CardTitle>{value.permissions.delete&&<Button variant="danger" icon={<Octicon name="trashcan" size={16}/>} disabled={Boolean(deleteOperation)} onClick={()=>{setDeleteError(false);setConfirmName('');deleteIdempotencyKey.current=createId();setShowDeleteDialog(true);}}>Database 삭제</Button>}</CardHeader>
           <InfoRow><InfoIcon><Octicon name="alert" size={16}/></InfoIcon><InfoText><InfoLabel>삭제하면</InfoLabel><InfoTitle>Database와 접속 계정이 지워집니다</InfoTitle><InfoDescription>백업 파일은 7일 동안 남고, 그 안에 문의하면 되살릴 수 있습니다. 연결된 함수의 DB 연결도 풀립니다.</InfoDescription></InfoText></InfoRow>
         </Card>
-        {deleteOperation&&<Banner title="삭제 작업을 시작했습니다" description={`작업 상태: ${deleteOperation.operation.status} · 작업 ID: ${deleteOperation.operation.id}. 삭제 완료를 의미하지 않습니다.`} tone="warning" icon={<Octicon name="clock" size={20}/>}/>}
+        {deleteOperation && !isDemoMode() && <OperationStatus key={deleteOperation.operation.id} id={deleteOperation.operation.id} label="Database 삭제" />}
+        {deleteOperation&&isDemoMode()&&<Banner title="삭제 작업을 시작했습니다" description={`작업 상태: ${deleteOperation.operation.status} · 작업 ID: ${deleteOperation.operation.id}. 삭제 완료를 의미하지 않습니다.`} tone="warning" icon={<Octicon name="clock" size={20}/>}/>}
         {deleteError&&<Banner title="Database 삭제를 시작하지 못했습니다" description="이름을 정확히 입력했는지 확인하고 다시 시도해 주세요." tone="danger" icon={<Octicon name="alert" size={20}/>}/>}
       </>}
     </Page>

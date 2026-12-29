@@ -202,7 +202,7 @@ export default function PublicDocsPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const demoMode = isDemoMode();
-  const session = demoMode ? getSessionUser() : null;
+  const session = getSessionUser();
   const profile = demoMode ? getDemoProfile() : null;
   const signedIn = Boolean(session && !profile?.signedOut);
   const resumeInquiry = demoMode && new URLSearchParams(location.search).get('inquiry') === '1';

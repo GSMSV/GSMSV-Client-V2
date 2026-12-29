@@ -1,17 +1,7 @@
-import { requestJson } from '../../../../shared/api';
+import { callApi, type ApiResult } from '../../../../shared/api';
 
-export interface CreateTeamResponse {
-  id: string;
-  name: string;
-  status: 'pending' | 'approved' | 'rejected';
-  my_role: 'leader' | 'devops' | 'member';
-  created_at: string;
-}
+export type CreateTeamResponse = ApiResult<'createTeam'>;
 
 export function createTeam(name: string, signal?: AbortSignal) {
-  return requestJson<CreateTeamResponse>('/api/v2/teams', {
-    method: 'POST',
-    body: JSON.stringify({ name: name.trim() }),
-    signal,
-  });
+  return callApi('createTeam', { body: { name: name.trim() }, signal });
 }

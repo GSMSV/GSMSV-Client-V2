@@ -1,3 +1,6 @@
+import { isDemoMode } from '../demo';
+import { endpoints } from './endpoints.generated';
+
 /** 서버 오류 본문 `{code, message, request_id, details?}`. `details`는 값이 없으면 빠진다. */
 export interface ApiErrorPayload {
   code?: string;
@@ -29,9 +32,16 @@ export interface ApiRequestInit extends RequestInit {
   timeoutMs?: number;
 }
 
+const sessionEvents = new EventTarget();
+
+export function onSessionExpired(listener: () => void) {
+  sessionEvents.addEventListener('expired', listener);
+  return () => sessionEvents.removeEventListener('expired', listener);
+}
+
 const defaultTimeoutMs = 15_000;
 
-/** 브라우저가 호출하는 API origin. 비어 있으면 같은 origin(`/api`를 Vite·Vercel이 프록시)이다. */
+/** 브라우저가 호출하는 API origin. 비어 있으면 같은 origin(`/api`를 별도 프록시 필요)이다. */
 function getApiOrigin(): string {
   return import.meta.env.VITE_API_ORIGIN?.replace(/\/+$/, '') ?? '';
 }
@@ -52,17 +62,21 @@ async function refreshWithLock(): Promise<boolean> {
   const { signal } = controller;
   const timer = setTimeout(() => controller.abort(), defaultTimeoutMs);
   const refresh = async () => {
-    const response = await fetch(getApiUrl('/api/v2/auth/refresh'), {
+    const response = await fetch(getApiUrl(endpoints.refreshTokens.path), {
       method: 'POST', credentials: 'include', signal,
     });
-    return response.status === 204;
+    if (response.status === 204) return true;
+    if (response.status === 401) return false;
+    if (!response.ok) throw await toApiError(response);
+    throw new ApiRequestError(response.status, 'INVALID_RESPONSE');
   };
 
   try {
     const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
     return await (locks ? locks.request('gsmsv-auth-refresh', { signal }, refresh) : refresh());
-  } catch {
-    return false;
+  } catch (error) {
+    if (error instanceof ApiRequestError) throw error;
+    throw new ApiRequestError(null, signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR');
   } finally {
     clearTimeout(timer);
   }
@@ -91,7 +105,8 @@ async function request<T>(
   read: (response: Response) => Promise<T>,
 ): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  if (isDemoMode()) throw new ApiRequestError(null, 'DEMO_MODE');
+  if (typeof init.body === 'string' && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   const url = getApiUrl(path);
 
   const attempt = async (canRefresh: boolean): Promise<T> => {
@@ -105,8 +120,10 @@ async function request<T>(
       const response = await fetch(url, { ...init, credentials: 'include', headers, signal });
       if (response.ok) return await read(response);
       const error = await toApiError(response);
-      if (canRefresh && response.status === 401 && await waitForRefresh(signal)) {
-        return attempt(false);
+      if (response.status === 401 && path.startsWith('/api/v2/') && !path.startsWith('/api/v2/auth/')) {
+        if (canRefresh && await waitForRefresh(signal)) return attempt(false);
+        signal.throwIfAborted();
+        sessionEvents.dispatchEvent(new Event('expired'));
       }
       throw error;
     } catch (error) {
@@ -120,7 +137,7 @@ async function request<T>(
     }
   };
 
-  return attempt(!path.startsWith('/api/v2/auth/'));
+  return attempt(true);
 }
 
 export function requestNoContent(path: string, init: ApiRequestInit = {}): Promise<void> {
@@ -142,5 +159,9 @@ export function requestJson<T>(path: string, init: ApiRequestInit = {}, parse?: 
 }
 
 export function requestBlob(path: string, init: ApiRequestInit = {}): Promise<Blob> {
-  return request(path, { timeoutMs: 60_000, ...init }, response => response.blob());
+  return request(path, { ...init, timeoutMs: init.timeoutMs ?? 60_000 }, response => response.blob());
+}
+
+export function requestText(path: string, init: ApiRequestInit = {}): Promise<string> {
+  return request(path, init, response => response.text());
 }

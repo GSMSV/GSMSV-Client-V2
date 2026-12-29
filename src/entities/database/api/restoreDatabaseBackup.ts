@@ -1,4 +1,4 @@
-import { requestJson } from '../../../shared/api';
+import { callApi } from '../../../shared/api';
 
 export interface RestoreDatabaseBackupResponse {
   operation: { id: string; type: string; status: string };
@@ -7,8 +7,9 @@ export interface RestoreDatabaseBackupResponse {
 }
 
 export function restoreDatabaseBackup(databaseGrn: string, backupId: string, confirmName: string, signal?: AbortSignal) {
-  return requestJson<RestoreDatabaseBackupResponse>(
-    `/api/v2/databases/${encodeURIComponent(databaseGrn)}/backups/${encodeURIComponent(backupId)}/restore`,
-    { method: 'POST', body: JSON.stringify({ confirm_name: confirmName }), signal },
-  );
+  return callApi('restoreDatabaseBackup', {
+    path: { database_grn: databaseGrn, backup_id: backupId },
+    body: { confirm_name: confirmName },
+    signal,
+  });
 }

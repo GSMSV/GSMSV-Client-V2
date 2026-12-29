@@ -23,6 +23,7 @@ export default defineConfig({
   },
   webServer: {
     command: `npm run build && npx vite preview --port ${port} --strictPort`,
+    env: { VITE_DATA_MODE: 'demo', VITE_API_ORIGIN: '' },
     port,
     // 이미 떠 있는 서버가 이 작업 트리의 빌드라는 보장이 없으므로 기본은 항상 새로 빌드해 띄운다.
     // 같은 트리에서 반복 실행할 때만 E2E_REUSE_SERVER=1로 재사용한다.

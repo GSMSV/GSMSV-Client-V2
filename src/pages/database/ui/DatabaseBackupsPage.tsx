@@ -1,3 +1,4 @@
+import { OperationStatus } from './OperationStatus';
 import { useRequest, createId } from '../../../shared/lib';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -260,7 +261,11 @@ export default function DatabaseBackupsPage() {
               </BackupCard>
             )}
           </Section>
-          {restoreOperation && <OperationDetails aria-live="polite" aria-atomic="true"><strong>복원을 시작했습니다</strong><span>상태: {restoreOperation.operation.status} · 작업 ID: {restoreOperation.operation.id}</span><span>복원 전 백업: {restoreOperation.pre_restore_backup.id}</span><span>완료 여부는 서버 작업 상태에서 확인할 수 있습니다.</span></OperationDetails>}
+          {restoreOperation && !isDemoMode() && <OperationDetails>
+            <OperationStatus key={restoreOperation.operation.id} id={restoreOperation.operation.id} label="Database 복원" />
+            <span>복원 전 백업 {restoreOperation.pre_restore_backup.id}</span>
+          </OperationDetails>}
+          {restoreOperation && isDemoMode() && <OperationDetails aria-live="polite" aria-atomic="true"><strong>복원을 시작했습니다</strong><span>상태: {restoreOperation.operation.status} · 작업 ID: {restoreOperation.operation.id}</span><span>복원 전 백업: {restoreOperation.pre_restore_backup.id}</span><span>완료 여부는 서버 작업 상태에서 확인할 수 있습니다.</span></OperationDetails>}
           <NoticeCopy><NoticeTitle>삭제한 Database의 백업도 7일 동안 남습니다</NoticeTitle><Description>그 안에 문의를 남기면 관리자가 되살려 드립니다. 7일이 지나면 백업도 지워집니다.</Description></NoticeCopy>
         </>}
       </Page>

@@ -1,3 +1,5 @@
+import type { ApiResult } from '../../../shared/api';
+
 export interface AppPermissions {
   view: boolean;
   update: boolean;
@@ -37,10 +39,7 @@ export interface AppDetail extends AppSummary {
   deployments: string[];
 }
 
-export interface AppPage {
-  items: AppSummary[];
-  next_cursor: string | null;
-}
+export type AppPage = ApiResult<'listPersonalApps'>;
 
 export interface AppListItem extends AppSummary {
   demoDetails?: {

@@ -1,6 +1,6 @@
 import type { NavigateFunction } from 'react-router';
 import type { MyQuota } from '../../../entities/quota';
-import type { DemoVm } from '../../../entities/vm';
+import { VmResourceList, type DemoVm } from '../../../entities/vm';
 import { Button } from '../../../shared/ui/controls';
 import { LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
@@ -15,9 +15,7 @@ import {
   QuotaPanel,
   QuotaValue,
   ResourceLink,
-  ResourceTable,
   ResourceTableEmpty,
-  ResourceTableHeader,
   Section,
   VmActions,
   VmCell,
@@ -38,7 +36,7 @@ interface VmSectionProps {
   navigate: NavigateFunction;
 }
 
-/** 데모에서는 내 VM 표를, 실제 모드에서는 개인 VM 할당량과 목록 안내를 보여 준다. */
+/** 데모에서는 내 VM 표를, API 모드에서는 개인 VM 할당량과 서버 목록를 보여 준다. */
 export function VmSection({ demoMode, quota, activePersonalVms, personalVmCreateDisabled, personalVmCreateReason, navigate }: VmSectionProps) {
   return demoMode ? <VmPanel as="section" aria-labelledby="home-vm-title">
     <SectionTitle id="home-vm-title">내 VM{quota.value ? ` · ${formatVmQuotaSummary(quota.value.vm)}` : ''}</SectionTitle>
@@ -68,7 +66,7 @@ export function VmSection({ demoMode, quota, activePersonalVms, personalVmCreate
     <QuotaPanel>
       <CardActions>
         <CardName>개인 할당량</CardName>
-        <Button variant="primary" disabled={personalVmCreateDisabled} title={personalVmCreateReason ?? (!demoMode ? 'VM 생성 API 계약이 아직 없습니다' : undefined)} onClick={() => navigate('/vms/new')}>VM 만들기</Button>
+        <Button variant="primary" disabled={personalVmCreateDisabled} title={personalVmCreateReason ?? (!demoMode ? 'VM 생성 화면은 데모에서만 사용할 수 있습니다' : undefined)} onClick={() => navigate('/vms/new')}>VM 만들기</Button>
       </CardActions>
       {quota.value ? <QuotaMetrics>
         <QuotaMetric><QuotaLabel>vCPU</QuotaLabel><QuotaValue>{formatQuota(quota.value.vm.vcpu)}</QuotaValue><CardDescription>최대 생성 {quota.value.vm.max_creatable.vcpu ?? '—'} vCPU · 잔여 {formatRemaining(quota.value.vm.vcpu)}</CardDescription></QuotaMetric>
@@ -76,9 +74,6 @@ export function VmSection({ demoMode, quota, activePersonalVms, personalVmCreate
         <QuotaMetric><QuotaLabel>SSD</QuotaLabel><QuotaValue>{formatQuota(quota.value.vm.ssd_gb)} GB</QuotaValue><CardDescription>최대 생성 {quota.value.vm.max_creatable.ssd_gb ?? '—'} GB · 잔여 {formatRemaining(quota.value.vm.ssd_gb)} GB</CardDescription></QuotaMetric>
       </QuotaMetrics> : quota.loading ? <LoadingCard height={96} /> : <CardDescription>개인 할당량을 불러오지 못했습니다. 새로고침을 눌러 다시 시도해 주세요.</CardDescription>}
     </QuotaPanel>
-    <ResourceTable aria-label="내 VM 목록">
-      <ResourceTableHeader><span>이름</span><span>상태</span><span>자원</span><span>만료일</span></ResourceTableHeader>
-      <ResourceTableEmpty>VM 목록 계약이 공개되면 실제 상태와 만료일을 표시합니다. 현재 확인 가능한 VM 목록 API는 없습니다.</ResourceTableEmpty>
-    </ResourceTable>
+    <VmResourceList navigate={navigate} />
   </Section>;
 }

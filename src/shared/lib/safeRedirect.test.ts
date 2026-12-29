@@ -10,7 +10,7 @@ describe('getSafeRedirect', () => {
   });
 
   it.each([
-    undefined, null, 42, '', 'apps', 'https://evil.example', '//evil.example', '/\\evil.example',
+    undefined, null, 42, '', 'apps', 'https://evil.example', '//evil.example', '/a/..//evil.example', '/\\evil.example',
     '/\tevil', '\\\\evil.example', 'javascript:alert(1)',
   ])('falls back for %p', input => {
     expect(getSafeRedirect(input)).toBe('/');

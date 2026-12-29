@@ -58,6 +58,9 @@ export function quotaTierLabel(vcpuLimit: number | undefined) {
 }
 
 export function getStatusMessage(team: TeamDetail) {
+  if (team.status === 'dissolution_requested') return { tone: 'warning' as const, title: '팀 해체 요청을 보냈습니다', description: '관리자 검토를 기다리고 있습니다.' };
+  if (team.status === 'dissolving') return { tone: 'warning' as const, title: '팀 해체 중입니다', description: '팀 자원을 정리하고 있습니다.' };
+  if (team.status === 'dissolved') return { tone: 'warning' as const, title: '해체된 팀입니다', description: '팀 목록에서 다른 팀을 선택해 주세요.' };
   if (team.status === 'pending') return { tone: 'warning' as const, title: '팀 승인 대기 중입니다', description: '팀 승인이 완료되면 팀 Resources를 사용할 수 있습니다.' };
   if (team.status === 'rejected') return { tone: 'danger' as const, title: '팀 승인이 거절되었습니다', description: team.rejection_reason || '팀 설정에서 거절 사유를 확인해 주세요.' };
   return null;

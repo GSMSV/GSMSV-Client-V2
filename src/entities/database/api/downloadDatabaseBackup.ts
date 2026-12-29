@@ -1,8 +1,5 @@
-import { requestBlob } from '../../../shared/api';
+import { callApi } from '../../../shared/api';
 
 export function downloadDatabaseBackup(databaseGrn: string, backupId: string, signal?: AbortSignal) {
-  return requestBlob(
-    `/api/v2/databases/${encodeURIComponent(databaseGrn)}/backups/${encodeURIComponent(backupId)}/download`,
-    { signal, cache: 'no-store' },
-  );
+  return callApi('downloadDatabaseBackup', { path: { database_grn: databaseGrn, backup_id: backupId }, signal });
 }

@@ -1,4 +1,4 @@
-import { requestJson } from '../../../shared/api';
+import { callApi } from '../../../shared/api';
 import type { TeamDetail, TeamQuotaUsage } from '../model/types';
 
 /**
@@ -21,7 +21,7 @@ interface TeamDetailResponse extends Omit<TeamDetail, 'quota'> {
 const missingUsage: TeamQuotaUsage = { used: 0, limit: 0 };
 
 export async function getTeam(teamId: string, signal?: AbortSignal): Promise<TeamDetail> {
-  const team = await requestJson<TeamDetailResponse>(`/api/v2/teams/${encodeURIComponent(teamId)}`, { signal });
+  const team: TeamDetailResponse = await callApi('getTeam', { path: { team_id: teamId }, signal });
   const vm = team.quota?.vm;
   return {
     ...team,

@@ -1,28 +1,8 @@
-export interface InfraAllocation {
-  allocated: number;
-  allocatable: number;
-}
+import type { ApiResult } from '../../../shared/api';
 
-export interface InfraNode {
-  node: string;
-  online: boolean;
-  usage: {
-    cpu_percent: number;
-    memory_used_gb: number;
-    memory_total_gb: number;
-    uptime_sec: number;
-  };
-  allocation: {
-    vcpu: InfraAllocation;
-    ram_gb: InfraAllocation;
-    ssd_gb: InfraAllocation;
-  };
-  clone_queue_length: number;
-}
-
-export interface InfraNodeList {
-  items: InfraNode[];
-}
+export type InfraNodeList = ApiResult<'listInfraNodes'>;
+export type InfraNode = InfraNodeList['items'][number];
+export type InfraAllocation = InfraNode['allocation']['vcpu'];
 
 export interface AdminResource {
   grn: string;
@@ -35,10 +15,7 @@ export interface AdminResource {
   power_state: string | null;
 }
 
-export interface AdminResourcePage {
-  items: AdminResource[];
-  next_cursor: string | null;
-}
+export type AdminResourcePage = ApiResult<'listAdminResources'>;
 
 export interface NodeVm {
   vmid: number;

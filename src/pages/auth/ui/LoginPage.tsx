@@ -230,7 +230,7 @@ export function LoginPage() {
       }
       return;
     }
-    startDataGsmLogin();
+    startDataGsmLogin(searchParams.get('returnTo'));
   }
 
   return (

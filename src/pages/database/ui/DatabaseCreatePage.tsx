@@ -1,3 +1,4 @@
+import { OperationStatus } from './OperationStatus';
 import { useRequest, createId } from '../../../shared/lib';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -227,6 +228,7 @@ export default function DatabaseCreatePage() {
   const teams = useScopeTeams();
   const [name, setName] = useState('');
   const [engine, setEngine] = useState<DatabaseEngine>('mysql');
+  const [operationId, setOperationId] = useState<string>();
   const [dialog, setDialog] = useState<DialogState>(null);
   const dialogId = useId();
   const [submitting, setSubmitting] = useState(false);
@@ -357,8 +359,11 @@ export default function DatabaseCreatePage() {
       requestKeyRef.current = { fingerprint, key: newIdempotencyKey() };
     }
     try {
-      if (teamId) await createTeamDatabase(teamId, trimmedName, engine, { idempotencyKey: requestKeyRef.current.key });
-      else await createPersonalDatabase(trimmedName, engine, { idempotencyKey: requestKeyRef.current.key });
+      const options = { idempotencyKey: requestKeyRef.current.key };
+      const result = teamId
+        ? await createTeamDatabase(teamId, trimmedName, engine, options)
+        : await createPersonalDatabase(trimmedName, engine, options);
+      setOperationId(result.operation.id);
       requestKeyRef.current = null;
       setDialog('accepted');
     } catch (error) {
@@ -518,6 +523,7 @@ export default function DatabaseCreatePage() {
         <Dialog>
           <DialogHeader><Octicon name={dialogIcons[dialog]} size={24} /><DialogTitle id={`${dialogId}-title`}>{dialogContent[dialog].title}</DialogTitle></DialogHeader>
           <DialogCopy id={`${dialogId}-copy`}>{dialogContent[dialog].copy}</DialogCopy>
+          {dialog === 'accepted' && operationId && <OperationStatus key={operationId} id={operationId} label="Database 생성" />}
           {dialogContent[dialog].lines?.map(line => <DialogLine key={line}>· {line}</DialogLine>)}
           {dialog === 'postgres' ? (
             <FormSection>

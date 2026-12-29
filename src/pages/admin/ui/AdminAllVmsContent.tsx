@@ -556,9 +556,9 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
                 <DetailRow><span>Resources</span><DetailValue>{selectedDetails ? `${selectedDetails.vcpu} vCPU · RAM ${selectedDetails.ramGb} GB · SSD ${selectedDetails.diskGb} GB` : <Unsupported title="현재 관리자 VM API에서 리소스 사양을 제공하지 않습니다">API에서 제공하지 않음</Unsupported>}</DetailValue></DetailRow>
               </DetailRows>
               <DetailActions>
-                <Button variant="secondary" icon={getIcon('server')} disabled={!selectedRow.resource || !onOpenDetails} title={!onOpenDetails ? 'VM 상세 관리 API가 없습니다.' : undefined} onClick={() => { if (selectedRow.resource) onOpenDetails?.(selectedRow.resource.grn); }}>상세 관리</Button>
-                <Button variant="secondary" icon={getIcon('stop')} disabled={!selectedRow.resource || !onDemoPowerAction || selectedRow.resource.power_state === 'stopped'} title={!onDemoPowerAction ? 'VM 종료 API가 없습니다.' : undefined} onClick={() => selectedRow.grn && onDemoPowerAction?.(selectedRow.grn, 'stopped')}>종료</Button>
-                <Button variant="secondary" icon={getIcon('sync')} disabled={!selectedRow.resource || !onDemoPowerAction} title={!onDemoPowerAction ? 'VM 재시작 API가 없습니다.' : undefined} onClick={() => selectedRow.grn && onDemoPowerAction?.(selectedRow.grn, 'running')}>재시작</Button>
+                <Button variant="secondary" icon={getIcon('server')} disabled={!selectedRow.resource || !onOpenDetails} title={!onOpenDetails ? '이 화면에서는 VM 상세 관리 기능을 아직 사용할 수 없습니다.' : undefined} onClick={() => { if (selectedRow.resource) onOpenDetails?.(selectedRow.resource.grn); }}>상세 관리</Button>
+                <Button variant="secondary" icon={getIcon('stop')} disabled={!selectedRow.resource || !onDemoPowerAction || selectedRow.resource.power_state === 'stopped'} title={!onDemoPowerAction ? '이 화면에서는 VM 종료 기능을 아직 사용할 수 없습니다.' : undefined} onClick={() => selectedRow.grn && onDemoPowerAction?.(selectedRow.grn, 'stopped')}>종료</Button>
+                <Button variant="secondary" icon={getIcon('sync')} disabled={!selectedRow.resource || !onDemoPowerAction} title={!onDemoPowerAction ? '이 화면에서는 VM 재시작 기능을 아직 사용할 수 없습니다.' : undefined} onClick={() => selectedRow.grn && onDemoPowerAction?.(selectedRow.grn, 'running')}>재시작</Button>
               </DetailActions>
             </>
           ) : <Caption>검색 조건에 맞는 VM을 선택하면 계약된 정보를 표시합니다.</Caption>}

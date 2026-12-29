@@ -1,6 +1,8 @@
 import { Suspense, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet, useParams, type RouteObject } from 'react-router';
-import { getSessionUser } from '../entities/session';
+import { clearSessionUser } from '../entities/session';
+import { onSessionExpired } from '../shared/api';
+import { loadWorkspaceSession, loginPath, SessionError } from './session/workspaceSession';
 import { applyDemoMode, isDemoMode } from '../shared/demo';
 import { useRouteFocus } from '../shared/lib';
 import { GlobalStateDialogs } from '../widgets/student-shell';
@@ -48,7 +50,6 @@ function TeamHomeRoute() {
 }
 
 function HomeRoute() {
-  if (!isDemoMode() && !getSessionUser()) return <Navigate to="/login" replace />;
   return (
     <Suspense fallback={null}>
       <PersonalResourcesPage />
@@ -79,7 +80,7 @@ function VMNetworkRoute() {
 let demoRoutes: RouteObject[] = [];
 let demoSessionGate: RouteObject['Component'];
 
-if (import.meta.env.DEV || isDemoMode()) {
+if (isDemoMode()) {
   const [roleSelection, vms, databaseSupport, apps, serverless, sessionGate] = await Promise.all([
     loadRoleSelection(),
     loadVmRoutes(),
@@ -249,6 +250,21 @@ function AppRoot() {
   );
 }
 
+// 초대 수락 화면은 로그인 전에도 토큰을 처리한다. OAuth 콜백과 병렬로 세션을 확인하지 않는다.
+const publicPaths = new Set(['/login', '/login/callback', '/teams/invitations/accept', '/docs', '/status', '*']);
+const apiRoutes: RouteObject[] = [
+  ...routes.filter(route => publicPaths.has(route.path ?? '')),
+  {
+    id: 'workspace',
+    loader: loadWorkspaceSession,
+    errorElement: <SessionError />,
+    children: [
+      ...routes.filter(route => !publicPaths.has(route.path ?? '') && route.path !== '/__design-system'),
+      { path: '/teams/:teamId/vms/:vmGrn/network', element: page(VMNetworkRoute) },
+    ],
+  },
+];
+
 export const router = createBrowserRouter([{
   Component: AppRoot,
   loader: ({ request }) => {
@@ -258,8 +274,18 @@ export const router = createBrowserRouter([{
     return null;
   },
   errorElement: <RouteErrorBoundary />,
-  children: demoSessionGate ? [{ Component: demoSessionGate, children: routes }] : routes,
+  children: demoSessionGate ? [{ Component: demoSessionGate, children: routes }] : apiRoutes,
 }]);
+
+if (!isDemoMode()) {
+  const unsubscribe = onSessionExpired(() => {
+    const { matches, location, navigation } = router.state;
+    if (navigation.state !== 'idle' || !matches.some(match => match.route.id === 'workspace')) return;
+    clearSessionUser();
+    void router.navigate(loginPath(location), { replace: true });
+  });
+  import.meta.hot?.dispose(unsubscribe);
+}
 
 function AppSettingsRoute() {
   const { appGrn } = useParams<{ appGrn: string }>();

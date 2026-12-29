@@ -1,19 +1,9 @@
-import { ApiRequestError, requestJson } from '../../../shared/api';
+import { ApiRequestError, callApi, type ApiResult } from '../../../shared/api';
 
-export interface AcceptInvitationResponse {
-  team: {
-    id: string;
-    name: string;
-  };
-  my_role: 'member';
-}
+export type AcceptInvitationResponse = ApiResult<'acceptInvitation'>;
 
 export async function acceptInvitation(token: string): Promise<AcceptInvitationResponse> {
-  return requestJson<AcceptInvitationResponse>('/api/v2/invitations/accept', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token }),
-  });
+  return callApi('acceptInvitation', { body: { token } });
 }
 
 export function getInvitationAcceptanceError(error: unknown): string {

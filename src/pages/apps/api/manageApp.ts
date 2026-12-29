@@ -1,38 +1,19 @@
-import { requestJson } from '../../../shared/api';
-import type { AppDetail } from '../../../entities/app';
+import { callApi, type ApiResult } from '../../../shared/api';
 
-export interface AppOperationResponse {
-  operation: { id: string; status: string; stage: string | null };
-  resource: AppDetail;
-}
-
-function appPath(appGrn: string) {
-  return `/api/v2/apps/${encodeURIComponent(appGrn)}`;
-}
+export type AppOperationResponse = ApiResult<'deleteApp'>;
 
 export function getApp(appGrn: string, signal?: AbortSignal) {
-  return requestJson<AppDetail>(appPath(appGrn), { signal });
+  return callApi('getApp', { path: { app_grn: appGrn }, signal });
 }
 
 export function updateApp(appGrn: string, name: string, signal?: AbortSignal) {
-  return requestJson<AppDetail>(appPath(appGrn), {
-    method: 'PATCH',
-    body: JSON.stringify({ name }),
-    signal,
-  });
+  return callApi('updateApp', { path: { app_grn: appGrn }, body: { name }, signal });
 }
 
 export function deleteApp(appGrn: string, name: string, signal?: AbortSignal) {
-  return requestJson<AppOperationResponse>(appPath(appGrn), {
-    method: 'DELETE',
-    headers: { 'X-Confirm-Name': encodeURIComponent(name) },
-    signal,
-  });
+  return callApi('deleteApp', { path: { app_grn: appGrn }, header: { 'X-Confirm-Name': encodeURIComponent(name) }, signal });
 }
 
 export function extendApp(appGrn: string, signal?: AbortSignal) {
-  return requestJson<AppDetail>(`${appPath(appGrn)}/extend`, {
-    method: 'POST',
-    signal,
-  });
+  return callApi('extendApp', { path: { app_grn: appGrn }, signal });
 }

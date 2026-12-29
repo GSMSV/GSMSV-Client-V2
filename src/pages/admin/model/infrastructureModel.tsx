@@ -26,6 +26,7 @@ export function icon(name: OcticonName) {
 }
 
 export function summarizeMemory(node: InfraNode) {
+  if (!node.usage) return '—';
   const total = node.usage.memory_total_gb;
   if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(node.usage.memory_used_gb)) return '—';
   return formatPercent((node.usage.memory_used_gb / total) * 100);

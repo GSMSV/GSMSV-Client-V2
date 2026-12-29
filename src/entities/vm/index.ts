@@ -68,3 +68,5 @@ export type {
   PortForward,
   PortForwardList,
 } from './model/network/types';
+export { listVms, vmNetworkPath, vmStatusLabel, type VmSummary } from './api/listVms';
+export { VmResourceList } from './ui/VmResourceList';

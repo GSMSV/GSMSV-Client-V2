@@ -12,7 +12,7 @@ const legacyStateKeyPattern = /^gsmsv\.demo\.(?:state\.v[12]\.|serverless\.revis
 let purgedStorage: Storage | undefined;
 
 function purgeLegacyDemoState(): void {
-  if (typeof window === 'undefined') return;
+  if (!isDemoMode()) return;
   try {
     if (purgedStorage === window.localStorage) return;
     purgedStorage = window.localStorage;
@@ -26,7 +26,7 @@ function purgeLegacyDemoState(): void {
 }
 
 export function getDemoResetGeneration(): string {
-  if (typeof window === 'undefined') return '0';
+  if (!isDemoMode()) return '0';
   try {
     return window.localStorage.getItem(demoResetGenerationKey) ?? '0';
   } catch {
@@ -43,7 +43,7 @@ export function getDemoStorageGeneration(): string {
 }
 
 export function isDemoMode(): boolean {
-  return typeof window !== 'undefined';
+  return import.meta.env.VITE_DATA_MODE !== 'api' && typeof window !== 'undefined';
 }
 
 function requestedMode(search: string) {
@@ -52,7 +52,7 @@ function requestedMode(search: string) {
 }
 
 export function isDemoFixtureMode(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (!isDemoMode()) return false;
   const requested = requestedMode(window.location.search);
   if (requested) return requested === 'fixture';
   try {
@@ -64,6 +64,7 @@ export function isDemoFixtureMode(): boolean {
 
 /** 렌더링 중에는 읽기만 하고 명시적인 모드 변경은 라우터에서 한 번 저장한다. */
 export function applyDemoMode(search: string): void {
+  if (!isDemoMode()) return;
   const mode = requestedMode(search);
   if (mode) persistDemoMode(mode);
 }
@@ -122,7 +123,7 @@ export function writeDemoState<T>(slice: string, value: T): boolean {
 }
 
 export function resetDemoState(): void {
-  if (typeof window === 'undefined') return;
+  if (!isDemoMode()) return;
 
   try {
     const nextGeneration = String(Math.max(0, Number(getDemoResetGeneration()) || 0) + 1);
@@ -137,6 +138,7 @@ export function resetDemoState(): void {
 }
 
 export function stopDemoMode(): void {
+  if (!isDemoMode()) return;
   resetDemoState();
   if (typeof window !== 'undefined') window.location.assign('/');
 }

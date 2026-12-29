@@ -314,14 +314,14 @@ export default function PersonalResourcesPage() {
         <Breadcrumb>워크스페이스 / 내 Resources</Breadcrumb>
         <Heading>
           <PageTitle>{showFirstVisit ? '첫 프로젝트를 시작해 보시겠습니까?' : '내 Resources'}</PageTitle>
-          {!showFirstVisit && <Button variant="secondary" icon={<Octicon name="plus" size={16} />} disabled={personalVmCreateDisabled} title={personalVmCreateReason ?? (!demoMode ? 'VM API 계약이 확인된 뒤 사용할 수 있습니다' : undefined)} onClick={() => navigate('/vms/new')}>VM 만들기</Button>}
+          {!showFirstVisit && <Button variant="secondary" icon={<Octicon name="plus" size={16} />} disabled={personalVmCreateDisabled} title={personalVmCreateReason ?? (!demoMode ? 'VM 생성 화면은 데모에서만 사용할 수 있습니다' : undefined)} onClick={() => navigate('/vms/new')}>VM 만들기</Button>}
         </Heading>
 
         {demoLoading ? <HomeLoadingState demoLoad={demoLoad} showFirstVisit={showFirstVisit} retry={retry} /> : <>
         {!demoMode && <Notice role="note">
           <Octicon name="info" size={16} aria-hidden="true" />
-          <span>VM과 Serverless의 개인 자원 목록 API가 없어 실제 자원 카드는 표시되지 않습니다. 할당량은 계약된 API에서 불러오며 Database와 Apps 목록도 실제 데이터를 사용합니다.</span>
-          <Button variant="ghost" onClick={retry}>새로고침</Button>
+          <span>Serverless 함수 목록은 아직 제공되지 않습니다.</span>
+          <Button variant="ghost" onClick={retry}>할당량·앱·DB 새로고침</Button>
         </Notice>}
         {teamsError && <div role="alert">
           <Banner

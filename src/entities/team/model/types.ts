@@ -1,4 +1,6 @@
-export type TeamStatus = 'pending' | 'approved' | 'rejected';
+import type { ApiResult } from '../../../shared/api';
+
+export type TeamStatus = ApiResult<'listMyTeams'>['items'][number]['status'];
 export type TeamRole = 'leader' | 'devops' | 'member';
 
 export interface TeamSummary {
@@ -7,11 +9,6 @@ export interface TeamSummary {
   status: TeamStatus;
   my_role: TeamRole;
   member_count: number;
-}
-
-export interface TeamSummaryPage {
-  items: TeamSummary[];
-  next_cursor: string | null;
 }
 
 export interface TeamMember {

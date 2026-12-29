@@ -53,8 +53,8 @@ export function InfrastructureNodeSection({
               <NodeName>{node.node}</NodeName>
               {node.online ? (
                 <>
-                  <Description>CPU {formatPercent(node.usage.cpu_percent)} · 메모리 {summarizeMemory(node)}</Description>
-                  <Description>{formatUptime(node.usage.uptime_sec)}</Description>
+                  <Description>CPU {node.usage ? formatPercent(node.usage.cpu_percent) : '—'} · 메모리 {summarizeMemory(node)}</Description>
+                  <Description>{node.usage ? formatUptime(node.usage.uptime_sec) : '가동 시간 확인 불가'}</Description>
                   <Description>VM <SummaryEmphasis>{nodeVmStates[node.node]?.items.length ?? 0}개</SummaryEmphasis></Description>
                   <CardFooter>
                     <span />

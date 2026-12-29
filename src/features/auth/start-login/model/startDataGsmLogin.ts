@@ -1,7 +1,7 @@
-import { getApiUrl } from '../../../../shared/api';
+import { getOperationUrl } from '../../../../shared/api';
+import { getSafeRedirect } from '../../../../shared/lib';
 
-export function startDataGsmLogin() {
-  const authorizeUrl = getApiUrl('/api/v2/auth/datagsm/authorize?redirect=%2F');
-
-  window.location.assign(authorizeUrl);
+export function startDataGsmLogin(returnTo: string | null = null) {
+  const query = { redirect: getSafeRedirect(returnTo) };
+  window.location.assign(getOperationUrl('startDatagsmLogin', { query }));
 }

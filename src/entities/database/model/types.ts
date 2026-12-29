@@ -1,6 +1,8 @@
+import type { ApiResult } from '../../../shared/api';
+
 export type DatabaseEngine = 'mysql' | 'postgresql';
 export type DatabaseIsolation = 'shared' | 'dedicated';
-export type DatabaseStatus = 'creating' | 'active' | 'suspended' | 'deleting' | 'failed';
+export type DatabaseStatus = ApiResult<'listDatabases'>['items'][number]['status'];
 
 export interface DatabaseSummary {
   grn: string;
@@ -13,11 +15,6 @@ export interface DatabaseSummary {
     used_gb: number;
   };
   expires_at: string;
-}
-
-export interface DatabaseSummaryPage {
-  items: DatabaseSummary[];
-  next_cursor: string | null;
 }
 
 export interface DatabaseDetail {

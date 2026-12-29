@@ -190,6 +190,7 @@ function getStatus(status: DatabaseStatus, writeLocked: boolean) {
     case 'active': return { label: '사용 중', tone: 'primary' as const };
     case 'creating': return { label: '생성 중', tone: 'warning' as const };
     case 'suspended': return { label: '중지됨', tone: 'danger' as const };
+    case 'restoring': return { label: '복원 중', tone: 'warning' as const };
     case 'deleting': return { label: '삭제 중', tone: 'warning' as const };
     case 'failed': return { label: '실패', tone: 'danger' as const };
   }

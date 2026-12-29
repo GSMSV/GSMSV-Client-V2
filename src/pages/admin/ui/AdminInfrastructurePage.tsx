@@ -23,7 +23,7 @@ import { InfrastructureSummary } from './InfrastructureSummary';
 
 export default function AdminInfrastructurePage() {
   const demoMode = isDemoMode();
-  if (demoMode && getSessionUser()?.role !== 'admin') return <Navigate to="/" replace />;
+  if (getSessionUser()?.role !== 'admin') return <Navigate to="/" replace />;
   return <AdminInfrastructure demoMode={demoMode} />;
 }
 

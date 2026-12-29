@@ -1,13 +1,7 @@
-import { requestJson } from '../../../../shared/api';
+import { callApi, type ApiResult } from '../../../../shared/api';
 
-export interface CreatedPersonalApp {
-  grn: string;
-}
+export type CreatedPersonalApp = ApiResult<'createPersonalApp'>;
 
 export function createPersonalApp(name: string, signal?: AbortSignal) {
-  return requestJson<CreatedPersonalApp>('/api/v2/apps', {
-    method: 'POST',
-    body: JSON.stringify({ name }),
-    signal,
-  });
+  return callApi('createPersonalApp', { body: { name }, signal });
 }

@@ -5,7 +5,7 @@ import { getSessionUser } from '../../../entities/session';
 import type { DemoTeamInvitationPreview } from '../../../entities/team';
 import { MessageDialog } from '../../../shared/ui/feedback';
 import { acceptInvitation, getInvitationAcceptanceError } from '../api/acceptInvitation';
-import { getApiUrl } from '../../../shared/api';
+import { getOperationUrl } from '../../../shared/api';
 import { isDemoMode } from '../../../shared/demo';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
@@ -557,6 +557,5 @@ function formatExpiry(value: string) {
 }
 
 function invitationLoginUrl() {
-  const authorizeParams = new URLSearchParams({ redirect: '/' });
-  return getApiUrl(`/api/v2/auth/datagsm/authorize?${authorizeParams}`);
+  return getOperationUrl('startDatagsmLogin', { query: { redirect: '/' } });
 }

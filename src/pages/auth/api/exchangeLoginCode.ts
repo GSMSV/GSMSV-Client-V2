@@ -1,5 +1,5 @@
 import { isSessionUser } from '../../../entities/session';
-import { ApiRequestError, requestJson } from '../../../shared/api';
+import { ApiRequestError, callApi } from '../../../shared/api';
 
 export interface LoginExchangeResponse {
   user: {
@@ -28,11 +28,7 @@ export class LoginExchangeFailure extends Error {
 
 export async function exchangeLoginCode(code: string): Promise<LoginExchangeResponse> {
   try {
-    return await requestJson<LoginExchangeResponse>('/api/v2/auth/token-exchange', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code }),
-    }, parseLoginExchange);
+    return parseLoginExchange(await callApi('exchangeLoginCode', { body: { code } }));
   } catch (error) {
     throw new LoginExchangeFailure(
       error instanceof ApiRequestError && error.status === 410 ? 'expired' : 'failed',

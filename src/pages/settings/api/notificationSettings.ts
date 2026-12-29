@@ -1,4 +1,4 @@
-import { requestJson } from '../../../shared/api';
+import { callApi } from '../../../shared/api';
 import { isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
 
 export interface NotificationSettingItem {
@@ -52,7 +52,7 @@ export function getNotificationSettings(signal?: AbortSignal): Promise<Notificat
     if (signal?.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
     return readDemoNotificationSettings();
   }
-  return requestJson<NotificationSettings>('/api/v2/users/me/notification-settings', { signal });
+  return callApi('getNotificationSettings', { signal });
 }
 
 export function updateNotificationSettings(items: Array<Pick<NotificationSettingItem, 'group' | 'email' | 'discord'>>): Promise<{ items: NotificationSettingItem[] }> {
@@ -66,8 +66,5 @@ export function updateNotificationSettings(items: Array<Pick<NotificationSetting
       return { items: next };
     });
   }
-  return requestJson<{ items: NotificationSettingItem[] }>('/api/v2/users/me/notification-settings', {
-    method: 'PUT',
-    body: JSON.stringify({ items }),
-  });
+  return callApi('updateNotificationSettings', { body: { items } });
 }

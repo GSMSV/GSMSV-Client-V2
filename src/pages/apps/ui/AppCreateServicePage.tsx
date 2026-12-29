@@ -528,7 +528,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
           <Card>
             <CardHeader>
               <SectionTitle>자원</SectionTitle>
-              <QuotaMeta>{quota ? `메모리 할당량 ${formatGb(quota.usedMemory)}/2 GB 사용 중 · 남은 할당량 ${formatGb(quota.freeMemory)} GB` : '메모리 할당량 API가 없어 값을 확인할 수 없습니다.'}</QuotaMeta>
+              <QuotaMeta>{quota ? `메모리 할당량 ${formatGb(quota.usedMemory)}/2 GB 사용 중 · 남은 할당량 ${formatGb(quota.freeMemory)} GB` : '메모리 할당량을 확인할 수 없습니다.'}</QuotaMeta>
             </CardHeader>
             <ResourceFields>
               <SliderField

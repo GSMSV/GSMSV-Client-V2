@@ -372,7 +372,7 @@ export default function VMNetworkPage() {
   return (
     <StudentShell
       activeItem="home"
-      scopeLabel={teamId && demoVm?.owner === 'team' ? `${demoVm.teamName ?? '팀'} · 일반 팀원` : '내 Resources'}
+      scopeLabel={teamId ? demoVm?.owner === 'team' ? `${demoVm.teamName ?? '팀'} · 일반 팀원` : '팀 Resources' : '내 Resources'}
       teamScopeId={teamId}
       userName={userName}
       scopeDisabled
@@ -380,17 +380,17 @@ export default function VMNetworkPage() {
       hasUnsavedInput={hasUnsavedInput}
     >
       <Page>
-        <Breadcrumb to={teamId ? `/teams/${encodeURIComponent(teamId)}` : '/'}>{teamId && demoVm?.owner === 'team' ? `${demoVm.teamName ?? '팀'} / 팀 Resources` : '워크스페이스 / 내 Resources'}</Breadcrumb>
+        <Breadcrumb to={teamId ? `/teams/${encodeURIComponent(teamId)}` : '/'}>{teamId ? `${demoVm?.teamName ?? '팀'} / 팀 Resources` : '워크스페이스 / 내 Resources'}</Breadcrumb>
         <Heading>
           <PageTitle>{demoVm?.name ?? 'VM Network'}</PageTitle>
           <Lead>{demoVm ? (demoVm.status === 'running' ? '실행 중 · ' : demoVm.status === 'stopped' ? '정지됨 · ' : '생성 대기 중 · ') : ''}외부 접속과 트래픽 규칙 관리</Lead>
         </Heading>
         <Tabs aria-label="VM navigation">
-          <Tab to={demoNavigationAvailable ? resourceBase : fallbackNetworkPath} aria-disabled={!demoNavigationAvailable} title={!demoNavigationAvailable ? 'VM 개요 API 계약이 없어 이 화면은 아직 연결되지 않았습니다.' : undefined} onClick={!demoNavigationAvailable ? event => event.preventDefault() : undefined}>개요</Tab>
-          <Tab to={demoNavigationAvailable ? `${resourceBase}/monitoring` : fallbackNetworkPath} aria-disabled={!demoNavigationAvailable} title={!demoNavigationAvailable ? 'VM Monitoring API 계약이 없어 이 화면은 아직 연결되지 않았습니다.' : undefined} onClick={!demoNavigationAvailable ? event => event.preventDefault() : undefined}>Monitoring</Tab>
+          <Tab to={demoNavigationAvailable ? resourceBase : fallbackNetworkPath} aria-disabled={!demoNavigationAvailable} title={!demoNavigationAvailable ? 'VM 개요 화면은 데모에서만 사용할 수 있습니다.' : undefined} onClick={!demoNavigationAvailable ? event => event.preventDefault() : undefined}>개요</Tab>
+          <Tab to={demoNavigationAvailable ? `${resourceBase}/monitoring` : fallbackNetworkPath} aria-disabled={!demoNavigationAvailable} title={!demoNavigationAvailable ? 'VM Monitoring 화면은 데모에서만 사용할 수 있습니다.' : undefined} onClick={!demoNavigationAvailable ? event => event.preventDefault() : undefined}>Monitoring</Tab>
           <Tab to={fallbackNetworkPath} $active>Network</Tab>
           <Tab to={demoNavigationAvailable ? `${resourceBase}/snapshots` : fallbackNetworkPath} aria-disabled={!demoNavigationAvailable} title={!demoNavigationAvailable ? 'VM Snapshot API 계약이 없어 이 화면은 아직 연결되지 않았습니다.' : undefined} onClick={!demoNavigationAvailable ? event => event.preventDefault() : undefined}>Snapshot</Tab>
-          <Tab to={demoNavigationAvailable ? `${resourceBase}/settings` : fallbackNetworkPath} aria-disabled={!demoNavigationAvailable} title={!demoNavigationAvailable ? 'VM 설정 API 계약이 없어 이 화면은 아직 연결되지 않았습니다.' : undefined} onClick={!demoNavigationAvailable ? event => event.preventDefault() : undefined}>설정</Tab>
+          <Tab to={demoNavigationAvailable ? `${resourceBase}/settings` : fallbackNetworkPath} aria-disabled={!demoNavigationAvailable} title={!demoNavigationAvailable ? 'VM 설정 화면은 데모에서만 사용할 수 있습니다.' : undefined} onClick={!demoNavigationAvailable ? event => event.preventDefault() : undefined}>설정</Tab>
         </Tabs>
 
         <FirewallStatusPanel

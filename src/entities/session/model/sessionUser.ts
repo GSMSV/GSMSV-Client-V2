@@ -6,6 +6,8 @@ export interface SessionUser {
   role: SessionUserRole;
 }
 
+// API 모드에서는 새 문서마다 쿠키로 서버에 확인한다. 데모 탭의 역할과 계정은 읽지 않는다.
+let currentUser: SessionUser | null = null;
 const sessionUserKey = 'gsmsv.session.user';
 
 export function isSessionUser(value: unknown): value is SessionUser {
@@ -23,6 +25,8 @@ export function getSessionUser(): SessionUser | null {
   if (typeof window === 'undefined') {
     return null;
   }
+
+  if (import.meta.env.VITE_DATA_MODE === 'api') return currentUser;
 
   try {
     const stored = window.sessionStorage.getItem(sessionUserKey);
@@ -48,6 +52,11 @@ export function saveSessionUser(user: SessionUser): boolean {
     return false;
   }
 
+  if (import.meta.env.VITE_DATA_MODE === 'api') {
+    currentUser = user;
+    return true;
+  }
+
   try {
     window.sessionStorage.setItem(sessionUserKey, JSON.stringify(user));
     return true;
@@ -59,6 +68,11 @@ export function saveSessionUser(user: SessionUser): boolean {
 
 export function clearSessionUser() {
   if (typeof window === 'undefined') {
+    return;
+  }
+
+  if (import.meta.env.VITE_DATA_MODE === 'api') {
+    currentUser = null;
     return;
   }
 

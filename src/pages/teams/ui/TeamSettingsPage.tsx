@@ -493,7 +493,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
                     <Button variant="ghost" icon={<Octicon name={member.role === 'devops' ? 'x' : 'shield'} size={16} />} onClick={() => setMemberAction({ member, action: member.role === 'devops' ? 'revoke' : 'grant' })}>{member.role === 'devops' ? 'DevOps 회수' : 'DevOps 부여'}</Button>
                     <Button variant="ghost" aria-label={`${member.name} 팀에서 제외`} title="팀에서 제외" icon={<Octicon name="trashcan" size={16} />} onClick={() => setMemberAction({ member, action: 'remove' })} />
                   </>}
-                  {member.role !== 'leader' && !demoMode && <Button variant="ghost" disabled title="팀원 역할 변경·제외 API가 없습니다.">역할 변경</Button>}
+                  {member.role !== 'leader' && !demoMode && <Button variant="ghost" disabled title="팀원 역할 변경은 아직 연결되지 않았습니다.">역할 변경</Button>}
                   {member.role === 'leader' && (demoMode && team.my_role === 'leader' && !team.demoDisbandPending && transferCandidate
                     ? <Button variant="ghost" icon={<Octicon name="arrow-right" size={16} />} onClick={() => setSuccessor(transferCandidate)}>팀장 넘기기</Button>
                     : <Muted>팀장</Muted>)}
@@ -501,7 +501,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
               </MemberRow>
             ))}
           </MemberTable>
-          {!demoMode && <Muted>팀원 역할 변경·제외 API가 아직 공개 계약에 없어 관리 동작을 사용할 수 없습니다.</Muted>}
+          {!demoMode && <Muted>이 화면에서는 아직 팀원의 역할을 바꾸거나 멤버를 제외할 수 없습니다.</Muted>}
         </Panel>
 
         <TwoColumns>
@@ -561,7 +561,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
         <Panel aria-labelledby="role-descriptions-title">
           <SectionTitle id="role-descriptions-title">역할별 권한</SectionTitle>
           <RoleCards>
-            <RoleCard><RoleIcon><Octicon name="shield" size={16} /></RoleIcon><RoleCopy><RoleLabel>팀장</RoleLabel><RoleDescription>{demoMode ? '팀원 초대·제외, DevOps 부여, 팀장 넘기기, 해체 요청과 DevOps의 모든 권한' : '초대 관리 및 팀 구성의 책임자입니다. 역할 변경·팀장 이전은 관련 API 계약이 없어 사용할 수 없습니다.'}</RoleDescription></RoleCopy></RoleCard>
+            <RoleCard><RoleIcon><Octicon name="shield" size={16} /></RoleIcon><RoleCopy><RoleLabel>팀장</RoleLabel><RoleDescription>{demoMode ? '팀원 초대·제외, DevOps 부여, 팀장 넘기기, 해체 요청과 DevOps의 모든 권한' : '초대 관리 및 팀 구성의 책임자입니다. 역할 변경과 팀장 이전은 아직 연결되지 않았습니다.'}</RoleDescription></RoleCopy></RoleCard>
             <RoleCard><RoleIcon><Octicon name="terminal" size={16} /></RoleIcon><RoleCopy><RoleLabel>DevOps 엔지니어</RoleLabel><RoleDescription>{demoMode ? '팀 VM 생성·삭제, 전원 제어, 사양·Snapshot·포트·방화벽·HTTPS 설정' : '팀 VM과 인프라 설정 권한은 API가 확인된 기능에서만 적용됩니다.'}</RoleDescription></RoleCopy></RoleCard>
             <RoleCard><RoleIcon><Octicon name="person" size={16} /></RoleIcon><RoleCopy><RoleLabel>일반 팀원</RoleLabel><RoleDescription>{demoMode ? '팀 VM 조회, SSH 접속 정보 확인, 사용 기간 연장' : '팀 리소스 조회 권한은 서버에서 확인합니다.'}</RoleDescription></RoleCopy></RoleCard>
           </RoleCards>
@@ -571,10 +571,10 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
           <DangerIcon aria-hidden="true"><Octicon name="alert" size={20} /></DangerIcon>
           <DangerCopy><DangerTitle>위험 구역 · 팀 해체</DangerTitle><Muted>{demoMode
             ? `관리자가 승인하면 팀 VM ${getDemoDisbandResources(team.id).vms.length}개와 Database·함수·앱이 모두 삭제되고 복구할 수 없습니다. 팀장은 다른 팀원에게 팀장을 넘긴 뒤 탈퇴할 수 있습니다.`
-            : '팀 탈퇴와 해체 요청 API가 아직 공개 계약에 없어 이 기능은 사용할 수 없습니다.'}</Muted></DangerCopy>
+            : '팀 탈퇴와 해체 요청은 아직 연결되지 않았습니다.'}</Muted></DangerCopy>
           <DangerActions><Button variant="ghost" icon={<Octicon name="sign-out" size={16} />} disabled={!demoMode || team.my_role === null || (team.my_role === 'leader' && team.members.length > 1)} title={team.my_role === 'leader' && team.members.length > 1 ? '팀장 권한을 넘긴 뒤 탈퇴할 수 있습니다.' : undefined} onClick={() => setShowLeave(true)}>팀 탈퇴</Button>{demoMode
             ? <Button variant="danger" icon={<Octicon name="trashcan" size={16} />} disabled={team.my_role !== 'leader'} onClick={() => setShowDisband(true)}>{team.demoDisbandPending ? '요청 취소' : '해체 요청'}</Button>
-            : <Button variant="danger" disabled title="팀 해체 API가 없습니다.">해체 요청</Button>}</DangerActions>
+            : <Button variant="danger" disabled title="팀 해체 요청은 아직 연결되지 않았습니다.">해체 요청</Button>}</DangerActions>
         </DangerPanel>
         {demoMode && successor && <Suspense fallback={null}>
           <TransferDemoTeamLeader teamId={team.id} successor={successor} onDismiss={() => setSuccessor(null)}

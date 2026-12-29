@@ -1,7 +1,6 @@
-import { requestJson } from '../../../shared/api';
-import type { InfraNodeList } from '../model/types';
+import { callApi } from '../../../shared/api';
 
 export async function listInfraNodes(signal?: AbortSignal) {
-  const response = await requestJson<InfraNodeList>('/api/v2/admin/infra/nodes', { signal });
+  const response = await callApi('listInfraNodes', { signal });
   return response.items;
 }

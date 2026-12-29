@@ -158,26 +158,6 @@ export const QuotaValue = styled.strong`
   ${font('h2')}
 `;
 
-export const ResourceTable = styled.div`
-  overflow: hidden;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.base}px;
-`;
-
-export const ResourceTableHeader = styled.div`
-  display: grid;
-  grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(100px, 1fr));
-  gap: 16px;
-  padding: 14px 20px;
-  background: ${({ theme }) => theme.colors.raised};
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('caption')}
-
-  @media (max-width: 640px) {
-    display: none;
-  }
-`;
-
 export const ResourceTableEmpty = styled.div`
   padding: 24px 20px;
   color: ${({ theme }) => theme.colors.muted};

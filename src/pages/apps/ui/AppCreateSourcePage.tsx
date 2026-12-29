@@ -370,7 +370,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
                 <IconSlot aria-hidden="true"><Octicon name="link" size={16} /></IconSlot>
                 <AccountText>
                   <Caption>GitHub 계정</Caption>
-                <Body>{demoMode ? (github ? `${github} · 연결됨` : '연결되지 않음') : 'GitHub 연결 정보를 확인할 API가 준비되지 않았습니다.'}</Body>
+                <Body>{demoMode ? (github ? `${github} · 연결됨` : '연결되지 않음') : 'GitHub 연결 정보를 아직 불러올 수 없습니다.'}</Body>
                 </AccountText>
               </AccountRow>
               <AccountRow>
@@ -385,7 +385,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
               </AccountRow>
               {!demoMode && <SourceUnavailable aria-live="polite" aria-atomic="true">
                 <Octicon name="info" size={18} />
-                GitHub 연결 API가 없어 저장소는 연결되지 않습니다. 다음 단계에서 앱 이름만 저장하는 앱을 만들 수 있고, 소스 설정은 전송하지 않습니다.
+                현재 이 화면에서는 앱 이름만 저장됩니다. GitHub 저장소와 소스 설정은 전송되지 않습니다.
               </SourceUnavailable>}
                 <Combobox
                   label="저장소"
@@ -446,7 +446,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
               }} />
             </> : <SourceUnavailable aria-live="polite" aria-atomic="true">
               <Octicon name="info" size={18} />
-              이 소스 방식은 현재 앱 API 계약에 정의되어 있지 않습니다.
+              이 소스 방식은 아직 연결되지 않았습니다.
             </SourceUnavailable>}
           </Card>
 
@@ -496,7 +496,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
           <DialogTitle id={`${dialogId}-title`}>이 소스는 준비 중입니다</DialogTitle>
           <DialogCopy id={`${dialogId}-copy`}>
             {dialog === 'unsupported-source' ? <>
-              <span>현재 공개 앱 API 계약은 앱 이름만 지원하고, 저장소·이미지·압축 파일 소스 설정은 정의하지 않았습니다.</span>
+              <span>앱 이름만 저장됩니다. 저장소·이미지·압축 파일 배포는 아직 연결되지 않았습니다.</span>
               <span>GitHub를 선택하면 앱 이름만으로 기본 앱을 만들 수 있지만 소스 설정은 저장되지 않습니다.</span>
             </> : null}
           </DialogCopy>

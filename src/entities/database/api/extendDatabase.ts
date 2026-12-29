@@ -1,8 +1,5 @@
-import { requestJson } from '../../../shared/api';
+import { callApi } from '../../../shared/api';
 
 export function extendDatabase(databaseGrn: string, signal?: AbortSignal) {
-  return requestJson<{ expires_at: string }>(
-    `/api/v2/databases/${encodeURIComponent(databaseGrn)}/extend`,
-    { method: 'POST', signal },
-  );
+  return callApi('extendDatabase', { path: { database_grn: databaseGrn }, signal });
 }

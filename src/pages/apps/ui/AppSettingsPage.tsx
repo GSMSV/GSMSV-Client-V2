@@ -437,7 +437,7 @@ function LiveAppSettingsPage() {
                     <Mono title="브랜치 정보 API 계약 미제공">—</Mono>
                     <Mono title="자동 재배포 설정 API 계약 미제공">—</Mono>
                     <Mono title="CI 대기 설정 API 계약 미제공">—</Mono>
-                    <td><Button variant="ghost" icon={<Octicon name="pencil" size={16} />} disabled title="환경 설정 API 계약이 제공되지 않습니다.">편집</Button></td>
+                    <td><Button variant="ghost" icon={<Octicon name="pencil" size={16} />} disabled title="환경 설정은 아직 연결되지 않았습니다.">편집</Button></td>
                   </EnvRow>
                 ))}
               </tbody>

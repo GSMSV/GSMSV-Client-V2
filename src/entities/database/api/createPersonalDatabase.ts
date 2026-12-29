@@ -1,5 +1,5 @@
-import { requestJson } from '../../../shared/api';
-import type { DatabaseEngine, DatabaseOperation } from '../model/types';
+import { callApi } from '../../../shared/api';
+import type { DatabaseEngine } from '../model/types';
 
 interface CreatePersonalDatabaseOptions {
   idempotencyKey: string;
@@ -7,10 +7,9 @@ interface CreatePersonalDatabaseOptions {
 }
 
 export function createPersonalDatabase(name: string, engine: DatabaseEngine, { idempotencyKey, signal }: CreatePersonalDatabaseOptions) {
-  return requestJson<DatabaseOperation>('/api/v2/databases', {
-    method: 'POST',
-    body: JSON.stringify({ name, engine }),
-    headers: { 'Idempotency-Key': idempotencyKey },
+  return callApi('createPersonalDatabase', {
+    body: { name, engine },
+    header: { 'Idempotency-Key': idempotencyKey },
     signal,
   });
 }

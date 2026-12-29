@@ -7,7 +7,7 @@ GSMSV v2의 웹 콘솔이다. 학생은 VM·Serverless·Database·Apps를 만들
 - 운영: https://gsmsv-client-v2.vercel.app
 - 디자인: Figma `SV` 파일이 기준이다. 화면을 바꿀 때는 Figma와 똑같이 맞춘다.
 
-> **지금은 목데이터로만 돈다.** 백엔드 API가 준비될 때까지 모든 화면은 브라우저에 저장되는 목데이터로 동작한다. 실제 API 클라이언트(`src/shared/api`, 각 `entities/*/api`)는 백엔드를 붙일 때를 위해 남겨 둔다.
+개발과 배포의 기본값은 **데모 모드**다. 백엔드를 붙이려면 `.env.local`에서 `VITE_DATA_MODE=api`와 접속 대상을 설정한다. [백엔드 연결 가이드](docs/backend-integration.md)에서 API 모드의 지원 범위, 인증 조건, 명세 갱신 방법을 확인할 수 있다.
 
 ## GSMSV v2 저장소
 
@@ -35,7 +35,7 @@ npm run dev        # http://localhost:5173
 | `npm run build` | 타입 검사 → 빌드 → 공개 페이지(`/docs`) 미리 렌더링 |
 | `npm run preview` | 빌드 결과를 로컬에서 띄우기 |
 
-환경 변수는 `.env.example`을 참고한다. 로컬에서는 비워 둬도 된다. `/api` 요청은 Vite가 `API_PROXY_TARGET`으로 넘긴다.
+환경 변수는 `.env.example`을 참고한다. 데모에는 설정이 필요 없다. API 모드에서 `VITE_API_ORIGIN`이 비어 있으면 Vite가 `/api/`와 `/actuator/health` 요청을 `API_PROXY_TARGET`으로 넘긴다.
 
 ## 목데이터 모드
 
@@ -88,6 +88,7 @@ scripts/      빌드 후처리(미리 렌더링), FSD 검사
 | --- | --- |
 | `npm run check` | 타입 검사, 린트(경고 포함), FSD 규칙, 단위 테스트를 한 번에 실행 |
 | `npm run lint:fsd` | Steiger로 FSD 규칙 검사. 허용된 기존 위반은 0건이며 새 위반이 있으면 실패한다 |
+| `npm run test:api` | API 모드로 별도 빌드하고 Playwright 모의 응답으로 인증, 재시도, 작업 추적과 자원 조회를 검사한다 |
 | `npm run test:e2e` | 빌드한 앱을 Figma 목데이터로 띄워 전체 화면을 열어 본다. JS 오류·`console.error`·찾을 수 없음 화면이 있거나, `e2e/routes.baseline.json`의 라우트에 닿지 못하면 실패. 라우트를 새로 만들면 `UPDATE_ROUTES=1 npm run test:e2e`로 기준선을 갱신한다 |
 
 PR마다 GitHub Actions(`.github/workflows/ci.yml`)가 위 검사를 모두 돌린다. 시각 회귀 검사는 PR의 base 브랜치 빌드와 화면을 픽셀 단위로 비교하며, 디자인을 일부러 바꾸는 PR은 `visual-change` 라벨로 건너뛴다.

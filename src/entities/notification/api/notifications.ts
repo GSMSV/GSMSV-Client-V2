@@ -1,4 +1,4 @@
-import { requestJson, requestNoContent } from '../../../shared/api';
+import { callApi } from '../../../shared/api';
 import { createDemoStore, DEMO_TEAM, DEMO_USER, isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
 import { createId } from '../../../shared/lib';
 
@@ -67,7 +67,7 @@ export function listNotifications(signal?: AbortSignal) {
     const items = getDemoNotifications();
     return Promise.resolve({ items, unread_count: items.filter(item => !item.read).length });
   }
-  return requestJson<NotificationList>('/api/v2/notifications', { signal });
+  return callApi('listNotifications', { signal });
 }
 
 export function markNotificationRead(id: string, signal?: AbortSignal) {
@@ -75,7 +75,7 @@ export function markNotificationRead(id: string, signal?: AbortSignal) {
     if (signal?.aborted) return Promise.reject(signal.reason);
     return Promise.resolve().then(() => persistDemoNotifications(getDemoNotifications().map(item => item.id === id ? { ...item, read: true } : item)));
   }
-  return requestNoContent(`/api/v2/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', signal });
+  return callApi('markNotificationRead', { path: { notification_id: id }, signal });
 }
 
 export function markAllNotificationsRead(signal?: AbortSignal) {
@@ -83,7 +83,7 @@ export function markAllNotificationsRead(signal?: AbortSignal) {
     if (signal?.aborted) return Promise.reject(signal.reason);
     return Promise.resolve().then(() => persistDemoNotifications(getDemoNotifications().map(item => ({ ...item, read: true }))));
   }
-  return requestNoContent('/api/v2/notifications/read-all', { method: 'POST', signal });
+  return callApi('markAllNotificationsRead', { signal });
 }
 
 export function deleteNotification(id: string, signal?: AbortSignal) {
@@ -91,7 +91,7 @@ export function deleteNotification(id: string, signal?: AbortSignal) {
     if (signal?.aborted) return Promise.reject(signal.reason);
     return Promise.resolve().then(() => persistDemoNotifications(getDemoNotifications().filter(item => item.id !== id)));
   }
-  return requestNoContent(`/api/v2/notifications/${encodeURIComponent(id)}`, { method: 'DELETE', signal });
+  return callApi('deleteNotification', { path: { notification_id: id }, signal });
 }
 
 const demoNotificationPaths: Record<string, string> = {
