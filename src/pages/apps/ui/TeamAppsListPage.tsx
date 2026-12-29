@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { AppResourceCard, listTeamApps, type AppListItem } from '../../../entities/app';
 import { getSessionUser } from '../../../entities/session';
-import { getWorkspaceTeam, useWorkspaceTeams, type TeamDetail, teamRoleLabel } from '../../../entities/team';
+import { getWorkspaceTeam, useTeamUsage, useWorkspaceTeams, type TeamDetail, teamRoleLabel } from '../../../entities/team';
 import { Button } from '../../../shared/ui/controls';
 import { UsageCard } from '../../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
@@ -15,7 +15,7 @@ import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
 import { font } from '../../../shared/theme';
 import { Breadcrumb, Description, Description as EmptyCopy, PageTitle, SectionTitle, TitleGroup } from '../../../shared/ui/typography';
 
-const TEAM_APP_LIMIT = 4;
+const DEMO_TEAM_APP_LIMIT = 4;
 
 const CreateNote = styled.p`
   margin: -12px 0 0;
@@ -117,7 +117,16 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
   const scopeLabel = teamScope
     ? `${teamScope.name} · ${teamScope.my_role ? teamRoleLabel[teamScope.my_role] : '관리자'}`
     : '팀 Resources';
-  const appCount = apps.value?.length ?? 0;
+  const { usage, loading: usageLoading, error: usageError, reload: reloadUsage } = useTeamUsage(teamScope);
+  const appCount = usage?.app.count.used ?? apps.value?.length;
+  const limit = demoMode ? DEMO_TEAM_APP_LIMIT : usage?.app.count.limit;
+  const limitReached = limit !== undefined && appCount !== undefined && appCount >= limit;
+  const canCreate = teamScope && (teamScope.status === 'approved' || (demoMode && teamScope.status === 'pending'))
+    && !(demoMode && teamScope.my_role === 'member') && !apps.loading && !apps.error && apps.value
+    && !usageLoading && !limitReached;
+  const meter = appCount !== undefined && limit !== undefined && limit > 0
+    ? { value: Math.min(100, (appCount / limit) * 100), tone: limitReached ? 'warning' as const : 'primary' as const, label: '팀 Apps 사용량' }
+    : undefined;
 
   return (
     <StudentShell
@@ -134,10 +143,19 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
             <PageTitle>Apps</PageTitle>
             <Description>{teamScope ? `${teamScope.name} 팀에서 관리하는 Apps입니다.` : '팀 Apps를 불러오고 있습니다.'}</Description>
           </TitleGroup>
-          <Button variant="primary" icon={<Octicon name="plus" size={16} />} disabled={!team.value || (team.value.status !== 'approved' && !(demoMode && team.value.status === 'pending')) || (demoMode && team.value.my_role === 'member') || apps.loading || apps.error || !apps.value || appCount >= TEAM_APP_LIMIT} onClick={() => navigate(`/teams/${encodeURIComponent(teamId)}/apps/new`)} title={team.value && team.value.status !== 'approved' ? '팀이 승인되면 앱을 만들 수 있어요' : appCount >= TEAM_APP_LIMIT ? '팀 Apps 생성 한도에 도달했습니다.' : undefined}>새 앱</Button>
+          <Button
+            variant="primary"
+            icon={<Octicon name="plus" size={16} />}
+            disabled={!canCreate}
+            onClick={() => navigate(`/teams/${encodeURIComponent(teamId)}/apps/new`)}
+            title={teamScope && teamScope.status !== 'approved' ? '팀이 승인되면 앱을 만들 수 있어요'
+              : limitReached ? '팀 Apps 생성 한도에 도달했습니다.' : undefined}
+          >
+            새 앱
+          </Button>
         </ResourceListHeading>
         {team.value && team.value.status !== 'approved' && <CreateNote role="note">팀이 승인되면 앱을 만들 수 있어요</CreateNote>}
-        {appCount >= TEAM_APP_LIMIT && <CreateNote role="note">팀 Apps는 최대 {TEAM_APP_LIMIT}개까지 만들 수 있습니다.</CreateNote>}
+        {limitReached && <CreateNote role="note">팀 Apps는 최대 {limit}개까지 만들 수 있습니다.</CreateNote>}
 
         {teams.error && (
           <ScopeError role="alert">
@@ -147,18 +165,24 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
         )}
 
         <ResourceListSummary aria-label="팀 Apps 사용량">
-          {apps.loading && !apps.value ? <LoadingCard width="371px" height={174} /> : apps.error || !apps.value ? (
-            <TeamUsageCard label="팀 Apps" value="— / 4" caption="팀 Apps 사용량을 확인할 수 없습니다." icon={<Octicon name="code" size={16} />} />
-          ) : (
+          {(apps.loading && !apps.value) || usageLoading ? <LoadingCard width="371px" height={174} /> : (
             <TeamUsageCard
               label="팀 Apps"
-              value={`${appCount} / ${TEAM_APP_LIMIT}`}
-              caption="팀 Apps 최대 4개 · 목록 응답 기준"
+              value={limit === undefined ? (appCount === undefined ? '—' : `${appCount}개`) : `${appCount ?? '—'} / ${limit}`}
+              caption={appCount === undefined ? '팀 Apps 사용량을 확인할 수 없습니다.'
+                : demoMode ? `팀 Apps 최대 ${limit}개 · 목록 응답 기준`
+                : usage ? '팀 사용량 기준' : '앱 목록 기준 · 한도 확인 불가'}
               icon={<Octicon name="code" size={16} />}
-              meter={{ value: Math.min(100, (appCount / TEAM_APP_LIMIT) * 100), tone: appCount >= TEAM_APP_LIMIT ? 'warning' : 'primary', label: '팀 Apps 사용량' }}
+              meter={meter}
             />
           )}
         </ResourceListSummary>
+        {usageError && (
+          <ScopeError role="alert">
+            팀 앱 한도를 불러오지 못했습니다.
+            <Button variant="ghost" onClick={reloadUsage}>사용량 다시 불러오기</Button>
+          </ScopeError>
+        )}
 
         {team.loading && !team.value ? <LoadingCard width="100%" height={416} /> : team.error || !team.value ? (
           <ErrorCard onRetry={retry} />

@@ -1,7 +1,7 @@
 import { initialLoadable, type Loadable, useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { teamRoleName, getTeam, useWorkspaceTeams, type TeamDetail, type DemoTeamDetail } from '../../../entities/team';
+import { teamRoleName, getTeam, useTeamUsage, useWorkspaceTeams, type TeamDetail, type DemoTeamDetail } from '../../../entities/team';
 import type { DemoVm } from '../../../entities/vm';
 import { getSessionUser } from '../../../entities/session';
 import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
@@ -182,7 +182,8 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
   const role = currentTeam
     ? currentTeam.my_role ? teamRoleName[currentTeam.my_role] : '관리자'
     : selectedSummary ? teamRoleName[selectedSummary.my_role] : '';
-  const quota = (demoMode ? demoVmQuota?.vm : undefined) ?? currentTeam?.quota?.vm;
+  const teamUsage = useTeamUsage(currentTeam?.id === selectedTeamId ? currentTeam : null);
+  const quota = (demoMode ? demoVmQuota?.vm : teamUsage.usage?.vm) ?? currentTeam?.quota?.vm;
   const vcpu = quotaState(quota?.vcpu);
   const statusMessage = currentTeam ? getStatusMessage(currentTeam) : null;
   const canCreateTeamVm = demoMode && Boolean(currentTeam?.status === 'approved' && (currentTeam.my_role === 'leader' || currentTeam.my_role === 'devops'));
@@ -220,7 +221,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     const warningText = vcpu.unavailable
       ? undefined
       : quota!.vcpu.used >= quota!.vcpu.limit
-        ? `팀 vCPU ${quota!.vcpu.used}/${quota!.vcpu.limit} 사용 중 · 팀 설정에서 할당량 늘리기를 요청하세요.`
+        ? `팀 vCPU ${quota!.vcpu.used}/${quota!.vcpu.limit} 사용 중${demoMode ? ' · 팀 설정에서 할당량 늘리기를 요청하세요.' : ''}`
         : undefined;
     const createQuotaReason = !quota?.vcpu || !quota.ram_gb || !quota.ssd_gb
       ? '팀 할당량 정보를 확인할 수 없습니다.'
@@ -287,7 +288,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
 
         <TeamVmSection teamId={currentTeam.id} demoMode={demoMode} demoTeamVms={demoTeamVms} navigate={navigate} />
 
-        <TeamServicesSection teamId={currentTeam.id} teamName={currentTeam.name} />
+        <TeamServicesSection key={currentTeam.id} team={currentTeam} state={teamUsage} />
 
         <TeamMembersSection currentTeam={currentTeam} invitedMembers={invitedMembers} invitationsError={pendingInvitations.error} onRetry={retry} />
         <TeamHomeDialogs
