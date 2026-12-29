@@ -1,5 +1,5 @@
 import { OperationStatus } from './OperationStatus';
-import { useRequest, createId } from '../../../shared/lib';
+import { initialLoadable, type Loadable, useRequest, createId } from '../../../shared/lib';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
@@ -113,15 +113,13 @@ const ResultLine = styled.p`
   font:${({ theme }) => theme.typography.bodySmall.weight} ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family},sans-serif;
 `;
 
-interface Loadable<T>{value:T|null;loading:boolean;error:boolean;}
-const initial = <T,>():Loadable<T>=>({value:null,loading:true,error:false});
 function engineIsolation(database:DatabaseDetail){return `${database.engine==='mysql'?'MySQL':'PostgreSQL'} · ${database.isolation==='shared'?'공유형':'전용형'}`;}
 
 export default function DatabaseSettingsPage(){
   const {databaseGrn=''}=useParams();
   const navigate=useNavigate();
   const user=getSessionUser();
-  const [detail,setDetail]=useState<Loadable<DatabaseDetail>>(initial);
+  const [detail,setDetail]=useState<Loadable<DatabaseDetail>>(initialLoadable);
   const [name,setName]=useState('');
   const rotateTitleId=useId();
   const rotationResultTitleId=useId();
@@ -175,7 +173,6 @@ export default function DatabaseSettingsPage(){
     },4_000);
     return()=>window.clearTimeout(timer);
   },[deleteOperation,navigate,detail.value]);
-
 
   const scopeOptions = useResourceScope('database', detail.value?.owner);
   const value=detail.value;

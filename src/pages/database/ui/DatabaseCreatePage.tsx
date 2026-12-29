@@ -1,231 +1,54 @@
+import { useDatabaseOwner, useDatabaseScope } from '../model/useDatabaseScope';
 import { OperationStatus } from './OperationStatus';
-import { useRequest, createId } from '../../../shared/lib';
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
-import styled from 'styled-components';
-import {
-  createPersonalDatabase,
-  createTeamDatabase,
-  listDatabases,
-  type DatabaseEngine,
-  type DatabaseSummary,
-} from '../../../entities/database';
-import { getMyDatabaseQuota, type DatabaseQuota } from '../../../entities/quota';
+import { useId, useState } from 'react';
+import { useNavigate } from 'react-router';
+import type { DatabaseEngine } from '../../../entities/database';
+import { createDatabaseIssuer, type IssueError } from '../api/issueDatabase';
+import { useDatabasePrerequisites } from '../model/useDatabasePrerequisites';
 import { getSessionUser } from '../../../entities/session';
-import { getTeam, type TeamDetail, type TeamRole } from '../../../entities/team';
-import { ApiRequestError } from '../../../shared/api';
-import { consumeDemoFailure, isDemoMode, simulateDemoRequest } from '../../../shared/demo';
+import { isDemoMode } from '../../../shared/demo';
 import { Button } from '../../../shared/ui/controls';
-import { UsageCard } from '../../../shared/ui/data-display';
-import { Banner, ErrorCard, LoadingCard, ModalSurface } from '../../../shared/ui/feedback';
+import { Banner, ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
-import { StudentShell, useScopeTeams } from '../../../widgets/student-shell';
-import { font } from '../../../shared/theme';
+import { StudentShell } from '../../../widgets/student-shell';
+import {
+  Page,
+  Breadcrumb,
+  Heading,
+  Actions,
+  Summary,
+  FlexibleUsageCard,
+  FormCard,
+  FormSection,
+  Label,
+  EngineChoices,
+  EngineButton,
+  Field,
+  Notice,
+  Quiet,
+  Retry,
+  DialogBackdrop,
+  Dialog,
+  DialogHeader,
+  DialogLine,
+  DialogActions,
+} from './databaseCreateStyles';
 import { Caption, Description as DialogCopy, DialogTitle, Lead, PageTitle, SectionTitle, TitleGroup } from '../../../shared/ui/typography';
 
-const Page = styled.div`
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 720px) { padding: 24px 16px; }
-`;
-
-const Breadcrumb = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-`;
-
-const Heading = styled.div`
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-
-  @media (max-width: 720px) {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-`;
-
-const Actions = styled.div`
-  display: flex;
-  flex: 0 0 auto;
-  gap: 8px;
-`;
-
-const Summary = styled.section`
-  display: flex;
-  gap: 16px;
-
-  @media (max-width: 960px) { flex-wrap: wrap; }
-`;
-
-const FlexibleUsageCard = styled(UsageCard)`
-  min-width: 0;
-  flex: 1 1 0;
-`;
-
-const FormCard = styled.section`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-`;
-
-const FormSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const Label = styled.label`
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('label')}
-`;
-
-const EngineChoices = styled.fieldset`
-  display: flex;
-  width: 100%;
-  height: ${({ theme }) => theme.size.control}px;
-  gap: 4px;
-  padding: 4px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.field};
-`;
-
-const EngineButton = styled.button<{ $selected: boolean }>`
-  display: inline-flex;
-  min-height: ${({ theme }) => theme.size.control - 8}px;
-  min-width: 0;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  border: 0;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : 'transparent'};
-  color: ${({ theme, $selected }) => $selected ? theme.colors.primary : theme.colors.muted};
-  ${font('button')}
-  cursor: pointer;
-
-  &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
-  &:disabled { color: ${({ theme }) => theme.colors.faint}; cursor: not-allowed; }
-`;
-
-const Field = styled.input`
-  width: 100%;
-  height: ${({ theme }) => theme.size.control}px;
-  padding: 0 16px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  outline: none;
-  background: ${({ theme }) => theme.colors.field};
-  color: ${({ theme }) => theme.colors.text};
-  ${font('bodySmall')}
-
-  &::placeholder { color: ${({ theme }) => theme.colors.faint}; }
-  &:focus { border-color: ${({ theme }) => theme.colors.primary}; }
-`;
-
-const Notice = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  width: 100%;
-  padding: 16px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.primarySoft};
-  color: ${({ theme }) => theme.colors.text};
-  ${font('bodySmall')}
-`;
-
-const Quiet = styled.span`
-  color: ${({ theme }) => theme.colors.faint};
-`;
-
-const Retry = styled.button`
-  margin-left: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: ${({ theme }) => theme.colors.primary};
-  font: inherit;
-  cursor: pointer;
-`;
-
-const DialogBackdrop = styled(ModalSurface)`
-  display: grid;
-  place-items: center;
-  padding: 24px;
-`;
-
-const Dialog = styled.section`
-  display: flex;
-  width: min(100%, 480px);
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-  box-shadow: 0 16px 48px #0005;
-`;
-
-const DialogHeader = styled.header`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: ${({ theme }) => theme.colors.warning};
-`;
-
-const DialogLine = styled.span`
-  display: block;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
-const DialogActions = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-`;
-
-type DialogState = 'count' | 'teamLimit' | 'storage' | 'postgres' | 'permission' | 'notApproved' | 'failure' | 'accepted' | null;
-interface Loadable<T> { value: T | null; loading: boolean; error: boolean; }
-const initialLoadable = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
+type DialogState = IssueError | 'postgres' | 'accepted' | null;
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }).format(value);
 }
 
-function newIdempotencyKey() {
-  return createId();
-}
-
-const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
-
 export default function DatabaseCreatePage() {
   const navigate = useNavigate();
   const demo = isDemoMode();
-  const [searchParams] = useSearchParams();
-  const owner = searchParams.get('owner') ?? 'me';
-  const teamId = (owner.startsWith('team-') || owner === 'demo-team') ? owner : undefined;
-  const invalidOwner = owner !== 'me' && !teamId;
+  const { owner, teamId, invalidOwner } = useDatabaseOwner();
   const listPath = teamId ? `/databases?owner=${encodeURIComponent(teamId)}` : '/databases';
   const user = getSessionUser();
-  const [quota, setQuota] = useState<Loadable<DatabaseQuota>>(initialLoadable);
-  const [databases, setDatabases] = useState<Loadable<DatabaseSummary[]>>(initialLoadable);
-  const [team, setTeam] = useState<Loadable<TeamDetail>>(initialLoadable);
-  const teams = useScopeTeams();
+  const { team, quota, databases, needsQuotaCheck, reloadPrerequisites } = useDatabasePrerequisites(teamId, invalidOwner);
+  const { scopeOptions, scopeLabel } = useDatabaseScope('/databases/new', owner, team.value);
   const [name, setName] = useState('');
   const [engine, setEngine] = useState<DatabaseEngine>('mysql');
   const [operationId, setOperationId] = useState<string>();
@@ -233,69 +56,11 @@ export default function DatabaseCreatePage() {
   const dialogId = useId();
   const [submitting, setSubmitting] = useState(false);
   const [nameError, setNameError] = useState('');
-  const requestKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
-
-  const loadPrerequisites = useCallback((signal: AbortSignal) => {
-    if (invalidOwner) {
-      setQuota({ value: null, loading: false, error: false });
-      setDatabases({ value: null, loading: false, error: false });
-      setTeam({ value: null, loading: false, error: false });
-      return;
-    }
-    if (isDemoMode()) {
-      setDatabases(current => ({ ...current, loading: true, error: false }));
-      setQuota(current => ({ ...current, loading: true, error: false }));
-      void simulateDemoRequest('database-new', signal).then(() => Promise.all([import('../../../entities/database'), import('../../../entities/team')])).then(([demo, teams]) => {
-        if (signal.aborted) return;
-        setDatabases({ value: demo.listDemoDatabases(teamId ?? 'me'), loading: false, error: false });
-        if (teamId) {
-          const value = teams.getDemoTeam(teamId);
-          setTeam(value ? { value, loading: false, error: false } : { value: null, loading: false, error: true });
-          setQuota({ value: null, loading: false, error: false });
-        } else {
-          setTeam({ value: null, loading: false, error: false });
-          setQuota({ value: demo.getDemoDatabaseQuota(), loading: false, error: false });
-        }
-      }).catch(() => {
-        if (signal.aborted) return;
-        setDatabases({ value: null, loading: false, error: true });
-        setTeam({ value: null, loading: false, error: true });
-        setQuota({ value: null, loading: false, error: true });
-      });
-      return;
-    }
-    setDatabases(current => ({ ...current, loading: true, error: false }));
-    if (teamId) {
-      setQuota({ value: null, loading: false, error: false });
-      setTeam(current => ({ ...current, loading: true, error: false }));
-      void getTeam(teamId, signal).then(value => {
-        if (!signal.aborted) setTeam({ value, loading: false, error: false });
-      }).catch(() => {
-        if (!signal.aborted) setTeam({ value: null, loading: false, error: true });
-      });
-    } else {
-      setTeam({ value: null, loading: false, error: false });
-      setQuota(current => ({ ...current, loading: true, error: false }));
-      void getMyDatabaseQuota(signal).then(value => {
-        if (!signal.aborted) setQuota({ value, loading: false, error: false });
-      }).catch(() => {
-        if (!signal.aborted) setQuota({ value: null, loading: false, error: true });
-      });
-    }
-    void listDatabases({ owner: teamId ?? 'me', signal }).then(value => {
-      if (!signal.aborted) setDatabases({ value, loading: false, error: false });
-    }).catch(() => {
-      if (!signal.aborted) setDatabases({ value: null, loading: false, error: true });
-    });
-  }, [invalidOwner, teamId]);
-  const reloadPrerequisites = useRequest(loadPrerequisites);
+  const [issueDatabase] = useState(createDatabaseIssuer);
 
   const count = quota.value?.db.count;
   const storage = quota.value?.db.shared_storage_gb;
   const writeLocked = databases.value?.some(database => database.write_locked) ?? false;
-  const needsQuotaCheck = invalidOwner || (teamId
-    ? team.loading || databases.loading || team.error || databases.error
-    : quota.loading || databases.loading || quota.error || databases.error);
   const nameIsValid = name.trim().length >= 1 && name.trim().length <= 30;
   // 승인 전 팀도 발급을 누를 수 있어야 '팀이 승인되면 발급할 수 있습니다' 안내가 열린다.
   const canSubmit = nameIsValid && !submitting && !needsQuotaCheck;
@@ -316,93 +81,24 @@ export default function DatabaseCreatePage() {
     if (teamId && team.value?.status !== 'approved') { setDialog('notApproved'); return; }
 
     setSubmitting(true);
-    if (isDemoMode()) {
-      if (teamId && team.value?.my_role !== 'leader' && team.value?.my_role !== 'devops') {
-        setDialog('permission');
-        setSubmitting(false);
-        return;
-      }
-      // ?demoError=database-issue: 아무것도 만들기 전에 실패시킨다. 다시 시도하면 성공한다.
-      if (consumeDemoFailure('database-issue')) {
-        setDialog('failure');
-        setSubmitting(false);
-        return;
-      }
-      let createdGrn: string;
-      try {
-        const { createDemoDatabase, getDemoDatabaseCredentials, listDemoDatabases } = await import('../../../entities/database');
-        if (teamId && listDemoDatabases(teamId).length >= 4) {
-          setDialog('teamLimit');
-          setSubmitting(false);
-          return;
-        }
-        const owner = teamId ? { id: teamId, name: team.value?.name ?? 'GSM Connect' } : undefined;
-        const created = createDemoDatabase(trimmedName, engine, owner, 'shared');
-        if (!getDemoDatabaseCredentials(created.grn)) throw new Error('DEMO_DATABASE_CREDENTIALS_UNAVAILABLE');
-        createdGrn = created.grn;
-      } catch {
-        setDialog('failure');
-        setSubmitting(false);
-        return;
-      }
-      try {
-        await navigate(`/databases/${encodeURIComponent(createdGrn)}`);
-      } catch {
-        setDialog('accepted');
-      } finally {
-        setSubmitting(false);
-      }
-      return;
-    }
-    const fingerprint = `${teamId ?? 'me'}\u0000${engine}\u0000${trimmedName}`;
-    if (requestKeyRef.current?.fingerprint !== fingerprint) {
-      requestKeyRef.current = { fingerprint, key: newIdempotencyKey() };
-    }
     try {
-      const options = { idempotencyKey: requestKeyRef.current.key };
-      const result = teamId
-        ? await createTeamDatabase(teamId, trimmedName, engine, options)
-        : await createPersonalDatabase(trimmedName, engine, options);
-      setOperationId(result.operation.id);
-      requestKeyRef.current = null;
-      setDialog('accepted');
-    } catch (error) {
-      if (error instanceof ApiRequestError && error.status !== null && error.status < 500) {
-        requestKeyRef.current = null;
+      const result = await issueDatabase({ name: trimmedName, engine, teamId, team: team.value });
+      if (result.kind === 'error') {
+        setDialog(result.reason);
+      } else if (result.kind === 'accepted') {
+        setOperationId(result.operationId);
+        setDialog('accepted');
+      } else {
+        try {
+          await navigate(`/databases/${encodeURIComponent(result.grn)}`);
+        } catch {
+          setDialog('accepted');
+        }
       }
-      if (error instanceof ApiRequestError && error.code === 'TEAM_NOT_APPROVED') setDialog('notApproved');
-      else if (error instanceof ApiRequestError && error.code === 'ACCESS_DENIED') setDialog('permission');
-      else if (error instanceof ApiRequestError && error.code === 'QUOTA_EXCEEDED') setDialog(teamId ? 'teamLimit' : 'count');
-      else if (error instanceof ApiRequestError && error.code === 'WRITE_LOCKED_OWNER') setDialog('storage');
-      else setDialog('failure');
     } finally {
       setSubmitting(false);
     }
   };
-
-  const scopeLabel = team.value
-    ? `${team.value.name} · ${team.value.my_role ? roleLabels[team.value.my_role] : '관리자'}`
-    : teamId ? '팀 Resources' : '내 Resources';
-  const scopeOptions = useMemo(() => {
-    const options = [
-      { id: 'personal', label: '내 Resources', selected: !teamId, onSelect: () => navigate('/databases/new') },
-      ...teams.map(item => ({
-        id: item.id,
-        label: `${item.name} · ${roleLabels[item.my_role]}`,
-        selected: item.id === teamId,
-        onSelect: () => navigate(`/databases/new?owner=${encodeURIComponent(item.id)}`),
-      })),
-    ];
-    if (team.value && !options.some(option => option.id === team.value?.id)) {
-      options.push({
-        id: team.value.id,
-        label: `${team.value.name} · ${team.value.my_role ? roleLabels[team.value.my_role] : '관리자'}`,
-        selected: true,
-        onSelect: () => navigate(`/databases/new?owner=${encodeURIComponent(team.value!.id)}`),
-      });
-    }
-    return options;
-  }, [navigate, team.value, teamId, teams]);
 
   const storageLimit = storage ? `${formatNumber(storage.limit)} GB` : '한도';
   const dialogIcons: Record<Exclude<DialogState, null>, Parameters<typeof Octicon>[0]['name']> = {

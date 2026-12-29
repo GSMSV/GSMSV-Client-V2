@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import styled from 'styled-components';
 import { canCreateDemoTeamVm, getDemoVmDraft, getDemoVmQuota, getDemoVmState, isDemoVmSharedPoolBlocked, makeDemoVm, resetDemoVmDraft, saveDemoVmState, saveDemoVmDraft, type VmDraft, type VmOwner } from '../../../entities/vm';
 import { getSessionUser } from '../../../entities/session';
 import { createDemoTeamQuotaRequest, getDemoTeam } from '../../../entities/team';
 import { TeamQuotaRequestDialog } from '../../../features/team/request-quota';
 import { recordDemoVmCreateFailure } from '../../../entities/home';
 import { consumeDemoFailure, isDemoMode } from '../../../shared/demo';
+import { formatShortfall, validateVmDraft, type DraftValidation } from '../model/vmDraftValidation';
 import { useVmPageLoad, VmPagePlaceholder } from './VmPageLoad';
 import { ModalSurface } from '../../../shared/ui/feedback';
 import { Button, SliderField, StepConnector, StepIndicator } from '../../../shared/ui/controls';
@@ -15,157 +15,31 @@ import {
   Banner, BannerCopy, Breadcrumb, DemoPage, DemoShell, Fact, FactLabel, FactValue, Field, Hint, InlineFact,
   Input, OsSelector, PrimaryButton, Row, Stack, Surface, SurfaceTitle, Textarea, Title,
 } from './VmDemoPrimitives';
-import { font } from '../../../shared/theme';
+import {
+  Steps,
+  StepArea,
+  StepHead,
+  TopActions,
+  TextButton,
+  LabelWithRequired,
+  ReviewRows,
+  DataRows,
+  DataRow,
+  SelectionTitle,
+  TablelessQuota,
+  Accent,
+  QuotaTrack,
+  QuotaFill,
+  RequestDialog,
+  DialogField,
+  FieldError,
+} from './vmCreateStyles';
 
-const Steps = styled.nav`
-  display: flex;
-  align-items: center;
-  gap: 16px;
-
-  @media (max-width: 600px) { flex-wrap: wrap; gap: 8px; }
-`;
-
-const StepArea = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 16px;
-
-  @media (max-width: 600px) { gap: 8px; }
-`;
-
-const StepHead = styled.div`
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  @media (max-width: 760px) {
-    align-items: stretch;
-    flex-direction: column;
-  }
-`;
-
-const TopActions = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  @media (max-width: 760px) { flex-wrap: wrap; justify-content: flex-start; }
-`;
-
-const TextButton = styled.button`
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: transparent;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('button')}
-  cursor: pointer;
-  &:hover { background: ${({ theme }) => theme.colors.overlayHover}; }
-`;
-
-const LabelWithRequired = styled.span`
-  color: ${({ theme }) => theme.colors.muted};
-  &::after { content: ' *'; color: ${({ theme }) => theme.colors.primary}; }
-`;
-
-const ReviewRows = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-`;
-
-const DataRows = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-`;
-
-const DataRow = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  svg { flex: 0 0 16px; color: ${({ theme }) => theme.colors.muted}; margin-top: 2px; }
-`;
-
-const SelectionTitle = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-`;
-
-const TablelessQuota = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-`;
-
-const Accent = styled.span`
-  color: ${({ theme }) => theme.colors.primary};
-  font: 500 ${({ theme }) => theme.typography.bodySmall.size}px/${({ theme }) => theme.typography.bodySmall.lineHeight}px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
-const QuotaTrack = styled.div`
-  height: 8px;
-  margin-top: 8px;
-  overflow: hidden;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.raised};
-`;
-
-const QuotaFill = styled.div<{ $percent: number }>`
-  width: ${({ $percent }) => Math.min(100, $percent)}%;
-  height: 100%;
-  border-radius: inherit;
-  background: ${({ theme }) => theme.colors.primary};
-`;
-
-const RequestDialog = styled(Surface)`
-  width: 480px;
-  max-width: calc(100vw - 32px);
-`;
-
-const DialogField = styled.label`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('label')}
-`;
-
-const FieldError = styled.span`
-  color: ${({ theme }) => theme.colors.danger};
-  ${font('caption')}
-`;
-
-/**
- * 목데이터의 학생 전체 몫(vCPU). 다른 학생들의 VM이 처음에는 몫을 거의 다 쓰고 있고,
- * 부족 안내를 처음 본 뒤 잠시 지나면 그 작업이 끝나 자원이 돌아온다.
- */
 const studentPoolRecoveryMs = 20_000;
 
 /** 목데이터에서는 로그인된 데모 사용자(학생·관리자 모두)를 유효한 세션으로 본다. */
 function hasDemoSession() {
   return getSessionUser() !== null;
-}
-
-interface DraftValidation {
-  summary: string;
-  name?: string;
-  purpose?: string;
-}
-
-function formatShortfall(parts: { cpu: number; memory: number; disk: number }) {
-  return [
-    parts.cpu > 0 ? `vCPU ${parts.cpu}개` : '',
-    parts.memory > 0 ? `RAM ${parts.memory} GB` : '',
-    parts.disk > 0 ? `SSD ${parts.disk} GB` : '',
-  ].filter(Boolean).join(' · ');
 }
 
 export type VmCreateStep = 'spec' | 'details' | 'review';
@@ -218,29 +92,8 @@ export function VmCreatePage({ owner, step }: { owner: VmOwner; step: VmCreateSt
     setError('');
   }
 
-  function validateFields(current: typeof state): DraftValidation | null {
-    const purpose = !draft.purpose.trim() || draft.purpose.trim().length > 100
-      ? '사용 목적을 100자 이내로 입력해 주세요. 공백만 입력할 수 없습니다.'
-      : undefined;
-    const trimmedName = draft.name.trim();
-    let name: string | undefined;
-    if (trimmedName.length > 40 || (trimmedName && !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(trimmedName))) {
-      name = '영문·숫자로 시작하는 40자 이내 이름을 입력해 주세요. 영문, 숫자, 하이픈, 밑줄만 사용할 수 있습니다.';
-    } else if (trimmedName && current.vms.some(vm => vm.owner === owner
-      && (!isTeam || vm.teamId === teamId)
-      && vm.name.toLowerCase() === trimmedName.toLowerCase())) {
-      name = '같은 소유자 안에서 VM 이름을 중복해서 사용할 수 없습니다. 다른 이름을 입력해 주세요.';
-    }
-    if (!purpose && !name) return null;
-    return {
-      summary: !draft.purpose.trim() ? '사용 목적은 반드시 입력해야 합니다.' : purpose ? '사용 목적은 100자 이내로 입력해야 합니다.' : 'VM 이름을 확인해 주세요.',
-      name,
-      purpose,
-    };
-  }
-
   function validDraft(current: typeof state) {
-    const fieldErrors = validateFields(current);
+    const fieldErrors = validateVmDraft(draft, owner, teamId, current.vms);
     if (fieldErrors) {
       setValidation(fieldErrors);
       return false;

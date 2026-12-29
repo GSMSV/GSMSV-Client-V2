@@ -1,10 +1,10 @@
-import { useRequest } from '../../../shared/lib';
+import { initialLoadable, loadInto, type Loadable, useRequest } from '../../../shared/lib';
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { AppResourceCard, listTeamApps, type AppListItem } from '../../../entities/app';
 import { getSessionUser } from '../../../entities/session';
-import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamSummary } from '../../../entities/team';
+import { getWorkspaceTeam, useWorkspaceTeams, type TeamDetail, teamRoleLabel } from '../../../entities/team';
 import { Button } from '../../../shared/ui/controls';
 import { UsageCard } from '../../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
@@ -64,70 +64,28 @@ const ScopeError = styled.p`
   ${font('caption')}
 `;
 
-interface Loadable<T> {
-  value: T | null;
-  loading: boolean;
-  error: boolean;
-}
-
-const initialLoadable = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
-
-const roleLabel: Record<TeamRole, string> = {
-  leader: '팀장',
-  devops: 'DevOps',
-  member: '팀원',
-};
-
 export default function TeamAppsListPage({ teamId }: { teamId: string }) {
   const navigate = useNavigate();
   const user = getSessionUser();
   const demoMode = isDemoMode();
   const [team, setTeam] = useState<Loadable<TeamDetail>>(initialLoadable);
   const [apps, setApps] = useState<Loadable<AppListItem[]>>(initialLoadable);
-  const [teams, setTeams] = useState<Loadable<TeamSummary[]>>(initialLoadable);
+  const [teams, reloadTeams] = useWorkspaceTeams();
 
   const load = useCallback(async (signal: AbortSignal) => {
-    setTeam(current => ({ ...current, loading: true, error: false }));
-    setApps(current => ({ ...current, loading: true, error: false }));
-    setTeams(current => ({ ...current, loading: true, error: false }));
-
-    if (demoMode) {
-      void simulateDemoRequest('apps', signal).then(() => Promise.all([
-        import('../../../entities/team'),
-        import('../../../entities/app'),
-      ])).then(([teamRepository, app]) => {
-        if (signal.aborted) return;
-        const demoTeam = teamRepository.getDemoTeam(teamId) ?? null;
-        const teamApps = app.getDemoAppSummaries({ type: 'team', id: teamId, name: demoTeam?.name ?? 'GSM Connect' });
-        const teams = teamRepository.listDemoTeams();
-        setTeam(demoTeam ? { value: demoTeam, loading: false, error: false } : { value: null, loading: false, error: true });
-        setApps({ value: teamApps, loading: false, error: false });
-        setTeams({ value: teams, loading: false, error: false });
-      }).catch(() => {
-        if (signal.aborted) return;
-        setTeam({ value: null, loading: false, error: true });
-        setApps({ value: null, loading: false, error: true });
-        setTeams({ value: null, loading: false, error: true });
-      });
-      return;
-    }
-
-    const [teamResult, appResult, teamsResult] = await Promise.allSettled([
-      getTeam(teamId, signal),
-      listTeamApps({ teamId, signal }),
-      listMyTeams(signal),
+    const detail = async () => {
+      if (demoMode) await simulateDemoRequest('apps', signal);
+      return getWorkspaceTeam(teamId, signal);
+    };
+    const currentTeam = detail();
+    await Promise.all([
+      loadInto(signal, () => currentTeam, setTeam),
+      loadInto(signal, async () => {
+        if (!demoMode) return listTeamApps({ teamId, signal });
+        const [team, app] = await Promise.all([currentTeam, import('../../../entities/app')]);
+        return app.getDemoAppSummaries({ type: 'team', id: teamId, name: team.name });
+      }, setApps),
     ]);
-    if (signal.aborted) return;
-
-    setTeam(teamResult.status === 'fulfilled'
-      ? { value: teamResult.value, loading: false, error: false }
-      : { value: null, loading: false, error: true });
-    setApps(appResult.status === 'fulfilled'
-      ? { value: appResult.value, loading: false, error: false }
-      : { value: null, loading: false, error: true });
-    setTeams(teamsResult.status === 'fulfilled'
-      ? { value: teamsResult.value, loading: false, error: false }
-      : { value: null, loading: false, error: true });
   }, [demoMode, teamId]);
 
   const retry = useRequest(load);
@@ -135,12 +93,12 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
   const scopeOptions = useMemo(() => {
     const availableTeams = (teams.value ?? []).map(option => ({
       id: option.id,
-      label: `${option.name} · ${option.id === team.value?.id && team.value.my_role === null ? '관리자' : roleLabel[option.my_role]}`,
+      label: `${option.name} · ${option.id === team.value?.id && team.value.my_role === null ? '관리자' : teamRoleLabel[option.my_role]}`,
     }));
     if (team.value && !availableTeams.some(option => option.id === team.value?.id)) {
       availableTeams.push({
         id: team.value.id,
-        label: `${team.value.name} · ${team.value.my_role ? roleLabel[team.value.my_role] : '관리자'}`,
+        label: `${team.value.name} · ${team.value.my_role ? teamRoleLabel[team.value.my_role] : '관리자'}`,
       });
     }
 
@@ -157,7 +115,7 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
 
   const teamScope = team.value;
   const scopeLabel = teamScope
-    ? `${teamScope.name} · ${teamScope.my_role ? roleLabel[teamScope.my_role] : '관리자'}`
+    ? `${teamScope.name} · ${teamScope.my_role ? teamRoleLabel[teamScope.my_role] : '관리자'}`
     : '팀 Resources';
   const appCount = apps.value?.length ?? 0;
 
@@ -184,7 +142,7 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
         {teams.error && (
           <ScopeError role="alert">
             팀 범위 목록을 불러오지 못했습니다.
-            <Button variant="ghost" onClick={retry}>다시 시도</Button>
+            <Button variant="ghost" onClick={reloadTeams}>다시 시도</Button>
           </ScopeError>
         )}
 

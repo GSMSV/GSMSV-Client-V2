@@ -1,4 +1,4 @@
-import { useRequest } from '../../../../shared/lib';
+import { initialLoadable, type Loadable, useRequest } from '../../../../shared/lib';
 import { useCallback, useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router';
 import {
@@ -43,7 +43,7 @@ import {
 import { DomainSection } from './DomainSection';
 import { FirewallSection } from './FirewallSection';
 import { FirewallStatusPanel } from './FirewallStatusPanel';
-import { apiMessage, initial, type ActionKind, type ConfirmTarget, type Loadable } from '../../model/network/networkModel';
+import { apiMessage, type ActionKind, type ConfirmTarget } from '../../model/network/networkModel';
 import { PortAddDialogBody, RestoreDefaultsDialogBody } from './PortForwardDialogs';
 import { PortForwardSection } from './PortForwardSection';
 import {
@@ -90,9 +90,9 @@ export default function VMNetworkPage() {
     ? `/teams/${encodeURIComponent(teamId)}/vms/${encodeURIComponent(networkGrn ?? vmGrn ?? '')}/network`
     : `/vms/${encodeURIComponent(networkGrn ?? vmGrn ?? '')}/network`;
   const demoNavigationAvailable = Boolean(demoMode && demoVm && (demoVm.owner !== 'team' || demoVm.teamId === teamId));
-  const [ports, setPorts] = useState<Loadable<Awaited<ReturnType<typeof listPortForwards>>>>(initial);
-  const [rules, setRules] = useState<Loadable<Awaited<ReturnType<typeof listFirewallRules>>>>(initial);
-  const [domains, setDomains] = useState<Loadable<Awaited<ReturnType<typeof listDomains>>>>(initial);
+  const [ports, setPorts] = useState<Loadable<Awaited<ReturnType<typeof listPortForwards>>>>(initialLoadable);
+  const [rules, setRules] = useState<Loadable<Awaited<ReturnType<typeof listFirewallRules>>>>(initialLoadable);
+  const [domains, setDomains] = useState<Loadable<Awaited<ReturnType<typeof listDomains>>>>(initialLoadable);
   const [action, setAction] = useState<ActionKind>(null);
   const [domainDetailsId, setDomainDetailsId] = useState<string>();
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);

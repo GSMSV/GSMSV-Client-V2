@@ -1,4 +1,4 @@
-import { useRequest } from '../../../shared/lib';
+import { initialLoadable, type Loadable, useRequest } from '../../../shared/lib';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { isDemoMode } from '../../../shared/demo';
@@ -250,9 +250,6 @@ const DeleteFailure = styled.p`
   color: ${({ theme }) => theme.colors.danger};
   ${font('bodySmall')}
 `;
-
-interface Loadable<T> { value: T | null; loading: boolean; error: boolean; }
-const initialLoadable = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
 
 function formatDate(value: string) {
   const date = new Date(value);

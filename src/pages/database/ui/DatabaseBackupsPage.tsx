@@ -1,5 +1,5 @@
 import { OperationStatus } from './OperationStatus';
-import { useRequest, createId } from '../../../shared/lib';
+import { initialLoadable, type Loadable, useRequest, createId } from '../../../shared/lib';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
@@ -77,9 +77,6 @@ const ScreenReaderOnly = styled.span`
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
 `;
 
-interface Loadable<T> { value: T | null; loading: boolean; error: boolean; }
-const initial = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
-
 function dateTime(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -100,8 +97,8 @@ export default function DatabaseBackupsPage() {
   const { databaseGrn = '' } = useParams();
   const navigate = useNavigate();
   const user = getSessionUser();
-  const [detail, setDetail] = useState<Loadable<DatabaseDetail>>(initial);
-  const [backups, setBackups] = useState<Loadable<DatabaseBackup[]>>(initial);
+  const [detail, setDetail] = useState<Loadable<DatabaseDetail>>(initialLoadable);
+  const [backups, setBackups] = useState<Loadable<DatabaseBackup[]>>(initialLoadable);
   const [selectedBackup, setSelectedBackup] = useState<DatabaseBackup | null>(null);
   const [confirmName, setConfirmName] = useState('');
   const [restoreError, setRestoreError] = useState(false);
@@ -146,7 +143,6 @@ export default function DatabaseBackupsPage() {
     window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, reloadData);
     return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, reloadData);
   }, [reloadData]);
-
 
   const sortedBackups = useMemo(() => [...(backups.value ?? [])].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()), [backups.value]);
 

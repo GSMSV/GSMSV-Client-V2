@@ -5,3 +5,4 @@ export { bindDismissOnOutside, useDismissOnOutside, type DismissReason } from '.
 export { getNextEnabledIndex, type RovingMove } from './rovingIndex';
 export { keyByOccurrence } from './keyByOccurrence';
 export { useRequest } from './useRequest';
+export { useLoadable, loadInto, initialLoadable, type Loadable } from './useLoadable';

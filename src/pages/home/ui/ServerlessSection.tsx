@@ -1,10 +1,11 @@
+import type { Loadable } from '../../../shared/lib';
 import type { NavigateFunction } from 'react-router';
 import type { DemoHomeState } from '../../../entities/home';
 import type { MyQuota } from '../../../entities/quota';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { Description as CardDescription, SectionTitle } from '../../../shared/ui/typography';
-import { formatCount, formatPaddedDate, formatQuota, type Loadable } from '../model/homeModel';
+import { formatCount, formatPaddedDate, formatQuota } from '../model/homeModel';
 import { Card, CardActions, CardFooter, CardName, Cards, EmptyCard, IconBox, Section, State } from './styles';
 
 interface ServerlessSectionProps {

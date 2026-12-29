@@ -1,4 +1,4 @@
-import { useRequest } from '../../../shared/lib';
+import { initialLoadable, type Loadable, useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
@@ -91,9 +91,6 @@ const CodeHelp = styled.p`
 const ActionRow = styled.div`display: flex; justify-content: flex-end;`;
 const TallErrorCard = styled(ErrorCard)`height: 276px;`;
 
-interface Loadable<T> { value: T | null; loading: boolean; error: boolean; }
-const initial = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
-
 function formatNumber(value: number) { return new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }).format(value); }
 function dateTime(value: string) {
   const date = new Date(value);
@@ -154,8 +151,8 @@ export default function DatabaseDetailPage() {
   const { databaseGrn = '' } = useParams();
   const navigate = useNavigate();
   const user = getSessionUser();
-  const [detail, setDetail] = useState<Loadable<DatabaseDetail>>(initial);
-  const [backups, setBackups] = useState<Loadable<DatabaseBackup[]>>(initial);
+  const [detail, setDetail] = useState<Loadable<DatabaseDetail>>(initialLoadable);
+  const [backups, setBackups] = useState<Loadable<DatabaseBackup[]>>(initialLoadable);
   const [credential, setCredential] = useState<DatabaseCredentials | null>(null);
   const [credentialVisible, setCredentialVisible] = useState(false);
   const [credentialLoading, setCredentialLoading] = useState(false);

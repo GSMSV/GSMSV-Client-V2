@@ -12,7 +12,6 @@ import type {
 } from '../../../../entities/vm';
 import { ApiRequestError } from '../../../../shared/api';
 
-export type Loadable<T> = { value: T | null; loading: boolean; error: boolean };
 export type ActionKind =
   | 'port' | 'rule' | 'domain' | 'restore'
   | 'firewall-confirm' | 'firewall-loading' | 'firewall-error'
@@ -28,8 +27,6 @@ export type DomainList = Awaited<ReturnType<typeof listDomains>>;
 export type PortFormState = { internalPort: string; protocol: NetworkProtocol; allowedSource: string; description: string };
 export type RuleFormState = { action: FirewallAction; direction: FirewallDirection; protocol: FirewallProtocol; dport: string; source: string };
 export type DomainFormState = { subdomain: string; internalPort: string };
-
-export const initial = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
 
 export function apiMessage(error: unknown, action: string) {
   if (!(error instanceof ApiRequestError)) return `${action} 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.`;

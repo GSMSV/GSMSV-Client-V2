@@ -1,7 +1,7 @@
-import { useRequest } from '../../../shared/lib';
+import { initialLoadable, type Loadable, useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { getTeam, listMyTeams, type TeamDetail, type TeamSummary, type DemoTeamDetail } from '../../../entities/team';
+import { teamRoleName, getTeam, useWorkspaceTeams, type TeamDetail, type DemoTeamDetail } from '../../../entities/team';
 import type { DemoVm } from '../../../entities/vm';
 import { getSessionUser } from '../../../entities/session';
 import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
@@ -14,7 +14,7 @@ import { Breadcrumb, Lead, PageTitle } from '../../../shared/ui/typography';
 import { TeamHomeDialogs } from './TeamHomeDialogs';
 import { TeamServicesSection } from './TeamServicesSection';
 import { Actions, Heading, MemberCount, Page, PendingVmCard, PendingVmCopy, TeamWarning, TitleBlock } from './teamsHomeStyles';
-import { formatKoreanDate, getStatusMessage, initialLoadable, quotaState, roleLabel, type Loadable } from '../model/teamsHomeModel';
+import { formatKoreanDate, getStatusMessage, quotaState } from '../model/teamsHomeModel';
 import { TeamsEmptyState } from './TeamsEmptyState';
 import { TeamHomeSkeleton } from './TeamHomeSkeleton';
 import { TeamPendingStats } from './TeamPendingStats';
@@ -31,7 +31,7 @@ export interface TeamsHomePageProps {
 export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
   const navigate = useNavigate();
   const user = getSessionUser();
-  const [teams, setTeams] = useState<Loadable<TeamSummary[]>>(initialLoadable);
+  const [teams, reloadTeams] = useWorkspaceTeams();
   const [detail, setDetail] = useState<Loadable<TeamDetail>>(initialLoadable);
   const [pendingInvitations, setPendingInvitations] = useState<Loadable<TeamInvitation[]>>(initialLoadable);
   const [demoTeamVms, setDemoTeamVms] = useState<DemoVm[]>([]);
@@ -96,26 +96,6 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     return () => window.clearInterval(timer);
   }, [demoMode, hasPendingVmRequests, selectedTeamId]);
 
-  const loadTeams = useCallback((signal: AbortSignal) => {
-    if (demoMode) {
-      setTeams(current => ({ ...current, loading: true, error: false }));
-      void import('../../../entities/team').then(({ listDemoTeams }) => {
-        if (signal.aborted) return;
-        const value = listDemoTeams();
-        setTeams({ value, loading: false, error: false });
-      });
-      return;
-    }
-    setTeams(current => ({ ...current, loading: true, error: false }));
-    void listMyTeams(signal).then(value => {
-      if (signal.aborted) return;
-      setTeams({ value, loading: false, error: false });
-    }).catch(() => {
-      if (!signal.aborted) setTeams({ value: null, loading: false, error: true });
-    });
-  }, [demoMode]);
-  const reloadTeams = useRequest(loadTeams);
-
   const loadDetail = useCallback((signal: AbortSignal) => {
     if (!selectedTeamId) {
       setDetail({ value: null, loading: false, error: false });
@@ -172,8 +152,8 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
   const currentTeam = detail.value;
   const invitedMembers = currentTeam?.status === 'pending' ? pendingInvitations.value ?? [] : [];
   const scopeLabel = currentTeam
-    ? `${currentTeam.name} · ${currentTeam.my_role ? roleLabel[currentTeam.my_role] : '관리자'}`
-    : selectedSummary ? `${selectedSummary.name} · ${roleLabel[selectedSummary.my_role]}` : '내 Resources';
+    ? `${currentTeam.name} · ${currentTeam.my_role ? teamRoleName[currentTeam.my_role] : '관리자'}`
+    : selectedSummary ? `${selectedSummary.name} · ${teamRoleName[selectedSummary.my_role]}` : '내 Resources';
   const scopeOptions = useMemo(() => [
     {
       id: 'personal',
@@ -183,7 +163,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     },
     ...(teams.value ?? []).map(team => ({
       id: team.id,
-      label: `${team.name} · ${currentTeam && currentTeam.id === team.id && currentTeam.my_role === null ? '관리자' : roleLabel[team.my_role]}`,
+      label: `${team.name} · ${currentTeam && currentTeam.id === team.id && currentTeam.my_role === null ? '관리자' : teamRoleName[team.my_role]}`,
       selected: team.id === selectedTeamId,
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
@@ -200,8 +180,8 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
   const empty = !teamId && !teams.loading && !teams.error && teams.value?.length === 0;
   const loading = teams.loading || (!selectedTeamId && !empty && !teams.error) || detail.loading;
   const role = currentTeam
-    ? currentTeam.my_role ? roleLabel[currentTeam.my_role] : '관리자'
-    : selectedSummary ? roleLabel[selectedSummary.my_role] : '';
+    ? currentTeam.my_role ? teamRoleName[currentTeam.my_role] : '관리자'
+    : selectedSummary ? teamRoleName[selectedSummary.my_role] : '';
   const quota = (demoMode ? demoVmQuota?.vm : undefined) ?? currentTeam?.quota?.vm;
   const vcpu = quotaState(quota?.vcpu);
   const statusMessage = currentTeam ? getStatusMessage(currentTeam) : null;

@@ -1,8 +1,9 @@
+import type { Loadable } from '../../../../shared/lib';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { NetworkProtocol } from '../../../../entities/vm';
 import { Button } from '../../../../shared/ui/controls';
 import { Octicon } from '../../../../shared/ui/icons';
-import type { Loadable, PortFormState, PortList } from '../../model/network/networkModel';
+import type { PortFormState, PortList } from '../../model/network/networkModel';
 import {
   DialogActions,
   DialogCopy,

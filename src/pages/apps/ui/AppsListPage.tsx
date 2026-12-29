@@ -1,11 +1,11 @@
-import { useRequest } from '../../../shared/lib';
+import { initialLoadable, loadInto, type Loadable, useRequest } from '../../../shared/lib';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { AppResourceCard, listPersonalApps, type AppListItem } from '../../../entities/app';
 import { getMyQuota, type MyQuota, type QuotaAmount } from '../../../entities/quota';
 import { getSessionUser } from '../../../entities/session';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../../entities/team';
+import { useWorkspaceTeams, teamRoleLabel } from '../../../entities/team';
 import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
 import { Button } from '../../../shared/ui/controls';
 import { UsageCard } from '../../../shared/ui/data-display';
@@ -114,27 +114,6 @@ const DialogActions = styled.div`
   margin-top: 8px;
 `;
 
-interface LoadableApps {
-  value: AppListItem[] | null;
-  loading: boolean;
-  error: boolean;
-}
-
-interface LoadableQuota {
-  value: MyQuota | null;
-  loading: boolean;
-  error: boolean;
-}
-
-interface LoadableTeams {
-  value: TeamSummary[] | null;
-  loading: boolean;
-}
-
-const initialQuota: LoadableQuota = { value: null, loading: true, error: false };
-const initialTeams: LoadableTeams = { value: null, loading: true };
-const roleLabel: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
-
 function formatQuota(amount: QuotaAmount) {
   return `${amount.used} / ${amount.limit}`;
 }
@@ -152,78 +131,43 @@ export default function AppsListPage() {
   const navigate = useNavigate();
   const user = getSessionUser();
   const demoMode = isDemoMode();
-  const [apps, setApps] = useState<LoadableApps>({ value: null, loading: true, error: false });
-  const [quota, setQuota] = useState<LoadableQuota>(initialQuota);
-  const [teams, setTeams] = useState<LoadableTeams>(initialTeams);
+  const [apps, setApps] = useState<Loadable<AppListItem[]>>(initialLoadable);
+  const [quota, setQuota] = useState<Loadable<MyQuota>>(initialLoadable);
+  const [teams, reloadTeams] = useWorkspaceTeams();
   const [quotaOpen, setQuotaOpen] = useState(false);
   const quotaTitleId = useId();
 
-  const loadApps = useCallback(async (signal: AbortSignal, demoRequest?: Promise<void>) => {
-    setApps(current => ({ ...current, loading: true, error: false }));
-    try {
-      if (demoMode) {
-        await demoRequest;
+  const load = useCallback(async (signal: AbortSignal) => {
+    const demo = demoMode ? simulateDemoRequest('apps', signal) : null;
+    await Promise.all([
+      loadInto(signal, async () => {
+        if (!demo) return listPersonalApps({ signal });
+        await demo;
         const { getDemoAppSummaries, demoPersonalAppOwner } = await import('../../../entities/app');
-        const value = getDemoAppSummaries(demoPersonalAppOwner);
-        if (!signal.aborted) setApps({ value, loading: false, error: false });
-        return;
-      }
-      const value = await listPersonalApps({ signal });
-      if (!signal.aborted) setApps({ value, loading: false, error: false });
-    } catch {
-      if (!signal.aborted) setApps({ value: null, loading: false, error: true });
-    }
-  }, [demoMode]);
-
-  const loadQuota = useCallback(async (signal: AbortSignal, demoRequest?: Promise<void>) => {
-    setQuota(current => ({ ...current, loading: true, error: false }));
-    try {
-      if (demoMode) {
-        await demoRequest;
+        return getDemoAppSummaries(demoPersonalAppOwner);
+      }, setApps),
+      loadInto(signal, async () => {
+        if (!demo) return getMyQuota(signal);
+        await demo;
         const [{ demoHomeQuota }, { getDemoPersonalAppQuota }] = await Promise.all([
           import('../../../entities/home'),
           import('../../../features/demo-workspace'),
         ]);
-        const value: MyQuota = { ...demoHomeQuota, app: getDemoPersonalAppQuota() };
-        if (!signal.aborted) setQuota({ value, loading: false, error: false });
-        return;
-      }
-      const value = await getMyQuota(signal);
-      if (!signal.aborted) setQuota({ value, loading: false, error: false });
-    } catch {
-      if (!signal.aborted) setQuota({ value: null, loading: false, error: true });
-    }
+        return { ...demoHomeQuota, app: getDemoPersonalAppQuota() };
+      }, setQuota),
+    ]);
   }, [demoMode]);
-
-  const loadTeams = useCallback(async (signal: AbortSignal) => {
-    setTeams(current => ({ ...current, loading: true }));
-    try {
-      if (demoMode) {
-        const { listDemoTeams } = await import('../../../entities/team');
-        if (!signal.aborted) setTeams({ value: listDemoTeams(), loading: false });
-        return;
-      }
-      const value = await listMyTeams(signal);
-      if (!signal.aborted) setTeams({ value, loading: false });
-    } catch {
-      if (!signal.aborted) setTeams({ value: null, loading: false });
-    }
-  }, [demoMode]);
-
-  const load = useCallback((signal: AbortSignal) => {
-    const demoRequest = demoMode ? simulateDemoRequest('apps', signal) : undefined;
-    void loadApps(signal, demoRequest);
-    void loadQuota(signal, demoRequest);
-    void loadTeams(signal);
-  }, [demoMode, loadApps, loadQuota, loadTeams]);
-  const reloadData = useRequest(load);
-
+  const reloadResources = useRequest(load);
+  const reloadData = () => {
+    reloadResources();
+    reloadTeams();
+  };
 
   const scopeOptions = useMemo(() => [
     { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
     ...(teams.value ?? []).map(team => ({
       id: team.id,
-      label: `${team.name} · ${roleLabel[team.my_role]}`,
+      label: `${team.name} · ${teamRoleLabel[team.my_role]}`,
       selected: false,
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}/apps`),
     })),

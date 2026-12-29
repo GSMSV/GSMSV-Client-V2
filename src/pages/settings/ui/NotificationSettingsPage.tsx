@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import { clearSessionUser, getSessionUser } from '../../../entities/session';
 import { signOutDemoProfile } from '../../../entities/profile';
 import { isDemoMode } from '../../../shared/demo';
-import { type TeamRole } from '../../../entities/team';
+import { teamRoleLabel } from '../../../entities/team';
 import { NotificationSettingsPanel } from './NotificationSettingsPanel';
 import { StudentShell, useScopeTeams } from '../../../widgets/student-shell';
 import { UnsavedChangesDialog } from '../../../shared/ui/feedback';
@@ -31,8 +31,6 @@ const TitleBlock = styled.div`
   gap: 8px;
 `;
 
-const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
-
 export default function NotificationSettingsPage() {
   const navigate = useNavigate();
   const user = getSessionUser();
@@ -48,7 +46,7 @@ export default function NotificationSettingsPage() {
     { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
     ...teams.map(team => ({
       id: team.id,
-      label: `${team.name} · ${roleLabels[team.my_role]}`,
+      label: `${team.name} · ${teamRoleLabel[team.my_role]}`,
       selected: false,
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),

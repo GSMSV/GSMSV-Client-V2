@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { clearSessionUser, getSessionUser } from '../../../entities/session';
 import { signOutDemoProfile } from '../../../entities/profile';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../../entities/team';
+import { useWorkspaceTeams, teamRoleLabel } from '../../../entities/team';
 import { isDemoMode } from '../../../shared/demo';
 import { logout } from '../../../features/auth/logout';
 import { Button } from '../../../shared/ui/controls';
@@ -106,16 +106,6 @@ const Action = styled(Button)<{ $minWidth: number }>`
   min-width: ${({ $minWidth }) => $minWidth}px;
 `;
 
-const teamRoleLabel: Record<TeamRole, string> = {
-  leader: '팀장',
-  devops: 'DevOps',
-  member: '팀원',
-};
-
-type TeamsState =
-  | { status: 'loading' | 'error' }
-  | { status: 'ready'; teams: TeamSummary[] };
-
 const ProfilePhoto = styled.img`
   width: 16px;
   height: 16px;
@@ -142,32 +132,11 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
   const [openLocation, setOpenLocation] = useState<string>();
   const open = openLocation === locationKey;
   const setOpen = (next: boolean) => setOpenLocation(next ? locationKey : undefined);
-  const [teamsState, setTeamsState] = useState<TeamsState>({ status: 'loading' });
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    const controller = new AbortController();
-    if (isDemoMode()) {
-      let cancelled = false;
-      void import('../../../entities/team').then(({ listDemoTeams }) => {
-        if (!cancelled) setTeamsState({ status: 'ready', teams: listDemoTeams() });
-      }).catch(() => {
-        if (!cancelled) setTeamsState({ status: 'error' });
-      });
-      const dismissOutside = (event: PointerEvent) => {
-        if (event.target instanceof Node && !profileRef.current?.contains(event.target)) setOpenLocation(undefined);
-      };
-      document.addEventListener('pointerdown', dismissOutside);
-      panelRef.current?.focus();
-      return () => { cancelled = true; document.removeEventListener('pointerdown', dismissOutside); };
-    }
-    void listMyTeams(controller.signal).then(teams => {
-      if (!controller.signal.aborted) setTeamsState({ status: 'ready', teams });
-    }).catch(() => {
-      if (!controller.signal.aborted) setTeamsState({ status: 'error' });
-    });
 
     const dismissOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !profileRef.current?.contains(event.target)) setOpenLocation(undefined);
@@ -175,7 +144,6 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
     document.addEventListener('pointerdown', dismissOutside);
     panelRef.current?.focus();
     return () => {
-      controller.abort();
       document.removeEventListener('pointerdown', dismissOutside);
     };
   }, [open]);
@@ -183,22 +151,9 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
   const user = getSessionUser();
   const isAdmin = user?.role === 'admin';
   const roleLabel = isAdmin ? '관리자' : user ? '일반 사용자' : '역할 확인 불가';
-  const teams = teamsState.status === 'ready' ? teamsState.teams : [];
-  const activeTeam = teams.find(team => team.id === activeTeamId);
-  const settingsTeamId = activeTeamId ?? (teams.length === 1 ? teams[0].id : undefined);
-  const teamSettingsPath = settingsTeamId
-    ? `/teams/${encodeURIComponent(settingsTeamId)}/settings`
-    : teams.length > 1 ? '/teams' : null;
-  const visibleTeams = activeTeam ? [activeTeam] : teams;
-  const teamStatusLabel = teamsState.status === 'loading' ? '소속 팀을 불러오는 중입니다.'
-    : teamsState.status === 'error' ? '소속 팀을 불러오지 못했습니다.'
-      : '소속된 팀이 없습니다.';
 
   const toggle = () => {
-    if (!open) {
-      onOpen();
-      setTeamsState({ status: 'loading' });
-    }
+    if (!open) onOpen();
     setOpen(!open);
   };
 
@@ -283,59 +238,92 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
             <Octicon name="check-circle" size={16} aria-hidden="true" />
             <Detail><Label>{roleLabel}</Label><Caption>현재 역할</Caption></Detail>
           </Row>
-          <Row>
-            <Octicon name="people" size={16} aria-hidden="true" />
-            <Detail>
-              <Label>소속 팀</Label>
-              {visibleTeams.length > 0
-                ? visibleTeams.map(team => <Caption key={team.id}>{team.name} · {teamRoleLabel[team.my_role]}</Caption>)
-                : <Caption aria-live="polite">{teamStatusLabel}</Caption>}
-            </Detail>
-          </Row>
-          <Copy>· 관리자로 전환하면 관리자 콘솔로 이동합니다.</Copy>
-          <Copy>· 저장하지 않은 입력이 있으면 전환하기 전에 알려드립니다.</Copy>
-          {logoutError && <ErrorText role="alert">로그아웃하지 못했습니다. 다시 시도해 주세요.</ErrorText>}
-          <Actions>
-            <Action $minWidth={108} variant="ghost" icon={<Octicon name="sign-out" size={16} />} onClick={() => void handleLogout()} disabled={loggingOut}>
-              {loggingOut ? '로그아웃 중' : '로그아웃'}
-            </Action>
-            <Action
-              $minWidth={98}
-              variant="secondary"
-              icon={<Octicon name="gear" size={16} />}
-              disabled={!teamSettingsPath || loggingOut}
-              onClick={() => {
-                if (!teamSettingsPath) return;
-                setOpenLocation(undefined);
-                onRequestNavigation(() => { void navigate(teamSettingsPath); });
-              }}
-            >
-              팀 설정
-            </Action>
-            <Action
-              $minWidth={137}
-              variant="secondary"
-              icon={<Octicon name="shield" size={16} />}
-              disabled={loggingOut}
-              onClick={openAdmin}
-            >
-              관리자로 전환
-            </Action>
-            <Action
-              $minWidth={111}
-              variant="secondary"
-              icon={<Octicon name="gear" size={16} />}
-              disabled={loggingOut}
-              onClick={() => {
-                setOpenLocation(undefined);
-                onRequestNavigation(() => { void navigate('/settings'); });
-              }}
-            >
-              계정 설정
-            </Action>
-          </Actions>
+          <ProfileActions
+            activeTeamId={activeTeamId}
+            loggingOut={loggingOut}
+            logoutError={logoutError}
+            onLogout={handleLogout}
+            onOpenAdmin={openAdmin}
+            onNavigate={path => {
+              setOpenLocation(undefined);
+              onRequestNavigation(() => { void navigate(path); });
+            }}
+          />
         </Panel>
       )}
     </Profile>
+  );
+}
+
+interface ProfileActionsProps {
+  activeTeamId?: string;
+  loggingOut: boolean;
+  logoutError: boolean;
+  onLogout: () => void;
+  onOpenAdmin: () => void;
+  onNavigate: (path: string) => void;
+}
+
+// 패널이 닫히면 조회를 취소하고, 다시 열 때 이전 목록을 노출하지 않는다.
+function ProfileActions({ activeTeamId, loggingOut, logoutError, onLogout, onOpenAdmin, onNavigate }: ProfileActionsProps) {
+  const [teamsState] = useWorkspaceTeams();
+  const teams = teamsState.loading ? [] : teamsState.value ?? [];
+  const activeTeam = teams.find(team => team.id === activeTeamId);
+  const settingsTeamId = activeTeamId ?? (teams.length === 1 ? teams[0].id : undefined);
+  const teamSettingsPath = settingsTeamId
+    ? `/teams/${encodeURIComponent(settingsTeamId)}/settings`
+    : teams.length > 1 ? '/teams' : null;
+  const visibleTeams = activeTeam ? [activeTeam] : teams;
+  const teamStatusLabel = teamsState.loading ? '소속 팀을 불러오는 중입니다.'
+    : teamsState.error ? '소속 팀을 불러오지 못했습니다.'
+      : '소속된 팀이 없습니다.';
+
+  return (
+    <>
+      <Row>
+        <Octicon name="people" size={16} aria-hidden="true" />
+        <Detail>
+          <Label>소속 팀</Label>
+          {visibleTeams.length > 0
+            ? visibleTeams.map(team => <Caption key={team.id}>{team.name} · {teamRoleLabel[team.my_role]}</Caption>)
+            : <Caption aria-live="polite">{teamStatusLabel}</Caption>}
+        </Detail>
+      </Row>
+      <Copy>· 관리자로 전환하면 관리자 콘솔로 이동합니다.</Copy>
+      <Copy>· 저장하지 않은 입력이 있으면 전환하기 전에 알려드립니다.</Copy>
+      {logoutError && <ErrorText role="alert">로그아웃하지 못했습니다. 다시 시도해 주세요.</ErrorText>}
+      <Actions>
+        <Action $minWidth={108} variant="ghost" icon={<Octicon name="sign-out" size={16} />} onClick={onLogout} disabled={loggingOut}>
+          {loggingOut ? '로그아웃 중' : '로그아웃'}
+        </Action>
+        <Action
+          $minWidth={98}
+          variant="secondary"
+          icon={<Octicon name="gear" size={16} />}
+          disabled={!teamSettingsPath || loggingOut}
+          onClick={() => { if (teamSettingsPath) onNavigate(teamSettingsPath); }}
+        >
+          팀 설정
+        </Action>
+        <Action
+          $minWidth={137}
+          variant="secondary"
+          icon={<Octicon name="shield" size={16} />}
+          disabled={loggingOut}
+          onClick={onOpenAdmin}
+        >
+          관리자로 전환
+        </Action>
+        <Action
+          $minWidth={111}
+          variant="secondary"
+          icon={<Octicon name="gear" size={16} />}
+          disabled={loggingOut}
+          onClick={() => onNavigate('/settings')}
+        >
+          계정 설정
+        </Action>
+      </Actions>
+    </>
   );
 }

@@ -1,224 +1,72 @@
-import { useRequest } from '../../../shared/lib';
+import { useLoadable } from '../../../shared/lib';
 import { VisuallyHidden } from '../../../shared/ui/a11y';
-import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import styled from 'styled-components';
-import {
-  getTeam,
-  listMyTeams,
-  type TeamRole,
-  type TeamSummary,
-  type DemoStudentAccount,
-  type DemoTeamDetail,
-  type TeamMember,
-} from '../../../entities/team';
+import { teamRoleName, type TeamMember } from '../../../entities/team';
 import { getSessionUser } from '../../../entities/session';
 import { isCurrentUserMember } from '../model/teamsHomeModel';
 import { Button, TextField } from '../../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard, MessageDialog, DialogCopy } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { StudentShell } from '../../../widgets/student-shell';
-import { cancelTeamInvitation, inviteTeamMember, listTeamInvitations, type TeamInvitation } from '../api/teamInvitations';
-import { ApiRequestError } from '../../../shared/api';
+import { loadTeamSettings } from '../api/teamSettings';
+import { useTeamInvitations } from '../model/useTeamInvitations';
 import { TeamQuotaRequestDialog } from '../../../features/team/request-quota';
-import { isDemoFixtureMode, isDemoMode, simulateDemoRequest } from '../../../shared/demo';
+import { isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
 import { getDemoDisbandResources } from '../../../features/settings/demo-account';
-import { font } from '../../../shared/theme';
+import {
+  Page,
+  Breadcrumb,
+  Heading,
+  Subtitle,
+  RoleName,
+  Panel,
+  Muted,
+  MemberTable,
+  TableHeader,
+  MemberRow,
+  MemberIdentity,
+  Avatar,
+  AvatarFallback,
+  MemberLabel,
+  RoleText,
+  JoinedDate,
+  RowActions,
+  TwoColumns,
+  InviteHeader,
+  InviteForm,
+  Hint,
+  InvitationList,
+  InvitationRow,
+  InvitationCopy,
+  InvitationEmail,
+  InvitationMeta,
+  InviteRowActions,
+  QuotaRows,
+  QuotaRow,
+  QuotaLabel,
+  Meter,
+  MeterFill,
+  QuotaFooter,
+  RoleCards,
+  RoleCard,
+  RoleIcon,
+  RoleCopy,
+  RoleLabel,
+  RoleDescription,
+  DangerPanel,
+  DangerIcon,
+  DangerCopy,
+  DangerTitle,
+  DangerActions,
+  InlineError,
+} from './teamSettingsStyles';
 import { PageTitle, SectionTitle, TitleGroup } from '../../../shared/ui/typography';
 
 const TransferDemoTeamLeader = lazy(() => import('../../../features/settings/demo-account').then(module => ({ default: module.TransferDemoTeamLeader })));
 const DemoTeamDisbandRequest = lazy(() => import('../../../features/settings/demo-account').then(module => ({ default: module.DemoTeamDisbandRequest })));
 const LeaveDemoTeam = lazy(() => import('../../../features/settings/demo-account').then(module => ({ default: module.LeaveDemoTeam })));
 const DemoTeamMemberAction = lazy(() => import('../../../features/settings/demo-account').then(module => ({ default: module.DemoTeamMemberAction })));
-
-const Page = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-  container: team-settings / inline-size;
-
-  @media (max-width: 960px) {
-    padding: 24px;
-  }
-
-  @media (max-width: 600px) {
-    padding: 16px;
-  }
-`;
-
-const Breadcrumb = styled.p`
-  width: 100%; margin: 0; color: ${({ theme }) => theme.colors.faint};
-  font: 400 12px/18px ${({ theme }) => theme.typography.body.family}, sans-serif;
-  overflow-wrap: anywhere;
-`;
-
-const Heading = styled.header`
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
-`;
-
-const Subtitle = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  overflow-wrap: anywhere;
-  ${font('body')}
-`;
-const RoleName = styled.strong`color: ${({ theme }) => theme.colors.primary}; font-weight: 500;`;
-
-const Panel = styled.section`
-  box-sizing: border-box; display: flex; min-width: 0; flex-direction: column; gap: 16px;
-  padding: 24px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.surface};
-
-  @container team-settings (max-width: 560px) {
-    padding: 16px;
-  }
-`;
-const Muted = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted};
-  ${font('caption')}
-`;
-const MemberTable = styled.div`display: flex; flex-direction: column; width: 100%;`;
-const TableHeader = styled.div`
-  display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 1fr) minmax(140px, .7fr) minmax(160px, .8fr);
-  gap: 12px; padding: 12px 16px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.raised};
-  color: ${({ theme }) => theme.colors.faint}; ${font('caption')}
-
-  @container team-settings (max-width: 1040px) {
-    display: none;
-  }
-`;
-const MemberRow = styled.div`
-  display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 1fr) minmax(140px, .7fr) minmax(160px, .8fr);
-  gap: 12px; align-items: center; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  color: ${({ theme }) => theme.colors.text}; ${font('bodySmall')}
-
-  @container team-settings (max-width: 1040px) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 12px;
-    padding: 12px 0;
-  }
-`;
-const MemberIdentity = styled.div`display: flex; min-width: 0; align-items: center; gap: 8px;`;
-const Avatar = styled.img`width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; object-fit: cover;`;
-const AvatarFallback = styled.span`
-  display: inline-grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 50%; background: ${({ theme }) => theme.colors.raised}; color: ${({ theme }) => theme.colors.muted};
-`;
-const MemberLabel = styled.span`overflow: hidden; text-overflow: ellipsis; white-space: nowrap;`;
-const RoleText = styled.span<{ $leader?: boolean }>`color: ${({ theme, $leader }) => $leader ? theme.colors.primary : theme.colors.muted};`;
-const JoinedDate = styled(Muted)`
-  > span { display: none; }
-
-  @container team-settings (max-width: 1040px) {
-    grid-column: 1 / -1;
-    > span { display: inline; }
-  }
-`;
-const RowActions = styled.div`
-  display: flex; justify-content: flex-start; gap: 8px;
-
-  @container team-settings (max-width: 1040px) {
-    grid-column: 1 / -1;
-    flex-wrap: wrap;
-    &:empty { display: none; }
-  }
-`;
-const TwoColumns = styled.div`
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; width: 100%;
-
-  @container team-settings (max-width: 760px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-`;
-const InviteHeader = styled.div`
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-
-  @container team-settings (max-width: 1040px) {
-    flex-wrap: wrap;
-  }
-`;
-const InviteForm = styled.form`display: flex; flex-direction: column; gap: 12px; width: 100%;`;
-const Hint = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.muted}; white-space: pre-line;
-  ${font('caption')}
-`;
-const InvitationList = styled.ul`display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none;`;
-const InvitationRow = styled.li`
-  display: flex; min-width: 0; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-
-  @container team-settings (max-width: 1040px) {
-    flex-wrap: wrap;
-  }
-`;
-const InvitationCopy = styled.div`
-  display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 8px;
-
-  @container team-settings (max-width: 1040px) {
-    flex: 1 1 calc(100% - 32px);
-  }
-`;
-const InvitationEmail = styled.strong`
-  overflow-wrap: anywhere; color: ${({ theme }) => theme.colors.text};
-  ${font('bodySmall')}
-`;
-const InvitationMeta = styled.span`
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('caption')}
-`;
-const InviteRowActions = styled.div`
-  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-top: 8px;
-
-  @container team-settings (max-width: 1040px) {
-    width: 100%;
-    justify-content: flex-start;
-  }
-`;
-const QuotaRows = styled.div`display: flex; flex-direction: column; gap: 16px;`;
-const QuotaRow = styled.div`display: flex; flex-direction: column; gap: 8px;`;
-const QuotaLabel = styled.div`display: flex; justify-content: space-between; gap: 16px; color: ${({ theme }) => theme.colors.muted}; font-size: 12px;`;
-const Meter = styled.div`height: 8px; overflow: hidden; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.field};`;
-const MeterFill = styled.div<{ $percent: number; $warning: boolean }>`height: 100%; width: ${({ $percent }) => `${$percent}%`}; background: ${({ theme, $warning }) => $warning ? theme.colors.warning : theme.colors.primary};`;
-const QuotaFooter = styled.div`
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-
-  @container team-settings (max-width: 560px) {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-`;
-const RoleCards = styled.div`display: flex; flex-direction: column; gap: 16px;`;
-const RoleCard = styled.div`display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 16px; align-items: start;`;
-const RoleIcon = styled.span`display: inline-flex; justify-content: center; color: ${({ theme }) => theme.colors.muted};`;
-const RoleCopy = styled.div`display: flex; flex-direction: column; gap: 4px;`;
-const RoleLabel = styled.span`color: ${({ theme }) => theme.colors.faint}; font-size: 12px; line-height: 18px;`;
-const RoleDescription = styled.span`color: ${({ theme }) => theme.colors.text}; font-size: 14px; line-height: 22px;`;
-const DangerPanel = styled.section`
-  display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: ${({ theme }) => theme.radii.base}px; background: ${({ theme }) => theme.colors.dangerSoft};
-
-  @container team-settings (max-width: 560px) {
-    display: grid;
-    grid-template-columns: 20px minmax(0, 1fr);
-    align-items: start;
-  }
-`;
-const DangerIcon = styled.span`display: inline-flex; flex: 0 0 20px; color: ${({ theme }) => theme.colors.danger};`;
-const DangerCopy = styled.div`display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 8px;`;
-const DangerTitle = styled.strong`color: ${({ theme }) => theme.colors.danger}; font-size: 14px; line-height: 20px;`;
-const DangerActions = styled.div`
-  display: flex; flex: 0 0 auto; gap: 8px;
-
-  @container team-settings (max-width: 560px) {
-    grid-column: 1 / -1;
-    flex-wrap: wrap;
-  }
-`;
-const InlineError = styled.p`
-  margin: 0; color: ${({ theme }) => theme.colors.danger};
-  ${font('caption')}
-`;
-
-const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps 엔지니어', member: '일반 팀원' };
 
 function formatDate(value: string | null | undefined, display: 'short' | 'full' = 'short') {
   if (typeof value !== 'string') return '날짜 확인 불가';
@@ -248,198 +96,44 @@ function quotaPercent(value: { used: number; limit: number } | undefined) {
   return value && value.limit > 0 ? Math.min(100, Math.max(0, value.used / value.limit * 100)) : 0;
 }
 
-function errorMessage(error: unknown, fallback: string) {
-  if (error instanceof ApiRequestError && error.status === 400 && error.code === 'VALIDATION_FAILED') {
-    return '학교 이메일 주소를 확인해 주세요.';
-  }
-  const code = error instanceof Error ? error.message : '';
-  if (code === 'ALREADY_MEMBER') return '이미 팀원인 계정입니다.';
-  if (code === 'TEAM_NOT_APPROVED') return '거절된 팀은 초대를 보낼 수 없습니다.';
-  if (code === 'ACCESS_DENIED') return '팀 초대 권한이 없습니다.';
-  if (code === 'NETWORK_ERROR') return '네트워크 연결을 확인하고 다시 시도해 주세요.';
-  return fallback;
-}
-
 export interface TeamSettingsPageProps { teamId?: string; }
 
 export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPageProps) {
   const navigate = useNavigate();
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
-  const [team, setTeam] = useState<DemoTeamDetail | null>(null);
-  const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
+  const selectedTeamId = routeTeamId;
   const userName = getSessionUser()?.name ?? '사용자';
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [inviteLoadError, setInviteLoadError] = useState(false);
-  const [email, setEmail] = useState('');
-  const [formError, setFormError] = useState('');
-  const [inviteError, setInviteError] = useState('');
-  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const load = useCallback(async (signal: AbortSignal) =>
+    selectedTeamId ? loadTeamSettings(selectedTeamId, signal) : null, [selectedTeamId]);
+  const [{ value, loading, error }, refresh] = useLoadable(load);
+  const team = value?.team;
+  const invitations = value?.invitations ?? [];
+  const inviteLoadError = value?.inviteLoadError;
+  const findStudent = value?.findStudent;
+  const {
+    email, setEmail, formError, setFormError, inviteError, busyAction, handleInvite,
+    inviteDialog, setInviteDialog, inviteDialogError, changeDialogEmail, confirmDemoInvite,
+    confirmCancel, setConfirmCancel, handleCancel, handleResend,
+  } = useTeamInvitations(selectedTeamId, findStudent, refresh);
   const [successor, setSuccessor] = useState<TeamMember | null>(null);
   const [showDisband, setShowDisband] = useState(false);
   const [showQuotaRequest, setShowQuotaRequest] = useState(false);
-  const [quotaRequestSent, setQuotaRequestSent] = useState(false);
+  const [submittedQuota, setQuotaRequestSent] = useState(false);
+  const quotaRequestSent = submittedQuota || value?.quotaRequestSent;
   const [showLeave, setShowLeave] = useState(false);
   const [memberAction, setMemberAction] = useState<{ member: TeamMember; action: 'grant' | 'revoke' | 'remove' } | null>(null);
   const demoMode = isDemoMode();
-  const [confirmCancel, setConfirmCancel] = useState<TeamInvitation | null>(null);
-  const [findStudent, setFindStudent] = useState<{ find: (email: string) => DemoStudentAccount | undefined } | null>(null);
-  const [inviteDialog, setInviteDialog] = useState<{ email: string; account?: DemoStudentAccount; lookedUpEmail: string } | null>(null);
-  const [inviteDialogError, setInviteDialogError] = useState('');
-  const selectedTeamId = routeTeamId ?? null;
-  const scopeLabel = team ? `${team.name} · ${team.my_role ? roleLabels[team.my_role] : '관리자'}` : '팀 설정';
+  const scopeLabel = team ? `${team.name} · ${team.my_role ? teamRoleName[team.my_role] : '관리자'}` : '팀 설정';
   const scopeOptions = useMemo(() => [
     { id: 'personal', label: '내 Resources', selected: false, onSelect: () => navigate('/') },
-    ...teams.map(item => ({
+    ...(value?.teams ?? []).map(item => ({
       id: item.id,
-      label: `${item.name} · ${roleLabels[item.my_role]}`,
+      label: `${item.name} · ${teamRoleName[item.my_role]}`,
       selected: item.id === selectedTeamId,
       onSelect: () => navigate(`/teams/${encodeURIComponent(item.id)}/settings`),
     })),
-  ], [navigate, selectedTeamId, teams]);
-
-  const load = useCallback(async (signal?: AbortSignal) => {
-    if (!selectedTeamId) { setLoading(false); return; }
-    setLoading(true); setError(false); setInviteLoadError(false);
-    if (isDemoMode()) {
-      const demo = await import('../../../entities/team');
-      const vmRepository = await import('../../../entities/vm');
-      try {
-        // Figma 33-09 로딩, 33-10 오류(?demoError=team-settings)
-        await simulateDemoRequest('team-settings', signal);
-      } catch {
-        if (!signal?.aborted) { setError(true); setTeam(null); setLoading(false); }
-        return;
-      }
-      if (signal?.aborted) return;
-      const detail = demo.getDemoTeam(selectedTeamId);
-      const myTeams = demo.listDemoTeams();
-      if (!detail) { setError(true); setTeam(null); setLoading(false); return; }
-      const vmQuota = vmRepository.getDemoVmQuota(vmRepository.getDemoVmState(), selectedTeamId);
-      const syncedDetail = detail.quota ? { ...detail, quota: { vm: {
-        vcpu: { used: vmQuota.cpu, limit: vmQuota.cpuLimit },
-        ram_gb: { used: vmQuota.memory, limit: vmQuota.memoryLimit },
-        ssd_gb: { used: vmQuota.disk, limit: vmQuota.diskLimit },
-      } } } : detail;
-      setTeam(syncedDetail); setTeams(myTeams);
-      setFindStudent({ find: demo.findDemoStudentAccount });
-      setInvitations(demo.listDemoTeamInvitations(selectedTeamId));
-      setQuotaRequestSent(demo.listDemoTeamQuotaRequests(selectedTeamId).length > 0);
-      setLoading(false);
-      return;
-    }
-    try {
-      const [detail, myTeams] = await Promise.all([getTeam(selectedTeamId, signal), listMyTeams(signal)]);
-      if (signal?.aborted) return;
-      setTeam(detail); setTeams(myTeams);
-      if (detail.permissions.invite_member) {
-        try {
-          setInvitations(await listTeamInvitations(selectedTeamId, signal));
-        } catch {
-          if (signal?.aborted) return;
-          setInviteLoadError(true); setInvitations([]);
-        }
-      } else setInvitations([]);
-    } catch {
-      if (signal?.aborted) return;
-      setError(true); setTeam(null);
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
-  }, [selectedTeamId]);
-
-  const refresh = useRequest(load);
+  ], [navigate, selectedTeamId, value?.teams]);
 
   const canInvite = Boolean(team?.permissions.invite_member && team.status !== 'rejected');
-
-  const handleInvite = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setFormError('학교 이메일을 입력해 주세요.');
-      return;
-    }
-    if (isDemoMode()) {
-      // Figma 33-01/33-02: 보내기 전에 계정을 찾아 확인 대화상자를 띄운다.
-      setFormError(''); setInviteError('');
-      openInviteDialog(trimmed);
-      return;
-    }
-    setBusyAction('invite'); setFormError(''); setInviteError('');
-    try {
-      await inviteTeamMember(selectedTeamId!, trimmed);
-      setEmail('');
-      refresh();
-    } catch (cause) {
-      setInviteError(errorMessage(cause, '초대를 보내지 못했습니다. 잠시 후 다시 시도해 주세요.'));
-    } finally { setBusyAction(null); }
-  };
-
-  function openInviteDialog(target: string) {
-    setInviteDialogError('');
-    setInviteDialog({ email: target, lookedUpEmail: target, account: findStudent?.find(target) });
-  }
-
-  const confirmDemoInvite = async () => {
-    if (!inviteDialog || !selectedTeamId) return;
-    const target = inviteDialog.email.trim();
-    if (!target || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
-      setInviteDialogError('학교 이메일을 입력해 주세요.');
-      return;
-    }
-    // 주소를 고쳤으면 다시 찾는다. 찾지 못한 상태는 주소를 고치기 전까지 보낼 수 없다(버튼 비활성).
-    if (target !== inviteDialog.lookedUpEmail) {
-      openInviteDialog(target);
-      return;
-    }
-    if (!inviteDialog.account) return;
-    setBusyAction('invite');
-    try {
-      const { inviteDemoTeamMember } = await import('../../../entities/team');
-      inviteDemoTeamMember(selectedTeamId, target);
-      setInviteDialog(null);
-      setEmail('');
-      refresh();
-    } catch (cause) {
-      setInviteDialogError(errorMessage(cause, '초대를 보내지 못했습니다. 잠시 후 다시 시도해 주세요.'));
-    } finally { setBusyAction(null); }
-  };
-
-  const handleCancel = async () => {
-    if (!confirmCancel || !selectedTeamId) return;
-    setBusyAction(confirmCancel.id); setInviteError('');
-    try {
-      if (isDemoMode()) {
-        const { cancelDemoTeamInvitation } = await import('../../../entities/team');
-        cancelDemoTeamInvitation(selectedTeamId, confirmCancel.id);
-        setConfirmCancel(null);
-        refresh();
-        return;
-      }
-      await cancelTeamInvitation(selectedTeamId, confirmCancel.id);
-      setConfirmCancel(null);
-      refresh();
-    } catch (cause) {
-      setInviteError(errorMessage(cause, '초대를 취소하지 못했습니다. 목록을 새로고침해 주세요.'));
-    } finally { setBusyAction(null); }
-  };
-
-  const handleResend = async (invitation: TeamInvitation) => {
-    if (!selectedTeamId) return;
-    setBusyAction(invitation.id); setInviteError('');
-    try {
-      if (isDemoMode()) {
-        const { inviteDemoTeamMember } = await import('../../../entities/team');
-        inviteDemoTeamMember(selectedTeamId, invitation.email);
-        refresh();
-        return;
-      }
-      await inviteTeamMember(selectedTeamId, invitation.email);
-      refresh();
-    } catch (cause) {
-      setInviteError(errorMessage(cause, '초대를 다시 보내지 못했습니다.'));
-    } finally { setBusyAction(null); }
-  };
 
   const submitQuotaRequest = async (tier: '소형' | '중형' | '대형', reason: string) => {
     if (!demoMode || !selectedTeamId) return false;
@@ -460,7 +154,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
     const quota = team.quota?.vm;
     const transferCandidate = team.members.find(member => member.role === 'devops') ?? team.members.find(member => member.role !== 'leader');
     const inviteAllowed = canInvite;
-    const inlineMatch = demoMode && email.trim() ? findStudent?.find(email) : undefined;
+    const inlineMatch = demoMode && email.trim() ? findStudent?.(email) : undefined;
     const permissionMessage = team.status === 'rejected'
       ? '거절된 팀은 초대할 수 없습니다.'
       : team.permissions.invite_member ? '팀장만 초대를 보낼 수 있습니다.' : '현재 계정에는 초대 권한이 없습니다.';
@@ -469,7 +163,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
       <Page>
         <Breadcrumb>{team.name} / 팀 설정</Breadcrumb>
         <Heading>
-          <TitleGroup><PageTitle>팀 설정</PageTitle><Subtitle>{team.name} · 내 역할 <RoleName>{team.my_role ? roleLabels[team.my_role] : '관리자'}</RoleName></Subtitle></TitleGroup>
+          <TitleGroup><PageTitle>팀 설정</PageTitle><Subtitle>{team.name} · 내 역할 <RoleName>{team.my_role ? teamRoleName[team.my_role] : '관리자'}</RoleName></Subtitle></TitleGroup>
         </Heading>
 
         {team.status === 'pending' && <Banner title="팀 승인 대기 중" description="승인 전에는 팀 자원을 만들 수 없습니다. 초대 관리와 팀 설정을 계속 이용할 수 있습니다." tone="warning" icon={<Octicon name="clock" size={20} />} />}
@@ -485,16 +179,16 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
                   {!demoMode && (member.profile_image_url ? <Avatar src={member.profile_image_url} alt="" /> : <AvatarFallback aria-hidden="true"><Octicon name="person" size={16} /></AvatarFallback>)}
                   <MemberLabel>{member.name}{isCurrentUserMember(member) ? ' (나)' : ''}</MemberLabel>
                 </MemberIdentity>
-                <RoleText $leader={member.role === 'leader'}>{roleLabels[member.role]}</RoleText>
+                <RoleText $leader={member.role === 'leader'}>{teamRoleName[member.role]}</RoleText>
                 <JoinedDate><span>합류일 · </span>{formatDate(member.joined_at, 'full')}</JoinedDate>
                 <RowActions>
                   {/* Figma 33: 내 팀장 줄에 "팀장 넘기기", 다른 팀원 줄에 DevOps 부여·회수와 제외(휴지통) 아이콘. */}
-                  {demoMode && team.my_role === 'leader' && member.role !== 'leader' && !team.demoDisbandPending && <>
+                  {demoMode && team.my_role === 'leader' && member.role !== 'leader' && !value.disbandPending && <>
                     <Button variant="ghost" icon={<Octicon name={member.role === 'devops' ? 'x' : 'shield'} size={16} />} onClick={() => setMemberAction({ member, action: member.role === 'devops' ? 'revoke' : 'grant' })}>{member.role === 'devops' ? 'DevOps 회수' : 'DevOps 부여'}</Button>
                     <Button variant="ghost" aria-label={`${member.name} 팀에서 제외`} title="팀에서 제외" icon={<Octicon name="trashcan" size={16} />} onClick={() => setMemberAction({ member, action: 'remove' })} />
                   </>}
                   {member.role !== 'leader' && !demoMode && <Button variant="ghost" disabled title="팀원 역할 변경은 아직 연결되지 않았습니다.">역할 변경</Button>}
-                  {member.role === 'leader' && (demoMode && team.my_role === 'leader' && !team.demoDisbandPending && transferCandidate
+                  {member.role === 'leader' && (demoMode && team.my_role === 'leader' && !value.disbandPending && transferCandidate
                     ? <Button variant="ghost" icon={<Octicon name="arrow-right" size={16} />} onClick={() => setSuccessor(transferCandidate)}>팀장 넘기기</Button>
                     : <Muted>팀장</Muted>)}
                 </RowActions>
@@ -525,7 +219,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
                 {invitations.map(invitation => (
                   <InvitationRow key={invitation.id}>
                     <RoleIcon aria-hidden="true"><Octicon name="clock" size={20} /></RoleIcon>
-                    <InvitationCopy><InvitationEmail>{demoMode ? findStudent?.find(invitation.email)?.name ?? invitation.email : invitation.email}</InvitationEmail><InvitationMeta>{demoMode ? `${invitation.email} · ${formatDate(invitation.expires_at)} 만료 · 1번만 사용` : `${formatDate(invitation.expires_at)} 만료 · 보낸 날짜 ${formatDate(invitation.sent_at)}`}</InvitationMeta>
+                    <InvitationCopy><InvitationEmail>{demoMode ? findStudent?.(invitation.email)?.name ?? invitation.email : invitation.email}</InvitationEmail><InvitationMeta>{demoMode ? `${invitation.email} · ${formatDate(invitation.expires_at)} 만료 · 1번만 사용` : `${formatDate(invitation.expires_at)} 만료 · 보낸 날짜 ${formatDate(invitation.sent_at)}`}</InvitationMeta>
                     <InviteRowActions>
                       <Button variant="ghost" icon={<Octicon name="sync" size={16} />} disabled={!inviteAllowed || busyAction === invitation.id} onClick={() => void handleResend(invitation)}>다시 보내기</Button>
                       {confirmCancel?.id === invitation.id ? <><Button variant="danger" disabled={busyAction === invitation.id} onClick={() => void handleCancel()}>{busyAction === invitation.id ? '취소 중…' : '취소 확인'}</Button><Button variant="ghost" onClick={() => setConfirmCancel(null)} disabled={busyAction === invitation.id}>닫기</Button></> : <Button variant="ghost" icon={<Octicon name="x" size={16} />} disabled={!inviteAllowed || busyAction === invitation.id} onClick={() => setConfirmCancel(invitation)}>초대 취소</Button>}
@@ -573,7 +267,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
             ? `관리자가 승인하면 팀 VM ${getDemoDisbandResources(team.id).vms.length}개와 Database·함수·앱이 모두 삭제되고 복구할 수 없습니다. 팀장은 다른 팀원에게 팀장을 넘긴 뒤 탈퇴할 수 있습니다.`
             : '팀 탈퇴와 해체 요청은 아직 연결되지 않았습니다.'}</Muted></DangerCopy>
           <DangerActions><Button variant="ghost" icon={<Octicon name="sign-out" size={16} />} disabled={!demoMode || team.my_role === null || (team.my_role === 'leader' && team.members.length > 1)} title={team.my_role === 'leader' && team.members.length > 1 ? '팀장 권한을 넘긴 뒤 탈퇴할 수 있습니다.' : undefined} onClick={() => setShowLeave(true)}>팀 탈퇴</Button>{demoMode
-            ? <Button variant="danger" icon={<Octicon name="trashcan" size={16} />} disabled={team.my_role !== 'leader'} onClick={() => setShowDisband(true)}>{team.demoDisbandPending ? '요청 취소' : '해체 요청'}</Button>
+            ? <Button variant="danger" icon={<Octicon name="trashcan" size={16} />} disabled={team.my_role !== 'leader'} onClick={() => setShowDisband(true)}>{value.disbandPending ? '요청 취소' : '해체 요청'}</Button>
             : <Button variant="danger" disabled title="팀 해체 요청은 아직 연결되지 않았습니다.">해체 요청</Button>}</DangerActions>
         </DangerPanel>
         {demoMode && successor && <Suspense fallback={null}>
@@ -591,7 +285,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
               <Button variant="secondary" icon={<Octicon name="x" size={16} />} onClick={() => setInviteDialog(null)} disabled={busyAction === 'invite'}>취소</Button>
               <Button icon={<Octicon name="plus" size={16} />} onClick={() => void confirmDemoInvite()} disabled={busyAction === 'invite'}>{busyAction === 'invite' ? '보내는 중…' : '초대 보내기'}</Button>
             </>}>
-            <TextField label="학교 이메일" type="email" value={inviteDialog.email} onChange={event => { const value = event.currentTarget.value; setInviteDialog(current => current && { ...current, email: value }); setInviteDialogError(''); }} />
+            <TextField label="학교 이메일" type="email" value={inviteDialog.email} onChange={event => changeDialogEmail(event.currentTarget.value)} />
             {inviteDialogError && <DialogCopy role="alert">{inviteDialogError}</DialogCopy>}
           </MessageDialog>
           : <MessageDialog title="초대할 계정을 찾지 못했습니다" icon="search"
@@ -601,7 +295,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
                 title={inviteDialog.email.trim() === inviteDialog.lookedUpEmail ? '이메일을 고친 뒤 다시 찾을 수 있습니다.' : undefined}
                 onClick={() => void confirmDemoInvite()}>초대 보내기</Button>
             }>
-            <TextField label="학교 이메일" type="email" value={inviteDialog.email} onChange={event => { const value = event.currentTarget.value; setInviteDialog(current => current && { ...current, email: value }); setInviteDialogError(''); }} />
+            <TextField label="학교 이메일" type="email" value={inviteDialog.email} onChange={event => changeDialogEmail(event.currentTarget.value)} />
             <DialogCopy role="alert">{inviteDialogError || (inviteDialog.email.trim() === inviteDialog.lookedUpEmail ? '일치하는 계정이 없습니다.' : '')}</DialogCopy>
           </MessageDialog>)}
         {demoMode && showQuotaRequest && <TeamQuotaRequestDialog

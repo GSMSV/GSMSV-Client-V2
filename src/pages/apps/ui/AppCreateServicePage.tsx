@@ -1,179 +1,38 @@
-import { useRequest } from '../../../shared/lib';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useAppCreationScope, type DemoAppDrafts, type DemoCreation } from '../model/useAppCreationScope';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
-import styled from 'styled-components';
 import { createPersonalApp, createTeamApp, checkAppSubdomain, useAppServiceDraft, type AppServiceDraft, type AppServiceType } from '../../../features/app/create-app';
 import { getSessionUser } from '../../../entities/session';
-import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamStatus, type TeamSummary } from '../../../entities/team';
 import { ApiRequestError } from '../../../shared/api';
 import { Button, SegmentedControl, SliderField, StepIndicator, TextField } from '../../../shared/ui/controls';
-import { ModalSurface } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { StudentShell } from '../../../widgets/student-shell';
-import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
+import { isDemoMode } from '../../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
-import { font } from '../../../shared/theme';
+import {
+  Page,
+  PageMeta,
+  StepRow,
+  Steps,
+  StepLine,
+  StepActions,
+  Card,
+  CardHeader,
+  QuotaMeta,
+  Hint,
+  ResourceFields,
+  PreviewBlock,
+  DialogBackdrop,
+  Dialog,
+  DialogHeading,
+  DialogIcon,
+  DialogCopy,
+  DialogActions,
+} from './appCreateServiceStyles';
 import { Caption, DialogTitle, PageTitle, SectionTitle } from '../../../shared/ui/typography';
 
-type DemoServiceModules = {
-  team: typeof import('../../../entities/team');
-  profile: typeof import('../../../entities/profile');
-  app: typeof import('../../../entities/app');
-  draft: typeof import('../../../features/app/create-app');
-};
-
 const formatGb = (mb: number) => new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 }).format(mb / 1024);
-const roleLabel: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
-
-const Page = styled.div`
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 760px) { padding: 24px 16px; }
-`;
-
-const PageMeta = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-`;
-
-const StepRow = styled.div`
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-
-  @media (max-width: 760px) { flex-wrap: wrap; }
-`;
-
-const Steps = styled.div`
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-`;
-
-const StepLine = styled.span`
-  width: 36px;
-  height: 1px;
-  flex: 0 0 36px;
-  background: ${({ theme }) => theme.colors.border};
-`;
-
-const StepActions = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  @media (max-width: 480px) { width: 100%; flex-wrap: wrap; justify-content: flex-end; }
-`;
-
-const Card = styled.section`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-`;
-
-const CardHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  @media (max-width: 560px) { flex-wrap: wrap; }
-`;
-
-const QuotaMeta = styled.span`
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-  text-align: right;
-
-  @media (max-width: 560px) { text-align: left; }
-`;
-
-const Hint = styled.p<{ $tone?: 'normal' | 'error' | 'success' }>`
-  margin: 0;
-  color: ${({ theme, $tone }) => $tone === 'error' ? theme.colors.danger : $tone === 'success' ? theme.colors.primary : theme.colors.faint};
-  ${font('caption')}
-`;
-
-const ResourceFields = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-`;
-
-const PreviewBlock = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 12px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.raised};
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('caption')}
-
-  & > span { min-width: 0; overflow-wrap: anywhere; }
-`;
-
-const DialogBackdrop = styled(ModalSurface)`
-  display: grid;
-  place-items: center;
-  padding: 24px;
-`;
-
-const Dialog = styled.section`
-  display: flex;
-  width: min(100%, 480px);
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-  box-shadow: 0 16px 48px #0006;
-`;
-
-const DialogHeading = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
-
-const DialogIcon = styled.span<{ $tone: 'warning' | 'neutral' }>`
-  display: inline-flex;
-  flex: 0 0 24px;
-  align-items: center;
-  justify-content: center;
-  color: ${({ theme, $tone }) => $tone === 'warning' ? theme.colors.warning : theme.colors.primary};
-`;
-
-const DialogCopy = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
-const DialogActions = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-`;
 
 type DialogKind = 'domain-unavailable' | 'memory' | 'quota' | 'team-pending' | null;
 type AvailabilityState = 'idle' | 'loading' | 'available' | 'unavailable' | 'error';
@@ -199,25 +58,35 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
   const user = getSessionUser();
   const demoMode = isDemoMode();
   const sourceDraftKey = teamId ? `gsmsv.app-create-source-draft:team:${teamId}` : 'gsmsv.app-create-source-draft';
-  const [demoModules, setDemoModules] = useState<DemoServiceModules | null>(null);
-  const [source, setSource] = useState<ReturnType<DemoServiceModules['draft']['readDemoAppDraft']> | null>(null);
-  const [demoServiceDraft, setDemoServiceDraft] = useState<ReturnType<DemoServiceModules['draft']['readDemoAppServiceDraft']>>(null);
+  const [source, setSource] = useState<ReturnType<DemoAppDrafts['readDemoAppDraft']> | null>(null);
+  const [demoServiceDraft, setDemoServiceDraft] = useState<ReturnType<DemoAppDrafts['readDemoAppServiceDraft']>>(null);
   const { draft: serviceDraft, update: updateLiveDraft, hasUnsavedInput } = useAppServiceDraft(sourceDraftKey);
   const draft = demoMode ? { ...serviceDraft, ...demoServiceDraft, appName: source?.name ?? '' } : serviceDraft;
-  const owner = demoMode && demoModules ? (teamId ? { type: 'team' as const, id: teamId, name: '' } : demoModules.app.demoPersonalAppOwner) : null;
-  const quota = demoMode && owner && demoModules ? demoModules.app.getDemoAppQuota(owner) : null;
   const listPath = teamId ? `/teams/${encodeURIComponent(teamId)}/apps` : '/apps';
   const sourcePath = `${listPath}/new`;
-  const [demoLoadError, setDemoLoadError] = useState(false);
   const [dialog, setDialog] = useState<DialogKind>(null);
+  const onDemoReady = useCallback(({ modules, currentTeam: current }: DemoCreation) => {
+    const loadedSource = modules.draft.readDemoAppDraft(teamId) ?? null;
+    setSource(loadedSource);
+    setDemoServiceDraft(modules.draft.readDemoAppServiceDraft(teamId) ?? {
+      serviceType: 'web',
+      serviceName: 'web',
+      subdomain: loadedSource?.name.toLowerCase().replace(/[^a-z0-9-]/g, '-') ?? '',
+      memoryMb: 512,
+      cpu: 0.5,
+    });
+    setDialog(current?.status === 'pending' ? 'team-pending' : null);
+    if (!loadedSource && (!teamId || current?.status === 'approved')) navigate(sourcePath, { replace: true });
+  }, [navigate, sourcePath, teamId]);
+  const { currentTeam, teamStatus, scopeOptions, demoModules, demoLoadError, retry } =
+    useAppCreationScope(teamId, 'service', onDemoReady);
+  const owner = demoMode && demoModules ? (teamId ? { type: 'team' as const, id: teamId, name: '' } : demoModules.app.demoPersonalAppOwner) : null;
+  const quota = demoMode && owner && demoModules ? demoModules.app.getDemoAppQuota(owner) : null;
   const dialogId = useId();
   const [availability, setAvailability] = useState<AvailabilityState>('idle');
   const [availabilityError, setAvailabilityError] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<{ message: string; login?: boolean } | null>(null);
-  const [teamStatus, setTeamStatus] = useState<TeamStatus | 'loading' | 'error'>(teamId ? 'loading' : 'approved');
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
-  const [currentTeam, setCurrentTeam] = useState<TeamDetail | null>(null);
   const requestController = useRef<AbortController | null>(null);
   const subdomainInputId = 'app-service-subdomain';
   const subdomainValue = draft.subdomain;
@@ -231,93 +100,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
       ? null : { message: '서비스 입력을 저장하지 못했습니다. 다시 시도해 주세요.' });
   };
 
-  const loadDemo = useCallback((signal: AbortSignal) => {
-    void simulateDemoRequest('apps-create', signal).then(() => Promise.all([
-      import('../../../entities/team'),
-      import('../../../entities/profile'),
-      import('../../../entities/app'),
-      import('../../../features/app/create-app'),
-    ])).then(([team, profile, app, draftModule]) => {
-      if (signal.aborted) return;
-      const modules = { team, profile, app, draft: draftModule };
-      const loadedSource = draftModule.readDemoAppDraft(teamId) ?? null;
-      const current = teamId ? team.getDemoTeam(teamId) : undefined;
-      setDemoModules(modules);
-      setSource(loadedSource);
-      setDemoServiceDraft(draftModule.readDemoAppServiceDraft(teamId) ?? {
-        serviceType: 'web',
-        serviceName: 'web',
-        subdomain: loadedSource?.name.toLowerCase().replace(/[^a-z0-9-]/g, '-') ?? '',
-        memoryMb: 512,
-        cpu: 0.5,
-      });
-      setTeams(team.listDemoTeams());
-      setCurrentTeam(current ?? null);
-      setTeamStatus(current?.status ?? (teamId ? 'error' : 'approved'));
-      setDialog(current?.status === 'pending' ? 'team-pending' : null);
-      if (!loadedSource && (!teamId || current?.status === 'approved')) navigate(sourcePath, { replace: true });
-    }).catch(() => {
-      if (!signal.aborted) setDemoLoadError(true);
-    });
-  }, [navigate, sourcePath, teamId, setDialog]);
-  const reloadDemo = useRequest(loadDemo, demoMode);
-
   useEffect(() => () => requestController.current?.abort(), []);
-
-  useEffect(() => {
-    if (demoMode) return;
-    const controller = new AbortController();
-    void listMyTeams(controller.signal)
-      .then(value => { if (!controller.signal.aborted) setTeams(value); })
-      .catch(() => { if (!controller.signal.aborted) setTeams([]); });
-    return () => controller.abort();
-  }, [demoMode]);
-
-  const loadTeam = useCallback((signal: AbortSignal) => {
-    if (!teamId) {
-      setTeamStatus('approved');
-      setCurrentTeam(null);
-      return;
-    }
-
-    setCurrentTeam(null);
-    setTeamStatus('loading');
-    void getTeam(teamId, signal).then(team => {
-      if (!signal.aborted) {
-        setCurrentTeam(team);
-        setTeamStatus(team.status);
-      }
-    }).catch(() => {
-      if (!signal.aborted) setTeamStatus('error');
-    });
-  }, [teamId]);
-  const reloadTeam = useRequest(loadTeam, !demoMode);
-  const retryDemoLoad = () => {
-    setDemoLoadError(false);
-    reloadDemo();
-  };
-  const retryTeamStatus = () => demoMode ? retryDemoLoad() : reloadTeam();
-
-  const scopeOptions = useMemo(() => {
-    const options = [
-      { id: 'personal', label: '내 Resources', selected: !teamId, onSelect: () => navigate('/apps/new/service') },
-      ...teams.map(team => ({
-        id: team.id,
-        label: `${team.name} · ${roleLabel[team.my_role]}`,
-        selected: team.id === teamId,
-        onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}/apps/new/service`),
-      })),
-    ];
-    if (teamId && !teams.some(team => team.id === teamId)) {
-      options.push({
-        id: teamId,
-        label: currentTeam ? `${currentTeam.name} · ${currentTeam.my_role ? roleLabel[currentTeam.my_role] : '관리자'}` : '팀 Resources',
-        selected: true,
-        onSelect: () => navigate(`/teams/${encodeURIComponent(teamId)}/apps/new/service`),
-      });
-    }
-    return options;
-  }, [currentTeam, navigate, teamId, teams]);
 
   const checkSubdomain = async () => {
     const value = subdomainValue.trim();
@@ -470,7 +253,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
         {teamId && teamStatus !== 'approved' && teamStatus !== 'loading' && <PreviewBlock role={teamStatus === 'error' ? 'alert' : 'note'}>
           <Octicon name={teamStatus === 'error' ? 'alert' : 'info'} size={16} aria-hidden="true" />
           <span>{teamStatus === 'error' ? '팀 승인 상태를 확인하지 못해 앱을 만들 수 없습니다. 다시 시도해 주세요.' : '팀이 승인되면 앱을 만들 수 있어요'}</span>
-          {teamStatus === 'error' && <Button variant="ghost" onClick={retryTeamStatus}>다시 시도</Button>}
+          {teamStatus === 'error' && <Button variant="ghost" onClick={retry}>다시 시도</Button>}
         </PreviewBlock>}
 
         {createError && <PreviewBlock role="alert">
@@ -485,7 +268,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
         </PreviewBlock>}
 
         {demoMode && (demoLoadError || !demoModules) ? (
-          <DemoCreateFormState step="service" onRetry={demoLoadError ? retryDemoLoad : undefined} />
+          <DemoCreateFormState step="service" onRetry={demoLoadError ? retry : undefined} />
         ) : <>
           <Card>
             <SectionTitle>서비스</SectionTitle>

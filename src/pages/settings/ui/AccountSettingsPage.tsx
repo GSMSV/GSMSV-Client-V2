@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import type { Loadable } from '../../../shared/lib';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useSettingsBlocker } from '../model/useSettingsBlocker';
 import styled from 'styled-components';
 import { clearSessionUser, getSessionUser } from '../../../entities/session';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../../entities/team';
+import { useWorkspaceTeams, teamRoleLabel, type TeamSummary } from '../../../entities/team';
 import { logout } from '../../../features/auth/logout';
 import { NotificationSettingsPanel } from './NotificationSettingsPanel';
 import { Button } from '../../../shared/ui/controls';
@@ -146,20 +147,13 @@ const FeatureActions = styled(ActionRow)`
   align-items: flex-end;
 `;
 
-const teamRoleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
-
-type TeamsState =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; teams: TeamSummary[] };
-
-function TeamMemberships({ state }: { state: TeamsState }) {
-  if (state.status === 'loading') return '소속 팀을 불러오는 중입니다.';
-  if (state.status === 'error') return '소속 팀을 불러오지 못했습니다.';
-  if (state.teams.length === 0) return '소속된 팀이 없습니다.';
+function TeamMemberships({ state }: { state: Loadable<TeamSummary[]> }) {
+  if (state.loading) return '소속 팀을 불러오는 중입니다.';
+  if (state.error || !state.value) return '소속 팀을 불러오지 못했습니다.';
+  if (state.value.length === 0) return '소속된 팀이 없습니다.';
   return (
     <TeamList>
-      {state.teams.map(team => <li key={team.id}>{team.name} · {teamRoleLabels[team.my_role]}</li>)}
+      {state.value.map(team => <li key={team.id}>{team.name} · {teamRoleLabel[team.my_role]}</li>)}
     </TeamList>
   );
 }
@@ -167,34 +161,24 @@ function TeamMemberships({ state }: { state: TeamsState }) {
 function ProductionAccountSettingsPage() {
   const navigate = useNavigate();
   const user = getSessionUser();
-  const [teamsState, setTeamsState] = useState<TeamsState>({ status: 'loading' });
+  const [teamsState] = useWorkspaceTeams();
   const [logoutState, setLogoutState] = useState<'idle' | 'pending' | 'error'>('idle');
   const [notificationUnsaved, setNotificationUnsaved] = useState(false);
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
   const userName = user?.name ?? '사용자';
   const roleLabel = user ? (user.role === 'admin' ? '관리자' : '일반 사용자') : '역할 확인 불가';
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void listMyTeams(controller.signal).then(teams => {
-      if (!controller.signal.aborted) setTeamsState({ status: 'ready', teams });
-    }).catch(() => {
-      if (!controller.signal.aborted) setTeamsState({ status: 'error' });
-    });
-    return () => controller.abort();
-  }, []);
-
   const blocker = useSettingsBlocker({ unsaved: notificationUnsaved, logoutPending: logoutState === 'pending' });
 
   const scopeOptions = useMemo(() => [
     { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
-    ...(teamsState.status === 'ready' ? teamsState.teams : []).map(team => ({
+    ...(teamsState.value ?? []).map(team => ({
       id: team.id,
-      label: `${team.name} · ${teamRoleLabels[team.my_role]}`,
+      label: `${team.name} · ${teamRoleLabel[team.my_role]}`,
       selected: false,
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
-  ], [navigate, teamsState]);
+  ], [navigate, teamsState.value]);
 
   const handleLogout = async () => {
     if (logoutState === 'pending') return;

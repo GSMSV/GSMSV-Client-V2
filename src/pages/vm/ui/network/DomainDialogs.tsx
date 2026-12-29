@@ -1,8 +1,9 @@
+import type { Loadable } from '../../../../shared/lib';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { Domain } from '../../../../entities/vm';
 import { Button } from '../../../../shared/ui/controls';
 import { Octicon } from '../../../../shared/ui/icons';
-import type { ConfirmTarget, DomainFormState, DomainList, Loadable } from '../../model/network/networkModel';
+import type { ConfirmTarget, DomainFormState, DomainList } from '../../model/network/networkModel';
 import { DialogActions, DialogCopy, FieldGroup, FieldHint, Form, InlineError, Input } from './styles';
 
 type DomainAddDialogBodyProps = {

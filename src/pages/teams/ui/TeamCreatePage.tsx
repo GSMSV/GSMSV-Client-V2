@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { DemoPagePlaceholder, useDemoPageLoad } from '../../../widgets/student-shell';
+import { useMemo, useState, type FormEvent } from 'react';
+import { useScopeTeams, DemoPagePlaceholder, useDemoPageLoad } from '../../../widgets/student-shell';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { createTeam } from '../../../features/team/create-team';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../../entities/team';
+import { teamRoleLabel } from '../../../entities/team';
 import { ApiRequestError } from '../../../shared/api';
 import { isDemoMode } from '../../../shared/demo';
 import { Button, TextField } from '../../../shared/ui/controls';
@@ -198,36 +198,18 @@ export default function TeamCreatePage() {
   const navigate = useNavigate();
   const user = getSessionUser();
   const pageLoad = useDemoPageLoad('team-create');
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
+  const teams = useScopeTeams();
   const [name, setName] = useState('');
   const [purpose, setPurpose] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (isDemoMode()) {
-      let cancelled = false;
-      void import('../../../entities/team').then(({ listDemoTeams }) => {
-        if (!cancelled) setTeams(listDemoTeams());
-      });
-      return () => { cancelled = true; };
-    }
-    const controller = new AbortController();
-    void listMyTeams(controller.signal).then(value => {
-      if (!controller.signal.aborted) setTeams(value);
-    }).catch(() => {
-      if (!controller.signal.aborted) setTeams([]);
-    });
-    return () => controller.abort();
-  }, []);
-
   const scopeOptions = useMemo(() => {
-    const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
     return [
       { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
       ...teams.map(team => ({
         id: team.id,
-        label: `${team.name} · ${roleLabels[team.my_role]}`,
+        label: `${team.name} · ${teamRoleLabel[team.my_role]}`,
         selected: false,
         onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
       })),

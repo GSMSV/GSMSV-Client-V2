@@ -1,5 +1,5 @@
 import { getSessionUser, type SessionUser } from '../../../entities/session';
-import type { TeamDetail, TeamMember, TeamQuota, TeamQuotaUsage, TeamRole } from '../../../entities/team';
+import type { TeamDetail, TeamMember, TeamQuota, TeamQuotaUsage } from '../../../entities/team';
 
 export type TeamVmQuota = TeamQuota['vm'];
 
@@ -32,15 +32,6 @@ export function formatMonthDay(value: string) {
   if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' }).format(date);
 }
-
-export interface Loadable<T> { value: T | null; loading: boolean; error: boolean; }
-export const initialLoadable = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
-
-export const roleLabel: Record<TeamRole, string> = {
-  leader: '팀장',
-  devops: 'DevOps 엔지니어',
-  member: '일반 팀원',
-};
 
 export function quotaState(quota: TeamQuotaUsage | undefined) {
   if (!quota) return { value: '—', percent: 0, tone: 'primary' as const, unavailable: true };

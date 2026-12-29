@@ -1,198 +1,35 @@
-import { useRequest } from '../../../shared/lib';
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useAppCreationScope, type DemoAppDrafts, type DemoCreation } from '../model/useAppCreationScope';
+import { useCallback, useId, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import styled from 'styled-components';
 import { useAppSourceDraft, type AppSourceType } from '../../../features/app/create-app';
-import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamSummary } from '../../../entities/team';
 import { getSessionUser } from '../../../entities/session';
 import { Button, Combobox, SelectField, StepIndicator, TextField } from '../../../shared/ui/controls';
-import { ModalSurface } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { StudentShell } from '../../../widgets/student-shell';
-import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
+import { isDemoMode } from '../../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
-import { font } from '../../../shared/theme';
+import {
+  Page,
+  Heading,
+  StepRow,
+  Steps,
+  StepLine,
+  Segmented,
+  Segment,
+  Card,
+  AccountRow,
+  AccountText,
+  Caption,
+  Body,
+  IconSlot,
+  FieldGrid,
+  DialogBackdrop,
+  Dialog,
+  DialogCopy,
+  DialogActions,
+  SourceUnavailable,
+} from './appCreateSourceStyles';
 import { Breadcrumb, DialogTitle, SectionTitle } from '../../../shared/ui/typography';
-
-type DemoCreateModules = {
-  profile: typeof import('../../../entities/profile');
-  team: typeof import('../../../entities/team');
-  app: typeof import('../../../entities/app');
-  draft: typeof import('../../../features/app/create-app');
-};
-
-const roleLabel: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
-
-const Page = styled.div`
-  display: flex;
-  width: 100%;
-  max-width: 1224px;
-  flex-direction: column;
-  gap: 24px;
-  padding: 40px;
-
-  @media (max-width: 760px) { padding: 24px 16px; }
-`;
-
-const Heading = styled.h1`
-  width: 100%;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('h1')}
-`;
-
-const StepRow = styled.div`
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-
-  @media (max-width: 760px) { flex-wrap: wrap; }
-`;
-
-const Steps = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
-
-const StepLine = styled.span`
-  width: 36px;
-  height: 1px;
-  background: ${({ theme }) => theme.colors.border};
-`;
-
-const Segmented = styled.fieldset`
-  display: flex;
-  width: 100%;
-  height: 42px;
-  gap: 4px;
-  padding: 4px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.field};
-`;
-
-const Segment = styled.button<{ $selected: boolean }>`
-  display: inline-flex;
-  min-height: ${({ theme }) => theme.size.control - 8}px;
-  min-width: 0;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  border: 0;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  color: ${({ theme, $selected }) => $selected ? theme.colors.primary : theme.colors.muted};
-  background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : 'transparent'};
-  font-family: ${({ theme }) => theme.typography.button.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.button.size}px;
-  font-weight: ${({ theme }) => theme.typography.button.weight};
-  line-height: ${({ theme }) => theme.typography.button.lineHeight}px;
-  cursor: pointer;
-
-  &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 1px; }
-`;
-
-const Card = styled.section`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-`;
-
-const AccountRow = styled.div`
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 16px;
-
-  @media (max-width: 460px) { flex-wrap: wrap; }
-`;
-
-const AccountText = styled.div`
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 4px;
-`;
-
-const Caption = styled.span`
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('label')}
-`;
-
-const Body = styled.span`
-  color: ${({ theme }) => theme.colors.text};
-  ${font('bodySmall')}
-`;
-
-const IconSlot = styled.span`
-  display: inline-flex;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  align-items: center;
-  justify-content: center;
-  color: ${({ theme }) => theme.colors.muted};
-`;
-
-const FieldGrid = styled.div<{ $stacked: boolean }>`
-  display: grid;
-  grid-template-columns: ${({ $stacked }) => $stacked ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))'};
-  gap: 16px;
-
-  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
-`;
-
-const DialogBackdrop = styled(ModalSurface)`
-  display: grid;
-  place-items: center;
-  padding: 24px;
-`;
-
-const Dialog = styled.section`
-  display: flex;
-  width: min(100%, 480px);
-  flex-direction: column;
-  gap: 16px;
-  padding: 32px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-  box-shadow: 0 16px 48px #0005;
-`;
-
-const DialogCopy = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
-const DialogActions = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-`;
-
-const SourceUnavailable = styled.div`
-  display: flex;
-  min-height: 72px;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.raised};
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
 
 type DialogKind = 'unsupported-source' | 'github-disconnected' | 'repository-inaccessible' | 'quota' | null;
 
@@ -202,11 +39,13 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
   const demoMode = isDemoMode();
   const location = useLocation();
   const { draft, update, hasUnsavedInput } = useAppSourceDraft();
-  const [demoLoadError, setDemoLoadError] = useState(false);
   const [dialog, setDialog] = useState<DialogKind>(null);
   const dialogId = useId();
-  const [demoModules, setDemoModules] = useState<DemoCreateModules | null>(null);
-  const [demoDraft, setDemoDraft] = useState<ReturnType<DemoCreateModules['draft']['readDemoAppDraft']> | null>(null);
+  const [demoDraft, setDemoDraft] = useState<ReturnType<DemoAppDrafts['readDemoAppDraft']> | null>(null);
+  const onDemoReady = useCallback(({ modules }: DemoCreation) => {
+    setDemoDraft(modules.draft.readDemoAppDraft(teamId) ?? modules.draft.getDefaultDemoAppSourceDraft());
+  }, [teamId]);
+  const { currentTeam, scopeOptions, demoModules, demoLoadError, retry } = useAppCreationScope(teamId, 'source', onDemoReady);
   const github = demoMode ? demoModules?.profile.getDemoProfile()?.github : null;
   const form = demoDraft ?? draft;
   const setField = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
@@ -216,81 +55,15 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
   const installRepository = () => {
     if (github && demoModules?.draft.installDemoRepository(form.repository)) setDialog(null);
   };
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
-  const [currentTeam, setCurrentTeam] = useState<TeamDetail | null>(null);
   const [archiveError, setArchiveError] = useState('');
   const [saveError, setSaveError] = useState('');
   const demoReady = Boolean(demoModules && demoDraft);
 
-  const loadDemo = useCallback((signal: AbortSignal) => {
-    void simulateDemoRequest('apps-create', signal).then(() => Promise.all([
-      import('../../../entities/profile'),
-      import('../../../entities/team'),
-      import('../../../entities/app'),
-      import('../../../features/app/create-app'),
-    ])).then(([profile, team, app, draftModule]) => {
-      if (signal.aborted) return;
-      const modules = { profile, team, app, draft: draftModule };
-      setDemoModules(modules);
-      setDemoDraft(draftModule.readDemoAppDraft(teamId) ?? draftModule.getDefaultDemoAppSourceDraft());
-      setTeams(team.listDemoTeams());
-      setCurrentTeam(teamId ? team.getDemoTeam(teamId) ?? null : null);
-    }).catch(() => {
-      if (!signal.aborted) setDemoLoadError(true);
-    });
-  }, [teamId]);
-  const reloadDemo = useRequest(loadDemo, demoMode);
-
-  useEffect(() => {
-    if (demoMode) return;
-    const controller = new AbortController();
-    void listMyTeams(controller.signal)
-      .then(value => { if (!controller.signal.aborted) setTeams(value); })
-      .catch(() => { if (!controller.signal.aborted) setTeams([]); });
-    return () => controller.abort();
-  }, [demoMode]);
-
-  const loadTeam = useCallback((signal: AbortSignal) => {
-    if (!teamId) {
-      setCurrentTeam(null);
-      return;
-    }
-    setCurrentTeam(null);
-    void getTeam(teamId, signal)
-      .then(value => { if (!signal.aborted) setCurrentTeam(value); })
-      .catch(() => { if (!signal.aborted) setCurrentTeam(null); });
-  }, [teamId]);
-  useRequest(loadTeam, !demoMode);
-  const retryDemoLoad = () => {
-    setDemoLoadError(false);
-    reloadDemo();
-  };
   const sourceTypeLabels: Record<AppSourceType, string> = {
     github: 'GitHub 저장소',
     container: '컨테이너 이미지',
     archive: '압축 파일',
   };
-
-  const scopeOptions = useMemo(() => {
-    const options = [
-      { id: 'personal', label: '내 Resources', selected: !teamId, onSelect: () => navigate('/apps/new') },
-      ...teams.map(team => ({
-        id: team.id,
-        label: `${team.name} · ${roleLabel[team.my_role]}`,
-        selected: team.id === teamId,
-        onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}/apps/new`),
-      })),
-    ];
-    if (teamId && !teams.some(team => team.id === teamId)) {
-      options.push({
-        id: teamId,
-        label: currentTeam ? `${currentTeam.name} · ${currentTeam.my_role ? roleLabel[currentTeam.my_role] : '관리자'}` : '팀 Resources',
-        selected: true,
-        onSelect: () => navigate(`/teams/${encodeURIComponent(teamId)}/apps/new`),
-      });
-    }
-    return options;
-  }, [currentTeam, navigate, teamId, teams]);
 
   const handleContinue = () => {
     if (!demoMode && form.sourceType !== 'github') return;
@@ -343,7 +116,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
         {saveError && <SourceUnavailable role="alert"><Octicon name="alert" size={18} />{saveError}</SourceUnavailable>}
 
         {demoMode && (demoLoadError || !demoReady) ? (
-          <DemoCreateFormState step="source" onRetry={demoLoadError ? retryDemoLoad : undefined} />
+          <DemoCreateFormState step="source" onRetry={demoLoadError ? retry : undefined} />
         ) : <>
           <Card>
             <SectionTitle>소스</SectionTitle>

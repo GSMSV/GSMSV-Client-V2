@@ -1,11 +1,11 @@
-import { useRequest } from '../../../shared/lib';
+import { loadInto, initialLoadable, type Loadable, useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { listPersonalApps, type AppSummary } from '../../../entities/app';
 import { listDatabases, type DatabaseSummary } from '../../../entities/database';
 import { getMyQuota, type MyQuota } from '../../../entities/quota';
 import { getSessionUser } from '../../../entities/session';
-import { listMyTeams, type TeamSummary } from '../../../entities/team';
+import { teamRoleName, useWorkspaceTeams } from '../../../entities/team';
 import type { DemoHomeState, DemoVmCreateFailure } from '../../../entities/home';
 import type { DemoVm } from '../../../entities/vm';
 import { DemoVmExtensionDialog, useDemoVmExtension } from '../../../features/vm-extension';
@@ -18,14 +18,11 @@ import { Breadcrumb, PageTitle } from '../../../shared/ui/typography';
 // 스타일 모듈은 위 공용 모듈 뒤에 불러와야 styled-components 주입 순서가 분리 전과 같다.
 import { Heading, Notice, Page, Sections } from './styles';
 import {
-  initialLoadable,
   isGraduationNoticeDue,
-  teamRoleLabel,
   withPersonalVmQuota,
   type CancelDialogState,
   type DemoLoadState,
   type GraduationNotice,
-  type Loadable,
 } from '../model/homeModel';
 import { AppsSection } from './AppsSection';
 import { DatabaseSection } from './DatabaseSection';
@@ -54,9 +51,7 @@ export default function PersonalResourcesPage() {
   const [databases, setDatabases] = useState<Loadable<DatabaseSummary[]>>(initialLoadable);
   const [databaseFunctions, setDatabaseFunctions] = useState<Record<string, string[]>>({});
   const [quota, setQuota] = useState<Loadable<MyQuota>>(initialLoadable);
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
-  const [teamsLoading, setTeamsLoading] = useState(true);
-  const [teamsError, setTeamsError] = useState(false);
+  const [teams, reloadTeams] = useWorkspaceTeams();
   const [demoLoad, setDemoLoad] = useState<DemoLoadState>('loading');
   const [firstVisitGuess, setFirstVisitGuess] = useState(false);
   const [graduationNotice, setGraduationNotice] = useState<GraduationNotice | null>(null);
@@ -136,15 +131,11 @@ export default function PersonalResourcesPage() {
       setDemoLoad('ready');
       return;
     }
-    const jobs = [
-      listPersonalApps({ signal }).then(value => { if (!signal.aborted) setApps({ value, loading: false, error: false }); }).catch(() => { if (!signal.aborted) setApps({ value: null, loading: false, error: true }); }),
-      listDatabases({ owner: 'me', signal }).then(value => { if (!signal.aborted) setDatabases({ value, loading: false, error: false }); }).catch(() => { if (!signal.aborted) setDatabases({ value: null, loading: false, error: true }); }),
-      getMyQuota(signal).then(value => { if (!signal.aborted) setQuota({ value, loading: false, error: false }); }).catch(() => { if (!signal.aborted) setQuota({ value: null, loading: false, error: true }); }),
-    ];
-    setApps(current => ({ ...current, loading: true, error: false }));
-    setDatabases(current => ({ ...current, loading: true, error: false }));
-    setQuota(current => ({ ...current, loading: true, error: false }));
-    await Promise.all(jobs);
+    await Promise.all([
+      loadInto(signal, () => listPersonalApps({ signal }), setApps),
+      loadInto(signal, () => listDatabases({ owner: 'me', signal }), setDatabases),
+      loadInto(signal, getMyQuota, setQuota),
+    ]);
   }, [demoMode]);
 
   const retry = useRequest(load);
@@ -159,34 +150,6 @@ export default function PersonalResourcesPage() {
     };
   }, [retry, demoMode]);
 
-  const loadTeams = useCallback((signal: AbortSignal) => {
-    if (demoMode) {
-      void import('../../../entities/team').then(repository => {
-        if (signal.aborted) return;
-        setTeams(repository.listDemoTeams());
-        setTeamsError(false);
-        setTeamsLoading(false);
-      });
-      return;
-    }
-    setTeamsLoading(true);
-    void listMyTeams(signal)
-      .then(value => {
-        if (signal.aborted) return;
-        setTeams(value);
-        setTeamsError(false);
-      })
-      .catch(() => {
-        if (signal.aborted) return;
-        setTeams([]);
-        setTeamsError(true);
-      })
-      .finally(() => {
-        if (!signal.aborted) setTeamsLoading(false);
-      });
-  }, [demoMode]);
-  const reloadTeams = useRequest(loadTeams);
-
   const scopeOptions = useMemo(() => [
     {
       id: 'personal',
@@ -194,13 +157,13 @@ export default function PersonalResourcesPage() {
       selected: true,
       onSelect: () => navigate('/'),
     },
-    ...teams.map(team => ({
+    ...(teams.value ?? []).map(team => ({
       id: team.id,
-      label: `${team.name} · ${teamRoleLabel[team.my_role]}`,
+      label: `${team.name} · ${teamRoleName[team.my_role]}`,
       selected: false,
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
-  ], [navigate, teams]);
+  ], [navigate, teams.value]);
 
   const personalVmQuota = quota.value?.vm;
   const personalVmCreateReason = !personalVmQuota
@@ -323,13 +286,13 @@ export default function PersonalResourcesPage() {
           <span>Serverless 함수 목록은 아직 제공되지 않습니다.</span>
           <Button variant="ghost" onClick={retry}>할당량·앱·DB 새로고침</Button>
         </Notice>}
-        {teamsError && <div role="alert">
+        {teams.error && <div role="alert">
           <Banner
             title="팀 목록을 불러오지 못했습니다"
             description="팀이 없는 상태와 구분할 수 있도록 팀 범위는 표시하지 않습니다. 개인 Resources는 계속 이용할 수 있습니다."
             tone="danger"
             icon={<Octicon name="alert" size={20} />}
-            action={<Button variant="secondary" disabled={teamsLoading} onClick={reloadTeams}>{teamsLoading ? '불러오는 중…' : '팀 다시 불러오기'}</Button>}
+            action={<Button variant="secondary" disabled={teams.loading} onClick={reloadTeams}>{teams.loading ? '불러오는 중…' : '팀 다시 불러오기'}</Button>}
           />
         </div>}
 

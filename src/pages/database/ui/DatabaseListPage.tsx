@@ -1,11 +1,12 @@
-import { useRequest } from '../../../shared/lib';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useDatabaseOwner, useDatabaseScope } from '../model/useDatabaseScope';
+import { useLoadable } from '../../../shared/lib';
+import { useCallback, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { listDatabases, type DatabaseStatus, type DatabaseSummary } from '../../../entities/database';
-import { getMyDatabaseQuota, type DatabaseQuota } from '../../../entities/quota';
+import { getMyDatabaseQuota } from '../../../entities/quota';
 import { getSessionUser } from '../../../entities/session';
-import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamSummary } from '../../../entities/team';
+import { getWorkspaceTeam } from '../../../entities/team';
 import { consumeDemoFailure, DEMO_DATABASE_STATE_CHANGE_EVENT, isDemoMode, waitForDemoLatency } from '../../../shared/demo';
 import { Button } from '../../../shared/ui/controls';
 import { UsageCard } from '../../../shared/ui/data-display';
@@ -154,22 +155,12 @@ const BannerDescription = styled.span`
   display: block;
 `;
 
-interface Loadable<T> {
-  value: T | null;
-  loading: boolean;
-  error: boolean;
-}
-
 const DatabaseActions = styled.div`
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
   gap: 8px;
 `;
-
-const initialLoadable = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
-
-const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }).format(value);
@@ -218,68 +209,40 @@ function DatabaseResourceCard({ database, demoMode, onOpen }: { database: Databa
 
 export default function DatabaseListPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const owner = searchParams.get('owner') ?? 'me';
-  const isTeamScope = owner !== 'me';
-  const teamId = (owner.startsWith('team-') || owner === 'demo-team') ? owner : undefined;
+  const { owner, teamId, isTeamScope } = useDatabaseOwner();
   const user = getSessionUser();
   const demoMode = isDemoMode();
-  const [databases, setDatabases] = useState<Loadable<DatabaseSummary[]>>(initialLoadable);
-  const [quota, setQuota] = useState<Loadable<DatabaseQuota>>(initialLoadable);
-  const [teams, setTeams] = useState<Loadable<TeamSummary[]>>(initialLoadable);
-  const [currentTeam, setCurrentTeam] = useState<Loadable<TeamDetail>>(initialLoadable);
   // ?demoError=database-list: 목록과 사용량 카드가 함께 실패하는 42-02 상태를 만든다.
   const demoListFailedRef = useRef(false);
 
   const openDatabase = (database: DatabaseSummary) => navigate(`/databases/${encodeURIComponent(database.grn)}`);
 
   const loadList = useCallback(async (signal: AbortSignal) => {
-    setDatabases(current => ({ ...current, loading: true, error: false }));
-    try {
-      if (demoMode) {
-        await waitForDemoLatency(signal);
-        if (signal.aborted) return;
-        if (consumeDemoFailure('database-list')) {
-          demoListFailedRef.current = owner === 'me';
-          setDatabases({ value: null, loading: false, error: true });
-          return;
-        }
-        const { listDemoDatabases } = await import('../../../entities/database');
-        const items = listDemoDatabases(owner);
-        if (!signal.aborted) setDatabases({ value: items, loading: false, error: false });
-        return;
-      }
-      const items = await listDatabases({ owner, signal });
-      if (!signal.aborted) setDatabases({ value: items, loading: false, error: false });
-    } catch {
-      if (!signal.aborted) setDatabases({ value: null, loading: false, error: true });
+    if (!demoMode) return listDatabases({ owner, signal });
+    await waitForDemoLatency(signal);
+    signal.throwIfAborted();
+    if (consumeDemoFailure('database-list')) {
+      demoListFailedRef.current = owner === 'me';
+      throw new Error('DEMO_DATABASE_LIST_FAILED');
     }
+    const { listDemoDatabases } = await import('../../../entities/database');
+    return listDemoDatabases(owner);
   }, [demoMode, owner]);
 
   const loadQuota = useCallback(async (signal: AbortSignal) => {
-    setQuota(current => ({ ...current, loading: true, error: false }));
-    try {
-      if (demoMode) {
-        await waitForDemoLatency(signal);
-        if (signal.aborted) return;
-        if (demoListFailedRef.current) {
-          demoListFailedRef.current = false;
-          setQuota({ value: null, loading: false, error: true });
-          return;
-        }
-        const { getDemoDatabaseQuota } = await import('../../../entities/database');
-        if (!signal.aborted) setQuota({ value: getDemoDatabaseQuota(), loading: false, error: false });
-        return;
-      }
-      const value = await getMyDatabaseQuota(signal);
-      if (!signal.aborted) setQuota({ value, loading: false, error: false });
-    } catch {
-      if (!signal.aborted) setQuota({ value: null, loading: false, error: true });
+    if (!demoMode) return getMyDatabaseQuota(signal);
+    await waitForDemoLatency(signal);
+    signal.throwIfAborted();
+    if (demoListFailedRef.current) {
+      demoListFailedRef.current = false;
+      throw new Error('DEMO_DATABASE_LIST_FAILED');
     }
+    const { getDemoDatabaseQuota } = await import('../../../entities/database');
+    return getDemoDatabaseQuota();
   }, [demoMode]);
 
-  const reloadData = useRequest(loadList);
-  const reloadQuota = useRequest(loadQuota, !isTeamScope);
+  const [databases, reloadData] = useLoadable(loadList);
+  const [quota, reloadQuota] = useLoadable(loadQuota, !isTeamScope);
 
   useEffect(() => {
     if (!demoMode) return;
@@ -291,72 +254,11 @@ export default function DatabaseListPage() {
     return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
   }, [demoMode, reloadData, reloadQuota]);
 
-  const loadTeams = useCallback((signal: AbortSignal) => {
-    if (demoMode) {
-      void import('../../../entities/team').then(({ listDemoTeams }) => {
-        if (!signal.aborted) setTeams({ value: listDemoTeams(), loading: false, error: false });
-      }).catch(() => {
-        if (!signal.aborted) setTeams({ value: null, loading: false, error: true });
-      });
-      return;
-    }
-    setTeams(current => ({ ...current, loading: true, error: false }));
-    void listMyTeams(signal).then(value => {
-      if (!signal.aborted) setTeams({ value, loading: false, error: false });
-    }).catch(() => {
-      if (!signal.aborted) setTeams({ value: null, loading: false, error: true });
-    });
-  }, [demoMode]);
-  const reloadTeams = useRequest(loadTeams);
-
-  const loadCurrentTeam = useCallback((signal: AbortSignal) => {
-    if (demoMode && teamId) {
-      void import('../../../entities/team').then(({ getDemoTeam }) => {
-        if (signal.aborted) return;
-        const value = getDemoTeam(teamId);
-        setCurrentTeam(value ? { value, loading: false, error: false } : { value: null, loading: false, error: true });
-      }).catch(() => {
-        if (!signal.aborted) setCurrentTeam({ value: null, loading: false, error: true });
-      });
-      return;
-    }
-    if (!teamId) {
-      setCurrentTeam({ value: null, loading: false, error: false });
-      return;
-    }
-    setCurrentTeam(current => ({ ...current, loading: true, error: false }));
-    void getTeam(teamId, signal).then(value => {
-      if (!signal.aborted) setCurrentTeam({ value, loading: false, error: false });
-    }).catch(() => {
-      if (!signal.aborted) setCurrentTeam({ value: null, loading: false, error: true });
-    });
-  }, [demoMode, teamId]);
-  useRequest(loadCurrentTeam);
-
-  const scopeOptions = useMemo(() => {
-    const listedTeams = (teams.value ?? []).map(team => ({
-      id: team.id,
-      label: `${team.name} · ${roleLabels[team.my_role]}`,
-      selected: team.id === teamId,
-      onSelect: () => navigate(`/databases?owner=${encodeURIComponent(team.id)}`),
-    }));
-    if (currentTeam.value && !listedTeams.some(team => team.id === currentTeam.value?.id)) {
-      listedTeams.push({
-        id: currentTeam.value.id,
-        label: `${currentTeam.value.name} · ${currentTeam.value.my_role ? roleLabels[currentTeam.value.my_role] : '관리자'}`,
-        selected: true,
-        onSelect: () => navigate(`/databases?owner=${encodeURIComponent(currentTeam.value!.id)}`),
-      });
-    }
-    return [
-      { id: 'personal', label: '내 Resources', selected: !isTeamScope, onSelect: () => navigate('/databases') },
-      ...listedTeams,
-    ];
-  }, [teams.value, currentTeam.value, isTeamScope, navigate, teamId]);
-  const currentTeamName = currentTeam.value?.name ?? teams.value?.find(team => team.id === teamId)?.name;
-  const scopeLabel = currentTeam.value
-    ? `${currentTeam.value.name} · ${currentTeam.value.my_role ? roleLabels[currentTeam.value.my_role] : '관리자'}`
-    : isTeamScope ? '팀 Resources' : '내 Resources';
+  const loadCurrentTeam = useCallback(async (signal: AbortSignal) =>
+    teamId ? getWorkspaceTeam(teamId, signal) : null, [teamId]);
+  const [currentTeam] = useLoadable(loadCurrentTeam);
+  const { scopeOptions, scopeLabel, currentTeamName, teamsError, reloadTeams } =
+    useDatabaseScope('/databases', owner, currentTeam.value);
 
   const count = isTeamScope ? undefined : quota.value?.db.count;
   const storage = isTeamScope ? undefined : quota.value?.db.shared_storage_gb;
@@ -434,7 +336,7 @@ export default function DatabaseListPage() {
 
         <Section>
           <SectionTitle>{isTeamScope ? `${currentTeamName ?? '팀'} Database` : '내 Database'}</SectionTitle>
-          {teams.error && <ScopeError role="alert">팀 범위를 불러오지 못했습니다.<Button variant="ghost" onClick={reloadTeams}>다시 시도</Button></ScopeError>}
+          {teamsError && <ScopeError role="alert">팀 범위를 불러오지 못했습니다.<Button variant="ghost" onClick={reloadTeams}>다시 시도</Button></ScopeError>}
           {currentTeam.error && <ScopeError role="alert">팀 정보를 불러오지 못했습니다. 팀 접근 권한을 확인해 주세요.</ScopeError>}
           {databases.loading && !databases.value ? (
             <ResourceListCards><LoadingCard width="calc((100% - 32px) / 3)" height={254} /></ResourceListCards>

@@ -1,10 +1,10 @@
-import type { TeamDetail } from '../../../entities/team';
+import { teamRoleName, type TeamDetail } from '../../../entities/team';
 import type { TeamInvitation } from '../api/teamInvitations';
 import { Button } from '../../../shared/ui/controls';
 import { Banner } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { SectionTitle } from '../../../shared/ui/typography';
-import { isCurrentUserMember, roleLabel } from '../model/teamsHomeModel';
+import { isCurrentUserMember } from '../model/teamsHomeModel';
 import { BottomGrid, Member, MemberCopy, MemberCount, MemberIcon, MemberList, MemberName, MemberPanel, MemberRole, TeamWarning } from './teamsHomeStyles';
 
 export interface TeamMembersSectionProps {
@@ -23,7 +23,7 @@ export function TeamMembersSection({ currentTeam, invitedMembers, invitationsErr
           {currentTeam.members.map(member => (
             <Member key={member.member_id}>
               <MemberIcon aria-hidden="true"><Octicon name="person" size={18} /></MemberIcon>
-              <MemberCopy><MemberName>{member.name}{isCurrentUserMember(member) ? ' (나)' : ''}</MemberName><MemberRole>{roleLabel[member.role]}</MemberRole></MemberCopy>
+              <MemberCopy><MemberName>{member.name}{isCurrentUserMember(member) ? ' (나)' : ''}</MemberName><MemberRole>{teamRoleName[member.role]}</MemberRole></MemberCopy>
             </Member>
           ))}
           {invitedMembers.map(invitation => (

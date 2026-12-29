@@ -1,15 +1,6 @@
 import type { MyQuota, QuotaAmount, VmQuotaAmount } from '../../../entities/quota';
 import type { DatabaseSummary } from '../../../entities/database';
-import type { TeamRole } from '../../../entities/team';
 import type { DemoVmQuota } from '../../../entities/vm';
-
-export interface Loadable<T> {
-  value: T | null;
-  loading: boolean;
-  error: boolean;
-}
-
-export const initialLoadable = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
 
 export type DemoLoadState = 'loading' | 'error' | 'ready';
 
@@ -48,12 +39,6 @@ export function withPersonalVmQuota(current: MyQuota['vm'], quota: DemoVmQuota):
     ssd_gb: { used: quota.disk, limit: quota.diskLimit },
   };
 }
-
-export const teamRoleLabel: Record<TeamRole, string> = {
-  leader: '팀장',
-  devops: 'DevOps 엔지니어',
-  member: '일반 팀원',
-};
 
 export function formatDate(value: string) {
   const date = new Date(value);

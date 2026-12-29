@@ -1,8 +1,8 @@
-import type { TeamDetail } from '../../../entities/team';
+import { teamRoleName, type TeamDetail } from '../../../entities/team';
 import type { TeamInvitation } from '../api/teamInvitations';
 import { Button } from '../../../shared/ui/controls';
 import { SectionTitle } from '../../../shared/ui/typography';
-import { formatDotDate, formatMonthDay, isCurrentUserMember, roleLabel } from '../model/teamsHomeModel';
+import { formatDotDate, formatMonthDay, isCurrentUserMember } from '../model/teamsHomeModel';
 import { PendingMemberGrid, PendingMemberTable, PendingTone, QuotaPanel, TeamWarning } from './teamsHomeStyles';
 
 export interface TeamPendingMembersSectionProps {
@@ -21,7 +21,7 @@ export function TeamPendingMembersSection({ currentTeam, invitedMembers, invitat
         {currentTeam.members.map(member => (
           <PendingMemberGrid key={member.member_id}>
             <span>{member.name}{isCurrentUserMember(member) ? ' (나)' : ''}</span>
-            <span>{member.role === 'leader' ? <PendingTone $tone="primary">{roleLabel[member.role]}</PendingTone> : roleLabel[member.role]}</span>
+            <span>{member.role === 'leader' ? <PendingTone $tone="primary">{teamRoleName[member.role]}</PendingTone> : teamRoleName[member.role]}</span>
             <span>합류</span>
             <span>{formatDotDate(member.joined_at)}</span>
           </PendingMemberGrid>
@@ -29,7 +29,7 @@ export function TeamPendingMembersSection({ currentTeam, invitedMembers, invitat
         {invitedMembers.map(invitation => (
           <PendingMemberGrid key={invitation.id}>
             <span>{invitation.email}</span>
-            <span>{roleLabel.member}</span>
+            <span>{teamRoleName.member}</span>
             <span><PendingTone $tone="warning">초대 대기{formatMonthDay(invitation.expires_at) ? ` · ${formatMonthDay(invitation.expires_at)} 만료` : ''}</PendingTone></span>
             <span>—</span>
           </PendingMemberGrid>

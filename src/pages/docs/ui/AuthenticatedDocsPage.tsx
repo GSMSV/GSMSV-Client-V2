@@ -2,12 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getSessionUser } from '../../../entities/session';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../../entities/team';
-import { ApiRequestError } from '../../../shared/api';
+import { teamRoleLabel } from '../../../entities/team';
 import { isDemoMode } from '../../../shared/demo';
 import { Button } from '../../../shared/ui/controls';
 import { Octicon, type OcticonName } from '../../../shared/ui/icons';
-import { StudentShell } from '../../../widgets/student-shell';
+import { useScopeTeams, StudentShell } from '../../../widgets/student-shell';
 import { font } from '../../../shared/theme';
 import { Caption, Lead, PageTitle, SectionTitle } from '../../../shared/ui/typography';
 
@@ -217,7 +216,6 @@ const FeedbackMessage = styled.p`
   ${font('caption')}
 `;
 
-const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
 type DocsStep = { icon: OcticonName; title: string; description: string };
 type DocsTopic = { id: string; label: string; icon: OcticonName; title: string; description: string; stepsTitle: string; steps: DocsStep[] };
 
@@ -317,36 +315,13 @@ export default function AuthenticatedDocsPage() {
   const navigate = useNavigate();
   const user = getSessionUser();
   const demoMode = isDemoMode();
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
+  const teams = useScopeTeams();
   const [feedback, setFeedback] = useState<'yes' | 'no' | null>(null);
   const [topicId, setTopicId] = useState(() => {
     const hash = window.location.hash.slice(1);
     return docsTopics.some(topic => topic.id === hash) ? hash : 'connection';
   });
   const topic = docsTopics.find(item => item.id === topicId) ?? docsTopics[2];
-
-  useEffect(() => {
-    const controller = new AbortController();
-    if (demoMode) {
-      void import('../../../entities/team').then(({ listDemoTeams }) => {
-        if (!controller.signal.aborted) setTeams(listDemoTeams());
-      }).catch(() => {
-        if (!controller.signal.aborted) setTeams([]);
-      });
-      return () => controller.abort();
-    }
-    void listMyTeams(controller.signal).then(result => {
-      if (!controller.signal.aborted) setTeams(result);
-    }).catch(error => {
-      if (controller.signal.aborted) return;
-      if (error instanceof ApiRequestError && error.status === 401) {
-        void navigate('/login', { replace: true });
-        return;
-      }
-      setTeams([]);
-    });
-    return () => controller.abort();
-  }, [demoMode, navigate]);
 
   useEffect(() => {
     const sectionId = window.location.hash.slice(1);
@@ -359,7 +334,7 @@ export default function AuthenticatedDocsPage() {
     { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
     ...teams.map(team => ({
       id: team.id,
-      label: `${team.name} · ${roleLabels[team.my_role]}`,
+      label: `${team.name} · ${teamRoleLabel[team.my_role]}`,
       selected: false,
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),

@@ -78,7 +78,10 @@ scripts/      빌드 후처리(미리 렌더링), FSD 검사
 
 - 한 화면에서만 쓰는 로직은 해당 페이지 안에 둔다. 화면은 페이지의 `index.ts`에서 `lazy`로 내보내 라우트마다 필요한 코드만 불러온다.
 - 다른 슬라이스의 기능은 `index.ts`에서 가져온다. 엔티티 간에 꼭 필요한 의존성만 `@x/<사용하는 엔티티>.ts`에 명시한다. 예를 들어 VM은 `entities/team/@x/vm.ts`를 통해 팀을 조회한다.
-- 취소가 필요한 조회에는 `shared/lib`의 `useRequest`를 쓴다. `useCallback`으로 만든 조회 함수에서 전달받은 `signal`을 요청에 넘기고, 응답을 상태에 반영하기 전 취소 여부를 확인한다.
+- 한 화면의 검증·필터·상태 관리는 해당 페이지의 `model`에, 서버 응답과 목데이터를 화면용 값으로 바꾸는 코드는 `api`에 둔다. 두 모드에서 공유할 수 있는 타입은 서버 응답을 기준으로 정한다.
+- 단일 조회는 `shared/lib`의 `useLoadable`로 값, 로딩, 오류, 재시도를 관리한다. 조회 함수는 모듈에 두거나 `useCallback`으로 고정하고 전달받은 `signal`을 요청에 넘긴다.
+- 함께 새로고침하되 각각 실패할 수 있는 조회는 `useRequest` 하나에서 `loadInto`를 병렬로 호출한다. 홈 화면의 앱, DB, 할당량 조회가 예시다. 직접 상태를 갱신하는 경우에는 갱신 직전에 `signal.aborted`를 확인한다.
+- 팀 목록은 `entities/team`의 `useWorkspaceTeams`를 쓴다. 여러 조회를 합칠 때는 같은 모듈의 `listWorkspaceTeams`와 `getWorkspaceTeam`에 요청의 `signal`을 넘긴다.
 - 목데이터 저장과 조회는 `shared/demo`, 세션 생성은 `entities/session`, 여러 자원을 함께 확인하는 로직은 `features/demo-workspace`에 둔다. 테스트에서 `visitDemo()`를 쓰면 독립된 브라우저 저장소가 생긴다. 테스트가 끝나면 `vi.unstubAllGlobals()`를 호출한다.
 - 학생 메뉴의 기본 경로는 `widgets/student-shell/model/navigation.ts`에서 정한다. 팀 화면에서는 `StudentShell`에 `teamScopeId`를 전달하거나 `scopeOptions`에 선택된 팀을 표시한다. 특정 항목의 이동 경로가 다른 경우에만 `pathOverrides`를 쓴다.
 
@@ -91,7 +94,7 @@ scripts/      빌드 후처리(미리 렌더링), FSD 검사
 | `npm run test:api` | API 모드로 별도 빌드하고 Playwright 모의 응답으로 인증, 재시도, 작업 추적과 자원 조회를 검사한다 |
 | `npm run test:e2e` | 빌드한 앱을 Figma 목데이터로 띄워 전체 화면을 열어 본다. JS 오류·`console.error`·찾을 수 없음 화면이 있거나, `e2e/routes.baseline.json`의 라우트에 닿지 못하면 실패. 라우트를 새로 만들면 `UPDATE_ROUTES=1 npm run test:e2e`로 기준선을 갱신한다 |
 
-PR마다 GitHub Actions(`.github/workflows/ci.yml`)가 위 검사를 모두 돌린다. 시각 회귀 검사는 PR의 base 브랜치 빌드와 화면을 픽셀 단위로 비교하며, 디자인을 일부러 바꾸는 PR은 `visual-change` 라벨로 건너뛴다.
+`develop` 또는 `main`을 대상으로 연 PR에서는 GitHub Actions(`.github/workflows/ci.yml`)가 위 검사를 모두 돌린다. 시각 회귀 검사는 PR의 base 브랜치 빌드와 화면을 픽셀 단위로 비교하며, 디자인을 일부러 바꾸는 PR은 `visual-change` 라벨로 건너뛴다.
 
 e2e를 처음 실행하기 전에 `npx playwright install chromium`으로 브라우저를 설치한다. 웹폰트를 받으려면 jsDelivr에 연결할 수 있어야 한다. 팀 전환, 폼 이탈, 함수 로그, 요청 재시도, 모달과 키보드 조작은 `npm run test:e2e -- e2e/student.e2e.ts`로 따로 확인할 수 있다.
 

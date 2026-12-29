@@ -1,9 +1,10 @@
+import type { Loadable } from '../../../../shared/lib';
 import type { Dispatch, SetStateAction } from 'react';
 import { Button } from '../../../../shared/ui/controls';
 import { LoadingCard } from '../../../../shared/ui/feedback';
 import { Octicon } from '../../../../shared/ui/icons';
 import { SectionTitle } from '../../../../shared/ui/typography';
-import { portLabel, type ActionKind, type ConfirmTarget, type Loadable, type PortList } from '../../model/network/networkModel';
+import { portLabel, type ActionKind, type ConfirmTarget, type PortList } from '../../model/network/networkModel';
 import {
   ErrorPanel,
   IconButton,

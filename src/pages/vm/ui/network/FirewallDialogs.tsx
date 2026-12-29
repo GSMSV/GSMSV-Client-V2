@@ -1,9 +1,10 @@
+import type { Loadable } from '../../../../shared/lib';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { FirewallProtocol } from '../../../../entities/vm';
 import { Button } from '../../../../shared/ui/controls';
 import { LoadingCard } from '../../../../shared/ui/feedback';
 import { Octicon } from '../../../../shared/ui/icons';
-import { portLabel, ruleActionLabel, type ActionKind, type Loadable, type PortList, type RuleFormState } from '../../model/network/networkModel';
+import { portLabel, ruleActionLabel, type ActionKind, type PortList, type RuleFormState } from '../../model/network/networkModel';
 import {
   BannerCaption,
   BannerText,

@@ -1,9 +1,10 @@
+import type { Loadable } from '../../../../shared/lib';
 import type { Dispatch, SetStateAction } from 'react';
 import { Button } from '../../../../shared/ui/controls';
 import { LoadingCard } from '../../../../shared/ui/feedback';
 import { Octicon } from '../../../../shared/ui/icons';
 import { SectionTitle } from '../../../../shared/ui/typography';
-import { syncLabel, type ActionKind, type ConfirmTarget, type DomainList, type Loadable } from '../../model/network/networkModel';
+import { syncLabel, type ActionKind, type ConfirmTarget, type DomainList } from '../../model/network/networkModel';
 import {
   ErrorPanel,
   IconButton,

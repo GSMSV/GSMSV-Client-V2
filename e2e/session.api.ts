@@ -158,6 +158,53 @@ test('database creation submits once and follows the returned operation', async 
   expect(unexpected).toEqual([]);
 });
 
+test('team database issuance waits for both team details and the database list', async ({ page }) => {
+  let listRequests = 0;
+  let personalQuotas = 0;
+  const unexpected = await intercept(page, (route, url) => {
+    if (url.pathname === '/api/v2/users/me/quota') personalQuotas++;
+    if (url.pathname === '/api/v2/teams/team-test') {
+      return route.fulfill({ json: { id: 'team-test', name: 'API 팀', status: 'approved', my_role: 'leader' } });
+    }
+    if (url.pathname === '/api/v2/databases') {
+      expect(url.searchParams.get('owner')).toBe('team-test');
+      if (++listRequests === 1) return route.fulfill({ status: 503, json: {} });
+    }
+  });
+  await page.goto('/databases/new?owner=team-test');
+  await page.getByLabel('이름', { exact: true }).fill('team-db');
+  const submit = page.getByRole('button', { name: '발급', exact: true });
+  await expect(page.getByText('API 팀 Database를 발급합니다')).toBeVisible();
+  await expect(submit).toBeDisabled();
+  await page.getByRole('button', { name: '다시 시도' }).click();
+  await expect(submit).toBeEnabled();
+  expect(listRequests).toBe(2);
+  expect(personalQuotas).toBe(0);
+  expect(unexpected).toEqual([]);
+});
+
+test('team app list survives failure of the team switcher and retries it separately', async ({ page }) => {
+  let teams = 0;
+  let apps = 0;
+  const unexpected = await intercept(page, (route, url) => {
+    if (url.pathname === '/api/v2/teams' && ++teams === 1) return route.fulfill({ status: 503, json: {} });
+    if (url.pathname === '/api/v2/teams/team-test') {
+      return route.fulfill({ json: { id: 'team-test', name: 'API 팀', status: 'approved', my_role: 'leader' } });
+    }
+    if (url.pathname === '/api/v2/teams/team-test/apps') {
+      apps++;
+      return route.fulfill({ json: empty });
+    }
+  });
+  await page.goto('/teams/team-test/apps');
+  await expect(page.getByText('아직 팀 Apps가 없습니다')).toBeVisible();
+  await page.getByRole('button', { name: '다시 시도' }).click();
+  await expect.poll(() => teams).toBe(2);
+  await expect(page.getByText('팀 범위 목록을 불러오지 못했습니다.')).toBeHidden();
+  expect(apps).toBe(1);
+  expect(unexpected).toEqual([]);
+});
+
 test('403 on a resource is local and can be retried without reauthenticating', async ({ page }) => {
   let forbidden = true;
   const unexpected = await intercept(page, (route, url) => {
@@ -168,6 +215,53 @@ test('403 on a resource is local and can be retried without reauthenticating', a
   forbidden = false;
   await page.getByRole('button', { name: 'VM 다시 불러오기' }).click();
   await expect(page.getByText('개인 VM이 없습니다.')).toBeVisible();
+  expect(unexpected).toEqual([]);
+});
+
+test('team list retries independently of the other home resources', async ({ page }) => {
+  let teamRequests = 0;
+  let appRequests = 0;
+  const unexpected = await intercept(page, (route, url) => {
+    if (url.pathname === '/api/v2/apps') appRequests++;
+    if (url.pathname === '/api/v2/teams' && ++teamRequests === 1) {
+      return route.fulfill({ status: 503, json: {} });
+    }
+  });
+  await page.goto('/');
+  await expect(page.getByText('개인 VM이 없습니다.')).toBeVisible();
+  const retry = page.getByRole('button', { name: '팀 다시 불러오기' });
+  await retry.click();
+  await expect.poll(() => teamRequests).toBe(2);
+  await expect(page.getByText('팀 목록을 불러오지 못했습니다')).toBeHidden();
+  expect(appRequests).toBe(1);
+  expect(unexpected).toEqual([]);
+});
+
+test('team settings remain usable when invitations fail and respect changed permissions', async ({ page }) => {
+  let canInvite = true;
+  let requests = 0;
+  const unexpected = await intercept(page, (route, url) => {
+    if (url.pathname === '/api/v2/teams/team-test') {
+      return route.fulfill({ json: {
+        id: 'team-test', name: 'API 팀', status: 'approved', my_role: canInvite ? 'leader' : 'member',
+        members: [], quota: null, permissions: { invite_member: canInvite },
+      } });
+    }
+    if (url.pathname === '/api/v2/teams/team-test/invitations') {
+      requests++;
+      return requests === 1 ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: empty });
+    }
+  });
+  await page.goto('/teams/team-test/settings');
+  const invite = page.getByRole('button', { name: '초대 보내기' });
+  await expect(invite).toBeEnabled();
+  await page.getByRole('button', { name: '다시 시도' }).click();
+  await expect(page.getByText('보낸 초대가 없습니다.')).toBeVisible();
+  canInvite = false;
+  await page.reload();
+  await expect(invite).toBeDisabled();
+  await expect(page.getByText('초대 목록은 팀장 권한으로만 확인할 수 있습니다.')).toBeVisible();
+  expect(requests).toBe(2);
   expect(unexpected).toEqual([]);
 });
 

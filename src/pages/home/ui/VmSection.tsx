@@ -1,3 +1,4 @@
+import type { Loadable } from '../../../shared/lib';
 import type { NavigateFunction } from 'react-router';
 import type { MyQuota } from '../../../entities/quota';
 import { VmResourceList, type DemoVm } from '../../../entities/vm';
@@ -5,7 +6,7 @@ import { Button } from '../../../shared/ui/controls';
 import { LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { Description as CardDescription, SectionTitle } from '../../../shared/ui/typography';
-import { formatQuota, formatRemaining, formatVmDaysRemaining, formatVmQuotaSummary, type Loadable } from '../model/homeModel';
+import { formatQuota, formatRemaining, formatVmDaysRemaining, formatVmQuotaSummary } from '../model/homeModel';
 import {
   CardActions,
   CardName,

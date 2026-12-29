@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import { getDemoProfile, signOutDemoProfile, updateDemoProfile, type DemoProfile } from '../../../entities/profile';
 import { clearSessionUser, getSessionUser } from '../../../entities/session';
 import { listDemoTeams } from '../../../entities/team';
-import type { TeamRole } from '../../../entities/team';
+import { teamRoleLabel } from '../../../entities/team';
 import { DemoAccountConnections, DemoAccountPhoto, DemoAccountWithdrawal } from '../../../features/settings/demo-account';
 import { Button } from '../../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard, UnsavedChangesDialog } from '../../../shared/ui/feedback';
@@ -170,8 +170,6 @@ function SettingsStateCard({ status, height, compact, onRetry }: {
     : <LoadingCard width="100%" height={height} />;
 }
 
-const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
-
 export default function DemoAccountSettingsPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -212,7 +210,7 @@ export default function DemoAccountSettingsPage() {
     { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
     ...teams.map(team => ({
       id: team.id,
-      label: `${team.name} · ${roleLabels[team.my_role]}`,
+      label: `${team.name} · ${teamRoleLabel[team.my_role]}`,
       selected: false,
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
@@ -279,7 +277,7 @@ export default function DemoAccountSettingsPage() {
             <Fields>
               <Field><FieldLabel>사용자 ID</FieldLabel><FieldValue><UserId>{profile.userId}</UserId></FieldValue></Field>
               <Field><FieldLabel>현재 역할</FieldLabel><FieldValue>{role}</FieldValue></Field>
-              <Field><FieldLabel>소속 팀</FieldLabel><FieldValue>{teams.map(team => `${team.name} · ${roleLabels[team.my_role]}`).join(', ') || '—'}</FieldValue></Field>
+              <Field><FieldLabel>소속 팀</FieldLabel><FieldValue>{teams.map(team => `${team.name} · ${teamRoleLabel[team.my_role]}`).join(', ') || '—'}</FieldValue></Field>
               <Field><FieldLabel>가입일</FieldLabel><FieldValue>{profile.joinedAt}</FieldValue></Field>
             </Fields>
           </Panel>

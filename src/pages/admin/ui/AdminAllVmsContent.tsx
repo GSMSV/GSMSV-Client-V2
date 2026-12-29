@@ -1,33 +1,48 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import styled from 'styled-components';
-import { GridTable } from '../../../shared/ui/layout';
-import { type AdminResource, type InfraNode, type NodeVm, type DemoVmDetails } from '../../../entities/infra-node';
+import type { NodeVmState } from '../model/infrastructureModel';
+import {
+  filterVmRows, getClassificationLabel, getNodeVmRows, getResourceRows, getStatusTone, pageSize, paginateVmRows,
+} from '../model/adminVmRows';
+import type { AdminResource, InfraNode, DemoVmDetails } from '../../../entities/infra-node';
 import { Button, SelectField, TextField } from '../../../shared/ui/controls';
 import { Pagination } from '../../../shared/ui/data-display';
 import { StatusBadge } from '../../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../../shared/ui/icons';
-import { font } from '../../../shared/theme';
+import {
+  Page,
+  Tabs,
+  Tab,
+  Surface,
+  Filters,
+  FilterField,
+  FilterActions,
+  TabsAction,
+  RowAction,
+  TableViewport,
+  Table,
+  TableRow,
+  HeaderCell,
+  Cell,
+  RowSelect,
+  PaginationViewport,
+  MissingValue,
+  EmptyState,
+  DetailGrid,
+  DetailCard,
+  DetailTitle,
+  DetailRows,
+  DetailRow,
+  DetailValue,
+  OrphanItem,
+  OrphanIcon,
+  OrphanCopy,
+  OrphanName,
+  OrphanText,
+  DetailActions,
+  Unsupported,
+} from './adminAllVmsStyles';
 import { Caption, SectionTitle } from '../../../shared/ui/typography';
-
-interface NodeVmState {
-  loading: boolean;
-  error: boolean;
-  unavailable: boolean;
-  items: NodeVm[];
-}
-
-interface VmRow {
-  key: string;
-  node: string | null;
-  name: string;
-  ownerEmail: string;
-  status: string;
-  grn: string | null;
-  vmid: number | null;
-  resource?: AdminResource;
-  nodeVm?: NodeVm;
-}
 
 export interface AdminAllVmsContentProps {
   resources: AdminResource[];
@@ -39,308 +54,6 @@ export interface AdminAllVmsContentProps {
   onOpenDetails?: (grn: string) => void;
   onRefresh: () => void;
   refreshDisabled: boolean;
-}
-
-const Page = styled.div`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: 16px;
-`;
-
-const Tabs = styled.nav`
-  display: flex;
-  flex-wrap: wrap;
-  min-height: 42px;
-  align-items: center;
-  gap: 8px;
-`;
-
-const Tab = styled.button<{ $active?: boolean }>`
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
-  background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
-  ${font('button')}
-  cursor: ${({ disabled }) => disabled ? 'not-allowed' : 'pointer'};
-  opacity: ${({ disabled }) => disabled ? 0.65 : 1};
-
-  &:hover:not(:disabled):not([aria-current='page']) { background: ${({ theme }) => theme.colors.overlayHover}; }
-  &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
-`;
-
-const Surface = styled.section`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-`;
-
-const Filters = styled.form`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  gap: 16px;
-`;
-
-const FilterField = styled.div`
-  width: 100%;
-`;
-
-const FilterActions = styled.div`
-  display: flex;
-  width: 100%;
-  justify-content: flex-end;
-`;
-
-// Figma 28: 새로고침은 보기 탭과 같은 줄 오른쪽 끝에 놓인다.
-const TabsAction = styled.div`
-  margin-left: auto;
-`;
-
-// Figma 28 VM 목록: 관리 열의 "상세 열기"는 행 높이를 키우지 않는 글자 버튼이다.
-const RowAction = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-
-  &:hover { text-decoration: underline; }
-  &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
-`;
-
-const TableViewport = styled.div`
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-`;
-
-const Table = styled(GridTable)`
-  min-width: 760px;
-`;
-
-const TableRow = styled.tr<{ $header?: boolean; $selected?: boolean }>`
-  display: grid;
-  min-height: ${({ $header }) => $header ? '42px' : '46px'};
-  grid-template-columns: minmax(0, 1.15fr) minmax(84px, .6fr) minmax(82px, .6fr) minmax(84px, .65fr) minmax(0, 1.35fr) minmax(108px, .65fr);
-  align-items: center;
-  border-radius: ${({ $selected, theme }) => $selected ? `${theme.radii.base}px` : '0'};
-  border-bottom: ${({ $header, $selected, theme }) => $header || $selected ? '0' : `1px solid ${theme.colors.border}`};
-  background: ${({ $header, $selected, theme }) => $header ? theme.colors.raised : $selected ? theme.colors.primarySoft : 'transparent'};
-`;
-
-const HeaderCell = styled.th`
-  min-width: 0;
-  padding: 12px;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('label')}
-`;
-
-const Cell = styled.td<{ $muted?: boolean; $primary?: boolean; $danger?: boolean }>`
-  overflow: hidden;
-  min-width: 0;
-  padding: 12px;
-  color: ${({ theme, $muted, $primary, $danger }) => $primary ? theme.colors.primary : $danger ? theme.colors.danger : $muted ? theme.colors.muted : theme.colors.text};
-  ${font('bodySmall')}
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-const RowSelect = styled.button`
-  display: block;
-  overflow: hidden;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-
-  &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
-`;
-
-// 공용 Pagination은 6쪽을 모두 펼쳐 390px에서 넘치므로 카드 안에서만 가로 스크롤한다.
-const PaginationViewport = styled.div`
-  width: 100%;
-  overflow-x: auto;
-`;
-
-const MissingValue = styled.span`
-  color: ${({ theme }) => theme.colors.faint};
-`;
-
-const EmptyState = styled.div`
-  display: flex;
-  min-height: 96px;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-  text-align: center;
-`;
-
-const DetailGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  width: 100%;
-
-  @media (max-width: 720px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-`;
-
-const DetailCard = styled.section`
-  display: flex;
-  min-width: 0;
-  min-height: 190px;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-`;
-
-const DetailTitle = styled.h2`
-  overflow: hidden;
-  margin: 0;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('title')}
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-const DetailRows = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-`;
-
-// Figma 28 선택한 VM 카드: 이름(캡션) 아래에 값을 쌓는다.
-const DetailRow = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
-const DetailValue = styled.span`
-  overflow-wrap: anywhere;
-  color: ${({ theme }) => theme.colors.text};
-  ${font('bodySmall')}
-`;
-
-// Figma 28 "Node별 보기에서 확인": 목록에 소유 정보가 없는 VM을 아이콘·설명·배지·버튼으로 보여 준다.
-const OrphanItem = styled.article`
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-`;
-
-const OrphanIcon = styled.span`
-  display: inline-flex;
-  color: ${({ theme }) => theme.colors.primary};
-`;
-
-const OrphanCopy = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-`;
-
-const OrphanName = styled.strong`
-  color: ${({ theme }) => theme.colors.text};
-  font: 500 14px/20px ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-`;
-
-const OrphanText = styled.span`
-  color: ${({ theme }) => theme.colors.muted};
-  ${font('bodySmall')}
-`;
-
-const DetailActions = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: auto;
-`;
-
-const Unsupported = styled.span`
-  color: ${({ theme }) => theme.colors.faint};
-  ${font('caption')}
-`;
-
-const pageSize = 4;
-
-function getStatusTone(status: string): 'neutral' | 'primary' | 'warning' | 'danger' {
-  const normalized = status.trim().toLocaleLowerCase();
-  if (['running', '실행 중'].includes(normalized)) return 'primary';
-  if (normalized === 'expired' || normalized.startsWith('만료')) return 'danger';
-  if (['pending', '대기'].includes(normalized)) return 'warning';
-  return 'neutral';
-}
-
-function getClassificationLabel(classification: NodeVm['classification']) {
-  if (classification === 'managed') return '관리 중';
-  if (classification === 'orphan') return '고아 VM';
-  return '미관리 VM';
-}
-
-function getResourceRows(resources: AdminResource[]): VmRow[] {
-  return resources.map(resource => ({
-    key: resource.grn,
-    node: resource.node,
-    name: resource.name,
-    ownerEmail: resource.owner_email,
-    status: resource.status,
-    grn: resource.grn,
-    vmid: resource.vmid,
-    resource,
-  }));
-}
-
-function getNodeVmRows(nodes: InfraNode[], nodeVmStates: Record<string, NodeVmState>, resources: AdminResource[]): VmRow[] {
-  const resourceByGrn = new Map(resources.map(resource => [resource.grn, resource]));
-  return nodes.flatMap(node => (nodeVmStates[node.node]?.items ?? []).map(nodeVm => {
-    const resource = nodeVm.grn ? resourceByGrn.get(nodeVm.grn) : undefined;
-    return {
-      key: `${node.node}:${nodeVm.vmid}`,
-      node: node.node,
-      name: nodeVm.proxmox_name,
-      ownerEmail: resource?.owner_email ?? '—',
-      status: resource?.status ?? getClassificationLabel(nodeVm.classification),
-      grn: nodeVm.grn,
-      vmid: nodeVm.vmid,
-      resource,
-      nodeVm,
-    };
-  }));
 }
 
 function getIcon(name: OcticonName) {
@@ -371,21 +84,14 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
     ...Array.from(new Set([...allRows.map(row => row.status), statusDraft, statusFilter].filter(value => value !== 'all')))
       .sort().map(status => ({ value: status, label: status })),
   ], [allRows, statusDraft, statusFilter]);
-  const filteredRows = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
-    return allRows.filter(row => {
-      if (expiringOnly && !expiringGrns?.includes(row.grn ?? '')) return false;
-      if (nodeFilter !== 'all' && row.node !== nodeFilter) return false;
-      if (statusFilter !== 'all' && row.status !== statusFilter) return false;
-      if (!query) return true;
-      return [row.name, row.ownerEmail, row.grn ?? '', String(row.vmid ?? ''), demoVmDetails?.[row.grn ?? '']?.purpose ?? '']
-        .some(value => value.toLocaleLowerCase().includes(query));
-    });
-  }, [allRows, demoVmDetails, expiringGrns, expiringOnly, nodeFilter, search, statusFilter]);
-  const pageCount = Math.ceil(filteredRows.length / pageSize);
-  const safePage = pageCount === 0 ? 1 : Math.min(page, pageCount);
-  const visibleRows = filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize);
-  const selectedRow = visibleRows.find(row => row.key === selectedKey) ?? visibleRows[0] ?? null;
+  const filteredRows = useMemo(() => filterVmRows(allRows, {
+    search,
+    node: nodeFilter,
+    status: statusFilter,
+    expiringGrns: expiringOnly ? expiringGrns : undefined,
+    details: demoVmDetails,
+  }), [allRows, demoVmDetails, expiringGrns, expiringOnly, nodeFilter, search, statusFilter]);
+  const { pageCount, safePage, visibleRows, selectedRow } = paginateVmRows(filteredRows, page, selectedKey);
   const selectedDetails = selectedRow?.grn ? demoVmDetails?.[selectedRow.grn] : undefined;
   const selectedNodeState = selectedRow?.node ? nodeVmStates[selectedRow.node] : undefined;
   const selectedNodeVm = selectedRow?.nodeVm ?? selectedNodeState?.items.find(item => selectedRow.grn && item.grn === selectedRow.grn)
