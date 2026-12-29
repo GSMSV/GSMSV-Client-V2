@@ -1,5 +1,6 @@
 export { getWorkspaceTeam, listWorkspaceTeams, useWorkspaceTeams } from './model/workspaceTeams';
 export { getTeam } from './api/getTeam';
+export { useTeamUsage } from './model/useTeamUsage';
 export { listMyTeams } from './api/listMyTeams';
 export type {
   TeamDetail,

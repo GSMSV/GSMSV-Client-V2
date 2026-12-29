@@ -1,5 +1,5 @@
 import { useLoadable } from '../../../shared/lib';
-import { VisuallyHidden } from '../../../shared/ui/a11y';
+import { TeamQuotaPanel } from './TeamQuotaPanel';
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { teamRoleName, type TeamMember } from '../../../entities/team';
@@ -42,12 +42,6 @@ import {
   InvitationEmail,
   InvitationMeta,
   InviteRowActions,
-  QuotaRows,
-  QuotaRow,
-  QuotaLabel,
-  Meter,
-  MeterFill,
-  QuotaFooter,
   RoleCards,
   RoleCard,
   RoleIcon,
@@ -78,22 +72,6 @@ function formatDate(value: string | null | undefined, display: 'short' | 'full' 
     }).formatToParts(date).filter(part => part.type !== 'literal').map(part => part.value).join('.');
   }
   return new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(date);
-}
-
-function quotaTier(vcpuLimit: number | undefined) {
-  if (vcpuLimit === 4) return '소형';
-  if (vcpuLimit === 8) return '중형';
-  if (vcpuLimit === 16) return '대형';
-  return 'VM';
-}
-
-function getQuotaLabel(value: { used: number; limit: number } | undefined) {
-  if (!value || !Number.isFinite(value.used) || !Number.isFinite(value.limit)) return '할당량 정보 없음';
-  return `${value.used} / ${value.limit}`;
-}
-
-function quotaPercent(value: { used: number; limit: number } | undefined) {
-  return value && value.limit > 0 ? Math.min(100, Math.max(0, value.used / value.limit * 100)) : 0;
 }
 
 export interface TeamSettingsPageProps { teamId?: string; }
@@ -151,7 +129,6 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
   } else if (error || !team || !selectedTeamId) {
     content = <Page><Breadcrumb>팀 / 설정</Breadcrumb><Heading><TitleGroup><PageTitle>팀 설정</PageTitle><Subtitle>팀 정보를 불러오지 못했습니다.</Subtitle></TitleGroup></Heading><ErrorCard onRetry={refresh} /><Button variant="secondary" onClick={() => navigate('/teams')}>팀 목록</Button></Page>;
   } else {
-    const quota = team.quota?.vm;
     const transferCandidate = team.members.find(member => member.role === 'devops') ?? team.members.find(member => member.role !== 'leader');
     const inviteAllowed = canInvite;
     const inlineMatch = demoMode && email.trim() ? findStudent?.(email) : undefined;
@@ -232,25 +209,11 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
           </Panel>
         </TwoColumns>
 
-        <Panel aria-labelledby="team-quota-title">
-          <SectionTitle id="team-quota-title">팀 할당량 · {team.status === 'approved' ? quotaTier(quota?.vcpu.limit) : '승인 대기'}</SectionTitle>
-          {!quota ? <Muted>팀이 승인되면 VM 할당량이 표시됩니다.</Muted> : <QuotaRows>
-            {([['vCPU', quota.vcpu, ''], ['RAM', quota.ram_gb, ' GB'], ['SSD', quota.ssd_gb, ' GB']] as const).map(([label, usage, suffix]) => {
-              const percent = quotaPercent(usage);
-              // Figma 33: 한도를 모두 쓴 항목(4/4)만 경고색, 83%(50/60 GB)는 기본색이다.
-              const warning = percent >= 100;
-              return <QuotaRow key={label}><QuotaLabel><span>{label}</span><span>{getQuotaLabel(usage)}{suffix}</span></QuotaLabel><Meter><VisuallyHidden as="meter" aria-label={`${label} 할당량`} min={0} max={Math.max(usage.limit, 1)} value={usage.used} aria-valuetext={getQuotaLabel(usage)} /><MeterFill $percent={percent} $warning={warning} /></Meter></QuotaRow>;
-            })}
-          </QuotaRows>}
-          <QuotaFooter>
-            <Muted role={quotaRequestSent ? 'status' : undefined}>{demoMode ? (quotaRequestSent ? '할당량 요청을 보냈습니다. 관리자가 승인하면 팀원 전원에게 알립니다.' : '할당량 늘리기는 관리자가 승인합니다.') : '할당량 요청 API가 아직 공개 계약에 없습니다.'}</Muted>
-            <Button variant="secondary" disabled={!demoMode || team.status !== 'approved' || (team.my_role !== 'leader' && team.my_role !== 'devops') || quotaRequestSent}
-              title={!demoMode ? '팀 할당량 요청 API가 없습니다.' : undefined}
-              onClick={() => setShowQuotaRequest(true)} icon={<Octicon name="graph" size={16} />}>
-              {quotaRequestSent ? '요청 검토 중' : '할당량 늘리기 요청'}
-            </Button>
-          </QuotaFooter>
-        </Panel>
+        <TeamQuotaPanel
+          team={team}
+          quotaRequestSent={Boolean(quotaRequestSent)}
+          onRequest={() => setShowQuotaRequest(true)}
+        />
 
         <Panel aria-labelledby="role-descriptions-title">
           <SectionTitle id="role-descriptions-title">역할별 권한</SectionTitle>

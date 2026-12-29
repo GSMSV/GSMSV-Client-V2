@@ -8,6 +8,13 @@ const quota = {
   db: { count: amount, shared_storage_gb: amount },
   fn: { count: amount, daily_executions: amount },
 };
+const teamUsage = {
+  team_id: 'team-test',
+  vm: { vcpu: amount, ram_gb: amount, ssd_gb: amount },
+  db: { count: amount, dedicated: amount, storage_gb: { used: 2.5, limit: 2 }, write_locked: true },
+  app: { count: { used: 2, limit: 2 }, memory_mb: { used: 128, limit: 512 }, always_on: amount },
+  updated_at: '2026-01-01T12:00:00Z',
+};
 const empty = { items: [], next_cursor: null };
 const vm = {
   grn: 'grn:gsmsv:vm:user-api:demo', id: 'vm-test', name: 'API VM', status: 'active', power_state: 'unknown',
@@ -25,6 +32,7 @@ async function intercept(page: Page, handle: (route: Route, url: URL) => Promise
     switch (url.pathname) {
       case '/api/v2/users/me': return route.fulfill({ json: user });
       case '/api/v2/users/me/quota': return route.fulfill({ json: quota });
+      case '/api/v2/teams/team-test/usage': return route.fulfill({ json: teamUsage });
       case '/api/v2/notifications': return route.fulfill({ json: { items: [], unread_count: 0 } });
       case '/api/v2/vms':
       case '/api/v2/databases':
@@ -262,6 +270,107 @@ test('team settings remain usable when invitations fail and respect changed perm
   await expect(invite).toBeDisabled();
   await expect(page.getByText('초대 목록은 팀장 권한으로만 확인할 수 있습니다.')).toBeVisible();
   expect(requests).toBe(2);
+  expect(unexpected).toEqual([]);
+});
+
+for (const status of [200, 404, 403]) {
+  test(`team home uses service usage and only falls back to lists for unsupported routes (${status})`, async ({ page }) => {
+    const requests: string[] = [];
+    const unexpected = await intercept(page, (route, url) => {
+      if (url.pathname === '/api/v2/teams/team-test') {
+        return route.fulfill({ json: {
+          id: 'team-test', name: 'API 팀', status: 'approved', my_role: 'member',
+          members: [], permissions: { invite_member: false }, quota: null,
+        } });
+      }
+      if (url.pathname === '/api/v2/teams/team-test/usage') {
+        requests.push('usage');
+        return route.fulfill({ status, json: status === 200 ? teamUsage : {} });
+      }
+      if (url.pathname === '/api/v2/teams/team-test/apps') {
+        requests.push('apps');
+        return route.fulfill({ json: empty });
+      }
+      if (url.pathname === '/api/v2/databases') {
+        expect(url.searchParams.get('owner')).toBe('team-test');
+        requests.push('db');
+        return route.fulfill({ json: empty });
+      }
+    });
+
+    await page.goto('/teams/team-test');
+    if (status === 200) {
+      await expect(page.getByText('메모리 128 / 512 MB · 상시 실행 1개')).toBeVisible();
+      await expect(page.getByText('용량 2.5 / 2 GB · 전용형 1개 · 쓰기 제한')).toBeVisible();
+    } else if (status === 404) {
+      await expect(page.getByText('등록된 Apps · 전체 한도 정보 없음')).toBeVisible();
+      await expect(page.getByText('용량 0 / — GB · 전용형 0개')).toBeVisible();
+    } else {
+      await expect(page.getByText('팀 사용량을 불러오지 못했습니다.')).toBeVisible();
+    }
+    expect(requests.sort()).toEqual(status === 404 ? ['apps', 'db', 'usage'] : ['usage']);
+    expect(unexpected).toEqual([]);
+  });
+}
+
+test('team settings keep VM quota on usage failure and retry only the usage request', async ({ page }) => {
+  let details = 0;
+  let usage = 0;
+  const unexpected = await intercept(page, (route, url) => {
+    if (url.pathname === '/api/v2/teams/team-test') {
+      details++;
+      return route.fulfill({ json: {
+        id: 'team-test', name: 'API 팀', status: 'approved', my_role: 'member',
+        members: [], permissions: { invite_member: false },
+        quota: { vm: { vcpu: { used: 1, limit: 4 }, ram_gib: amount, ssd_gib: amount } },
+      } });
+    }
+    if (url.pathname === '/api/v2/teams/team-test/usage') {
+      expect(route.request().method()).toBe('GET');
+      usage++;
+      if (usage === 1) return route.fulfill({ status: 503, json: {} });
+      return route.fulfill({ json: teamUsage });
+    }
+  });
+
+  await page.goto('/teams/team-test/settings');
+  const panel = page.getByRole('region', { name: /팀 할당량/ });
+  await expect(panel.getByText('1 / 4', { exact: true })).toBeVisible();
+  await panel.getByRole('button', { name: '사용량 다시 불러오기' }).click();
+  await expect(panel.getByText('2.5 / 2 GB')).toBeVisible();
+  await expect(panel.getByText('128 / 512 MB')).toBeVisible();
+  await expect(panel.getByText(/공유형 DB 쓰기가 제한/)).toBeVisible();
+  await expect(panel.getByRole('meter', { name: 'vCPU 할당량' })).toHaveAttribute('aria-valuetext', '1 / 10');
+  expect([details, usage]).toEqual([1, 2]);
+  expect(unexpected).toEqual([]);
+});
+
+test('team apps use the server limit and fall back to list count without assuming a limit', async ({ page }) => {
+  let unavailable = true;
+  let lists = 0;
+  const unexpected = await intercept(page, (route, url) => {
+    if (url.pathname === '/api/v2/teams/team-test') {
+      return route.fulfill({ json: { id: 'team-test', name: 'API 팀', status: 'approved', my_role: 'leader' } });
+    }
+    if (url.pathname === '/api/v2/teams/team-test/apps') {
+      lists++;
+      return route.fulfill({ json: empty });
+    }
+    if (url.pathname === '/api/v2/teams/team-test/usage' && unavailable) {
+      return route.fulfill({ status: 404, json: {} });
+    }
+  });
+
+  await page.goto('/teams/team-test/apps');
+  const create = page.getByRole('button', { name: '새 앱' });
+  await expect(page.getByText('아직 팀 Apps가 없습니다')).toBeVisible();
+  await expect(page.getByText('0개', { exact: true })).toBeVisible();
+  await expect(create).toBeEnabled();
+  unavailable = false;
+  await page.getByRole('button', { name: '사용량 다시 불러오기' }).click();
+  await expect(page.getByText('2 / 2', { exact: true })).toBeVisible();
+  await expect(create).toBeDisabled();
+  expect(lists).toBe(1);
   expect(unexpected).toEqual([]);
 });
 
