@@ -75,3 +75,21 @@ test('공용 선택 필드와 날짜 필드를 키보드로 조작한다', async
   await owner.getByRole('radio', { name: '개인' }).press('ArrowRight');
   await expect(owner.getByRole('radio', { name: '팀' })).toBeChecked();
 });
+
+test('모바일에서 상단 패널이 화면 안에 열리고 Esc로 닫으면 포커스가 돌아온다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/apps');
+  for (const trigger of [
+    page.locator('#student-search-trigger'),
+    page.locator('#student-notifications-trigger'),
+    page.getByRole('button', { name: /계정 메뉴$/ }),
+  ]) {
+    await trigger.click();
+    const panel = page.getByRole('dialog');
+    await expect(panel).toBeVisible();
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+});

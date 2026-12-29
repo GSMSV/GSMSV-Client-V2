@@ -247,6 +247,7 @@ const RightActions = styled.div`
   }
 
   @media ${mobileNavigationMedia} {
+    position: relative;
     grid-area: actions;
   }
 
@@ -257,6 +258,9 @@ const RightActions = styled.div`
 
 const NotificationAnchor = styled.div`
   position: relative;
+
+  /* 좁은 화면에서는 계정 버튼까지 포함한 영역 오른쪽에 알림 패널을 맞춘다. */
+  @media ${mobileNavigationMedia} { position: static; }
   display: flex;
   align-items: center;
 `;
