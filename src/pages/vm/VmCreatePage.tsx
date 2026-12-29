@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { canCreateDemoTeamVm, getDemoVmDraft, getDemoVmQuota, getDemoVmState, isDemoVmSharedPoolBlocked, makeDemoVm, resetDemoVmDraft, saveDemoVmState, saveDemoVmDraft, type VmDraft, type VmOwner } from '../../entities/vm';
 import { getSessionUser } from '../../entities/session';
-import { createDemoTeamQuotaRequest, getDemoTeam } from '../../entities/team/demo';
+import { createDemoTeamQuotaRequest, getDemoTeam } from '../../entities/team';
 import { TeamQuotaRequestDialog } from '../../features/team/request-quota';
 import { recordDemoVmCreateFailure } from '../../entities/home';
 import { consumeDemoFailure, isDemoMode } from '../../shared/demo';

@@ -1,5 +1,5 @@
 import type { NavigateFunction } from 'react-router';
-import type { DemoInfraSnapshot } from '../../entities/infra-node/demo';
+import type { DemoInfraSnapshot } from '../../entities/infra-node';
 import { Button } from '../../shared/ui/controls';
 import { SectionTitle, TitleGroup as FailureCopy } from '../../shared/ui/typography';
 import { icon } from './infrastructureModel';

@@ -11,7 +11,7 @@ import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
 import { Breadcrumb, Description, Description as DialogCopy, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
@@ -166,8 +166,8 @@ export default function AppsListPage() {
     try {
       if (demoMode) {
         await demoRequest;
-        const { getDemoAppSummaries } = await import('../../entities/app/demo');
-        const value = getDemoAppSummaries({ type: 'user', id: 'demo-student', name: '김지민' });
+        const { getDemoAppSummaries, demoPersonalAppOwner } = await import('../../entities/app');
+        const value = getDemoAppSummaries(demoPersonalAppOwner);
         if (!signal.aborted) setApps({ value, loading: false, error: false });
         return;
       }
@@ -183,21 +183,11 @@ export default function AppsListPage() {
     try {
       if (demoMode) {
         await demoRequest;
-        const [{ demoHomeQuota }, { demoAppMemoryLimit, demoPersonalAppOwner, getDemoAppQuota }] = await Promise.all([
+        const [{ demoHomeQuota }, { getDemoPersonalAppQuota }] = await Promise.all([
           import('../../entities/home'),
-          import('../../entities/app/demo'),
+          import('../../features/demo-workspace'),
         ]);
-        const usage = getDemoAppQuota(demoPersonalAppOwner);
-        const baseAppQuota = demoHomeQuota.app;
-        const value: MyQuota = {
-          ...demoHomeQuota,
-          app: {
-            ...baseAppQuota,
-            count: { limit: usage.limit, used: usage.count },
-            memory_mb: { limit: demoAppMemoryLimit, used: usage.usedMemory },
-            always_on: { ...baseAppQuota.always_on, used: usage.alwaysOn },
-          },
-        };
+        const value: MyQuota = { ...demoHomeQuota, app: getDemoPersonalAppQuota() };
         if (!signal.aborted) setQuota({ value, loading: false, error: false });
         return;
       }
@@ -212,7 +202,7 @@ export default function AppsListPage() {
     setTeams(current => ({ ...current, loading: true }));
     try {
       if (demoMode) {
-        const { listDemoTeams } = await import('../../entities/team/demo');
+        const { listDemoTeams } = await import('../../entities/team');
         if (!signal.aborted) setTeams({ value: listDemoTeams(), loading: false });
         return;
       }
@@ -243,13 +233,6 @@ export default function AppsListPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [quotaOpen]);
 
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'apps') navigate('/apps');
-    if (item === 'database') navigate('/databases');
-
-    return ['apps', 'database'].includes(item);
-  };
-
   const scopeOptions = useMemo(() => [
     { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
     ...(teams.value ?? []).map(team => ({
@@ -278,12 +261,6 @@ export default function AppsListPage() {
       scopeLabel="내 Resources"
       scopeOptions={scopeOptions}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       <ResourceListPage>
         <Breadcrumb>Apps</Breadcrumb>

@@ -11,7 +11,7 @@ import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary, ResourceListGuide } from '../../shared/ui/layout';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
 import { Breadcrumb, Description as Metadata, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
@@ -245,7 +245,7 @@ export default function DatabaseListPage() {
           setDatabases({ value: null, loading: false, error: true });
           return;
         }
-        const { listDemoDatabases } = await import('../../entities/database/demo');
+        const { listDemoDatabases } = await import('../../entities/database');
         const items = listDemoDatabases(owner);
         if (!signal.aborted) setDatabases({ value: items, loading: false, error: false });
         return;
@@ -268,7 +268,7 @@ export default function DatabaseListPage() {
           setQuota({ value: null, loading: false, error: true });
           return;
         }
-        const { getDemoDatabaseQuota } = await import('../../entities/database/demo');
+        const { getDemoDatabaseQuota } = await import('../../entities/database');
         if (!signal.aborted) setQuota({ value: getDemoDatabaseQuota(), loading: false, error: false });
         return;
       }
@@ -308,7 +308,7 @@ export default function DatabaseListPage() {
   useEffect(() => {
     if (demoMode) {
       let cancelled = false;
-      void import('../../entities/team/demo').then(({ listDemoTeams }) => {
+      void import('../../entities/team').then(({ listDemoTeams }) => {
         if (!cancelled) setTeams({ value: listDemoTeams(), loading: false, error: false });
       }).catch(() => {
         if (!cancelled) setTeams({ value: null, loading: false, error: true });
@@ -328,7 +328,7 @@ export default function DatabaseListPage() {
   useEffect(() => {
     if (demoMode && teamId) {
       let cancelled = false;
-      void import('../../entities/team/demo').then(({ getDemoTeam }) => {
+      void import('../../entities/team').then(({ getDemoTeam }) => {
         if (cancelled) return;
         const value = getDemoTeam(teamId);
         setCurrentTeam(value ? { value, loading: false, error: false } : { value: null, loading: false, error: true });
@@ -351,13 +351,8 @@ export default function DatabaseListPage() {
     return () => controller.abort();
   }, [demoMode, teamId]);
 
-  const navigateFromShell = (_item: Exclude<StudentNavigationKey, 'none'>) => {
-    return false;
-  };
-
-  const availableTeams = teams.value ?? [];
   const scopeOptions = useMemo(() => {
-    const listedTeams = availableTeams.map(team => ({
+    const listedTeams = (teams.value ?? []).map(team => ({
       id: team.id,
       label: `${team.name} · ${roleLabels[team.my_role]}`,
       selected: team.id === teamId,
@@ -375,8 +370,8 @@ export default function DatabaseListPage() {
       { id: 'personal', label: '내 Resources', selected: !isTeamScope, onSelect: () => navigate('/databases') },
       ...listedTeams,
     ];
-  }, [availableTeams, currentTeam.value, isTeamScope, navigate, teamId]);
-  const currentTeamName = currentTeam.value?.name ?? availableTeams.find(team => team.id === teamId)?.name;
+  }, [teams.value, currentTeam.value, isTeamScope, navigate, teamId]);
+  const currentTeamName = currentTeam.value?.name ?? teams.value?.find(team => team.id === teamId)?.name;
   const scopeLabel = currentTeam.value
     ? `${currentTeam.value.name} · ${currentTeam.value.my_role ? roleLabels[currentTeam.value.my_role] : '관리자'}`
     : isTeamScope ? '팀 Resources' : '내 Resources';
@@ -395,12 +390,6 @@ export default function DatabaseListPage() {
       scopeOptions={scopeOptions}
       teamScopeId={teamId}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       <ResourceListPage>
         <Breadcrumb>Database</Breadcrumb>

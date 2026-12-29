@@ -4,7 +4,7 @@ import { Button, NavigationItem } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
-import { PageContainer } from '../../shared/ui/layout';
+import { GridTable, PageContainer } from '../../shared/ui/layout';
 import { Breadcrumb, Description as RollbackDialogCopy, DialogTitle, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessVersionTab = '코드' | '버전' | 'Trigger' | '환경변수' | '테스트' | 'Logs';
@@ -86,15 +86,12 @@ const Count = styled.span`
   color: ${({ theme }) => theme.colors.primary};
 `;
 
-const Table = styled.div`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
+const Table = styled(GridTable)`
   overflow-x: auto;
   scrollbar-width: thin;
 `;
 
-const TableRow = styled.div<{ $header?: boolean; $compact?: boolean }>`
+const TableRow = styled.tr<{ $header?: boolean; $compact?: boolean }>`
   display: grid;
   min-width: 620px;
   grid-template-columns: 14% 40% 18% 28%;
@@ -103,19 +100,19 @@ const TableRow = styled.div<{ $header?: boolean; $compact?: boolean }>`
   border-radius: ${({ $header, theme }) => $header ? `${theme.radii.base}px` : '0'};
   background: ${({ $header, theme }) => $header ? theme.colors.raised : 'transparent'};
 
-  &:not(:last-child):not(:first-child) {
+  &:not(:last-child) {
     border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   }
 `;
 
-const HeaderCell = styled.div`
+const HeaderCell = styled.th`
   min-width: 0;
   padding: 12px;
   color: ${({ theme }) => theme.colors.muted};
   ${font('label')}
 `;
 
-const Cell = styled.div<{ $muted?: boolean }>`
+const Cell = styled.td<{ $muted?: boolean }>`
   display: flex;
   min-width: 0;
   align-items: center;
@@ -195,30 +192,34 @@ export function ServerlessVersionsPage({
 
       <Surface>
         <SectionTitle>저장된 버전 · <Count>{versions.length}개</Count></SectionTitle>
-        <Table role="table" aria-label="저장된 함수 버전">
-          <TableRow role="row" $header>
-            <HeaderCell role="columnheader">버전</HeaderCell>
-            <HeaderCell role="columnheader">저장</HeaderCell>
-            <HeaderCell role="columnheader">바뀐 것</HeaderCell>
-            <HeaderCell role="columnheader">관리</HeaderCell>
-          </TableRow>
-          {versions.map(version => (
-            <TableRow role="row" key={version.id} $compact={version.current}>
-              <Cell role="cell">{version.label}</Cell>
-              <Cell role="cell" $muted>{version.savedAt} · {version.author}</Cell>
-              <Cell role="cell">{version.changeSummary}</Cell>
-              <Cell role="cell">
-                {version.current ? '현재 버전' : (
-                  <RollbackButton
-                    variant="ghost"
-                    icon={<Octicon name="history" size={16} />}
-                    disabled={!onRollback}
-                    onClick={() => setRollbackVersionId(version.id)}
-                  >되돌리기</RollbackButton>
-                )}
-              </Cell>
+        <Table aria-label="저장된 함수 버전">
+          <thead>
+            <TableRow $header>
+              <HeaderCell scope="col">버전</HeaderCell>
+              <HeaderCell scope="col">저장</HeaderCell>
+              <HeaderCell scope="col">바뀐 것</HeaderCell>
+              <HeaderCell scope="col">관리</HeaderCell>
             </TableRow>
-          ))}
+          </thead>
+          <tbody>
+            {versions.map(version => (
+              <TableRow key={version.id} $compact={version.current}>
+                <Cell>{version.label}</Cell>
+                <Cell $muted>{version.savedAt} · {version.author}</Cell>
+                <Cell>{version.changeSummary}</Cell>
+                <Cell>
+                  {version.current ? '현재 버전' : (
+                    <RollbackButton
+                      variant="ghost"
+                      icon={<Octicon name="history" size={16} />}
+                      disabled={!onRollback}
+                      onClick={() => setRollbackVersionId(version.id)}
+                    >되돌리기</RollbackButton>
+                  )}
+                </Cell>
+              </TableRow>
+            ))}
+          </tbody>
         </Table>
       </Surface>
 

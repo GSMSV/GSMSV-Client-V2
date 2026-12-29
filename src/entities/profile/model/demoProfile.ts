@@ -1,5 +1,5 @@
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
-import { listDemoTeams } from '../../team/demo';
+import { listDemoTeams } from '../../team/@x/profile';
 import { createId } from '../../../shared/lib';
 
 export interface DemoProfile {

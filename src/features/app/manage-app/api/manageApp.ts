@@ -1,29 +1,5 @@
 import { requestJson } from '../../../../shared/api';
-
-export interface AppPermissions {
-  view: boolean;
-  update: boolean;
-  extend: boolean;
-  delete: boolean;
-  [permission: string]: boolean;
-}
-
-export interface AppDetail {
-  grn: string;
-  id: string;
-  name: string;
-  owner: { type: 'user' | 'team'; id: string; name: string };
-  status: string;
-  created_by: string;
-  created_at: string;
-  updated_at: string;
-  expires_at: string;
-  permissions: AppPermissions;
-  envs: Array<{ id: string; name: string }>;
-  services: string[];
-  domains: string[];
-  deployments: string[];
-}
+import type { AppDetail } from '../../../../entities/app';
 
 export interface AppOperationResponse {
   operation: { id: string; status: string; stage: string | null };

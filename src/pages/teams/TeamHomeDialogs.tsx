@@ -1,5 +1,5 @@
 import type { TeamDetail } from '../../entities/team';
-import type { DemoTeamDetail } from '../../entities/team/demo';
+import type { DemoTeamDetail } from '../../entities/team';
 import { AccountDialog } from '../../features/settings/demo-account/ui/AccountDialog';
 import { TeamQuotaRequestDialog } from '../../features/team/request-quota';
 import { Button } from '../../shared/ui/controls';

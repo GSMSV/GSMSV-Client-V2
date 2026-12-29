@@ -1,7 +1,7 @@
 import { redirect, type LoaderFunctionArgs } from 'react-router';
 import { saveSessionUser } from '../../../entities/session';
 import { getSafeRedirect } from '../../../shared/lib';
-import { exchangeLoginCode, LoginExchangeFailure } from '../../../features/auth/exchange-code/api/exchangeLoginCode';
+import { exchangeLoginCode, LoginExchangeFailure } from '../../../features/auth/exchange-code';
 
 export async function loginCallbackLoader({ request }: LoaderFunctionArgs) {
   const callbackUrl = new URL(request.url);

@@ -1,6 +1,6 @@
 import type { AdminResource, InfraNode, NodeVm } from './model/types';
 import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../shared/demo';
-import { getDemoVmState, removeDemoVm, saveDemoVmState } from '../vm';
+import { getDemoVmState, removeDemoVm, saveDemoVmState } from '../vm/@x/infra-node';
 
 export interface DemoInfraFailure {
   name: string;

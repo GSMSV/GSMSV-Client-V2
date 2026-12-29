@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useEffectEvent, type RefObject } from 'react';
 
 /**
  * 네이티브 `<dialog>`를 쓰지 않는 오버레이 대화상자에 Esc 닫기와 포커스 복귀를 붙인다.
@@ -6,8 +6,7 @@ import { useEffect, useRef, type RefObject } from 'react';
  * `container`를 넘기면 열릴 때 그 안의 첫 입력 요소(없으면 버튼)로 포커스를 옮긴다.
  */
 export function useOverlayDismiss(open: boolean, onDismiss: () => void, container?: RefObject<HTMLElement | null>) {
-  const latest = useRef(onDismiss);
-  latest.current = onDismiss;
+  const dismiss = useEffectEvent(onDismiss);
 
   useEffect(() => {
     if (!open) return;
@@ -20,7 +19,7 @@ export function useOverlayDismiss(open: boolean, onDismiss: () => void, containe
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       event.preventDefault();
-      latest.current();
+      dismiss();
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => {

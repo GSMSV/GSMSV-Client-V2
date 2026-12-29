@@ -1,18 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { isDemoMode } from '../../shared/demo';
 import styled from 'styled-components';
-import { getAppStatusDisplay } from '../../entities/app';
+import { getAppStatusDisplay, type AppDetail, type AppEnvironment } from '../../entities/app';
 import { getSessionUser } from '../../entities/session';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { ApiRequestError } from '../../shared/api';
 import { Button } from '../../shared/ui/controls';
 import { SegmentedControl } from '../../shared/ui/controls/SelectionControls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-import { extendApp } from '../../features/app/view-app/api/extendApp';
-import { getApp, type AppDetail, type AppEnvironment } from '../../features/app/view-app/api/getApp';
+import { StudentShell, useResourceScope } from '../../widgets/student-shell';
+import { extendApp, getApp } from '../../features/app/manage-app';
 import { font } from '../../shared/theme';
 import { Breadcrumb, Caption, Caption as SummaryCaption, Description, Description as Subtitle, DialogTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
@@ -217,7 +215,6 @@ const SubsectionDivider = styled.div`
 interface LoadableApp { value: AppDetail | null; loading: boolean; error: boolean; notFound: boolean; }
 
 const initialLoadable = (): LoadableApp => ({ value: null, loading: true, error: false, notFound: false });
-const roleLabel: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
 
 function formatDateTime(value: string) {
   const date = new Date(value);
@@ -278,7 +275,6 @@ function LiveAppOverviewPage() {
   const { appGrn } = useParams<{ appGrn: string }>();
   const user = getSessionUser();
   const [app, setApp] = useState<LoadableApp>(initialLoadable);
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [retryKey, setRetryKey] = useState(0);
   const [selectedEnvironmentId, setSelectedEnvironmentId] = useState<string>();
   const [extending, setExtending] = useState(false);
@@ -310,46 +306,7 @@ function LiveAppOverviewPage() {
     return () => controller.abort();
   }, [loadApp, retryKey]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void listMyTeams(controller.signal)
-      .then(value => { if (!controller.signal.aborted) setTeams(value); })
-      .catch(() => { if (!controller.signal.aborted) setTeams([]); });
-    return () => controller.abort();
-  }, []);
-
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    const owner = app.value?.owner;
-    const teamId = owner?.type === 'team' ? owner.id : undefined;
-    if (item === 'home') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}` : '/');
-    if (item === 'team') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}` : '/teams');
-    if (item === 'apps') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}/apps` : '/apps');
-    if (item === 'database') navigate(teamId ? `/databases?owner=${encodeURIComponent(teamId)}` : '/databases');
-
-    return ['home', 'team', 'apps', 'database'].includes(item);
-  };
-
-  const scopeOptions = useMemo(() => {
-    const owner = app.value?.owner;
-    const options = [
-      { id: 'personal', label: '내 Resources', selected: owner?.type !== 'team', onSelect: () => navigate('/apps') },
-      ...teams.map(team => ({
-        id: team.id,
-        label: `${team.name} · ${roleLabel[team.my_role]}`,
-        selected: owner?.type === 'team' && owner.id === team.id,
-        onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}/apps`),
-      })),
-    ];
-    if (owner?.type === 'team' && !teams.some(team => team.id === owner.id)) {
-      options.push({
-        id: owner.id,
-        label: `${owner.name} · 팀`,
-        selected: true,
-        onSelect: () => navigate(`/teams/${encodeURIComponent(owner.id)}/apps`),
-      });
-    }
-    return options;
-  }, [app.value?.owner, navigate, teams]);
+  const scopeOptions = useResourceScope('apps', app.value?.owner);
 
   const handleExtend = async () => {
     if (!app.value || !appGrn || extending || !canExtendNow(app.value)) return;
@@ -376,12 +333,6 @@ function LiveAppOverviewPage() {
       scopeLabel={scopeLabel}
       scopeOptions={scopeOptions}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       {children}
     </StudentShell>

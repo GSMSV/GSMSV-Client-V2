@@ -1,4 +1,4 @@
-import type { DemoManagedService, getDemoAppQuota } from "../../../entities/app/demo";
+import type { DemoManagedService, getDemoAppQuota } from "../../../entities/app";
 import { SliderField, Switch, TextField } from "../../../shared/ui/controls";
 import { Octicon } from "../../../shared/ui/icons";
 import { CodeLines } from "./CodeLines";

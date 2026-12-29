@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { GridTable } from '../../shared/ui/layout';
 import { font } from '../../shared/theme';
 import { ErrorCard } from '../../shared/ui/feedback';
 
@@ -391,16 +392,13 @@ export const VmPanel = styled(Card)`
   min-height: 0;
 `;
 
-export const VmTable = styled.div`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
+export const VmTable = styled(GridTable)`
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const vmColumns = 'minmax(0, 241fr) minmax(0, 142fr) minmax(0, 252fr) minmax(0, 142fr) minmax(0, 142fr) minmax(0, 175fr)';
 
-export const VmTableHeader = styled.div`
+export const VmTableHeader = styled.tr`
   display: grid;
   grid-template-columns: ${vmColumns};
   border-radius: ${({ theme }) => theme.radii.base}px;
@@ -408,12 +406,12 @@ export const VmTableHeader = styled.div`
   color: ${({ theme }) => theme.colors.muted};
   ${font('caption')}
 
-  > span { padding: 12px; }
+  > th { padding: 12px; }
 
   @media (max-width: 800px) { display: none; }
 `;
 
-export const VmTableRow = styled.div`
+export const VmTableRow = styled.tr`
   display: grid;
   min-height: 66px;
   grid-template-columns: ${vmColumns};
@@ -430,7 +428,7 @@ export const VmTableRow = styled.div`
   }
 `;
 
-export const VmNameCell = styled.span`
+export const VmNameCell = styled.td`
   display: flex;
   align-items: center;
   gap: 8px;
@@ -448,14 +446,14 @@ export const VmCellLabel = styled.span`
   @media (max-width: 800px) { display: block; }
 `;
 
-export const VmCell = styled.span<{ $tone?: 'primary' }>`
+export const VmCell = styled.td<{ $tone?: 'primary' }>`
   display: flex;
   flex-direction: column;
   gap: 2px;
   color: ${({ theme, $tone }) => $tone === 'primary' ? theme.colors.primary : theme.colors.text};
 `;
 
-export const VmActions = styled.span`
+export const VmActions = styled.td`
   display: flex;
   align-items: center;
   gap: 8px;

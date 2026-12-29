@@ -7,11 +7,11 @@ import { isCurrentUserMember } from './teamsHomeModel';
 import { Button, TextField } from '../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { cancelTeamInvitation, inviteTeamMember, listTeamInvitations, type TeamInvitation } from '../../features/team/manage-invitations';
 import { ApiRequestError } from '../../shared/api';
 import { TeamQuotaRequestDialog } from '../../features/team/request-quota';
-import type { DemoStudentAccount, DemoTeamDetail } from '../../entities/team/demo';
+import type { DemoStudentAccount, DemoTeamDetail } from '../../entities/team';
 import type { TeamMember } from '../../entities/team';
 import { isDemoFixtureMode, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { AccountDialog, DialogCopy } from '../../features/settings/demo-account/ui/AccountDialog';
@@ -296,7 +296,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
     if (!selectedTeamId) { setLoading(false); return; }
     setLoading(true); setError(false); setInviteLoadError(false);
     if (isDemoMode()) {
-      const demo = await import('../../entities/team/demo');
+      const demo = await import('../../entities/team');
       const vmRepository = await import('../../entities/vm');
       try {
         // Figma 33-09 로딩, 33-10 오류(?demoError=team-settings)
@@ -399,7 +399,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
     if (!inviteDialog.account) return;
     setBusyAction('invite');
     try {
-      const { inviteDemoTeamMember } = await import('../../entities/team/demo');
+      const { inviteDemoTeamMember } = await import('../../entities/team');
       inviteDemoTeamMember(selectedTeamId, target);
       setInviteDialog(null);
       setEmail('');
@@ -414,7 +414,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
     setBusyAction(confirmCancel.id); setInviteError('');
     try {
       if (isDemoMode()) {
-        const { cancelDemoTeamInvitation } = await import('../../entities/team/demo');
+        const { cancelDemoTeamInvitation } = await import('../../entities/team');
         cancelDemoTeamInvitation(selectedTeamId, confirmCancel.id);
         setConfirmCancel(null);
         refresh();
@@ -433,7 +433,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
     setBusyAction(invitation.id); setInviteError('');
     try {
       if (isDemoMode()) {
-        const { inviteDemoTeamMember } = await import('../../entities/team/demo');
+        const { inviteDemoTeamMember } = await import('../../entities/team');
         inviteDemoTeamMember(selectedTeamId, invitation.email);
         refresh();
         return;
@@ -447,20 +447,12 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
 
   const submitQuotaRequest = async (tier: '소형' | '중형' | '대형', reason: string) => {
     if (!demoMode || !selectedTeamId) return false;
-    const { createDemoTeamQuotaRequest } = await import('../../entities/team/demo');
+    const { createDemoTeamQuotaRequest } = await import('../../entities/team');
     const request = createDemoTeamQuotaRequest(selectedTeamId, tier, reason);
     if (!request) return false;
     setQuotaRequestSent(true);
     setShowQuotaRequest(false);
     return true;
-  };
-
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'home' || item === 'team') navigate(selectedTeamId ? `/teams/${encodeURIComponent(selectedTeamId)}` : '/teams');
-    else if (item === 'database') navigate(selectedTeamId ? `/databases?owner=${encodeURIComponent(selectedTeamId)}` : '/databases');
-    else if (item === 'apps') navigate(selectedTeamId ? `/teams/${encodeURIComponent(selectedTeamId)}/apps` : '/apps');
-
-    return ['home', 'team', 'database', 'apps'].includes(item);
   };
 
   let content;
@@ -636,13 +628,9 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
       activeItem="team"
       scopeLabel={scopeLabel}
       scopeOptions={scopeOptions}
+      teamScopeId={selectedTeamId ?? undefined}
+      pathOverrides={selectedTeamId ? undefined : { home: '/teams' }}
       userName={userName}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
       hasUnsavedInput={Boolean(email)}
     >
       {content}

@@ -1,15 +1,32 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import {
+  DemoPagePlaceholder,
+  useDemoPageLoad,
+  Alert,
+  Card,
+  CardHeader,
+  Field,
+  Heading,
+  Hint,
+  Input,
+  Muted,
+  PageStack,
+  SectionTitle,
+  Textarea,
+  Title,
+  TitleGroup,
+  WorkflowLayout,
+  DemoOnlyGate,
+} from '../demo-workflows';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { deleteDemoAdminVm, getDemoInfraSnapshot, setDemoAdminVmPower, updateDemoAdminVmDetails, type DemoAdminVmDetailsPatch, type DemoInfraSnapshot } from '../../entities/infra-node/demo';
+import { deleteDemoAdminVm, getDemoInfraSnapshot, setDemoAdminVmPower, updateDemoAdminVmDetails, type DemoAdminVmDetailsPatch, type DemoInfraSnapshot } from '../../entities/infra-node';
 import { addDemoNotification } from '../../entities/notification';
 import { getDemoVmState } from '../../entities/vm';
 import { Button } from '../../shared/ui/controls';
-import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
 import { Banner, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { AdminStat, AdminStats } from './adminDemoUi';
-import { Alert, Card, CardHeader, Field, Heading, Hint, Input, Muted, PageStack, SectionTitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme';
 import { DialogTitle } from '../../shared/ui/typography';
 

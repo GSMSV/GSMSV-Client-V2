@@ -1,6 +1,6 @@
-import { getDemoProfile } from '../../profile';
+import { getDemoProfile } from '../../profile/@x/demo-workflows';
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
-import { getDemoVmState } from '../../vm';
+import { getDemoVmState } from '../../vm/@x/demo-workflows';
 import { createId } from '../../../shared/lib';
 
 export type WorkflowStatus = '대기 중' | '검토 중' | '답변 완료' | '승인 완료' | '거절';

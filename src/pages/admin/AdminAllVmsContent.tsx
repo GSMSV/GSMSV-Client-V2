@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import styled from 'styled-components';
+import { GridTable } from '../../shared/ui/layout';
 import type { AdminResource, InfraNode, NodeVm } from '../../entities/infra-node';
-import type { DemoVmDetails } from '../../entities/infra-node/demo';
+import type { DemoVmDetails } from '../../entities/infra-node';
 import { Button, SelectField, TextField } from '../../shared/ui/controls';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { StatusBadge } from '../../shared/ui/feedback/StatusBadge';
@@ -128,14 +129,11 @@ const TableViewport = styled.div`
   -webkit-overflow-scrolling: touch;
 `;
 
-const Table = styled.div`
-  display: flex;
-  width: 100%;
+const Table = styled(GridTable)`
   min-width: 760px;
-  flex-direction: column;
 `;
 
-const TableRow = styled.div<{ $header?: boolean; $selected?: boolean }>`
+const TableRow = styled.tr<{ $header?: boolean; $selected?: boolean }>`
   display: grid;
   min-height: ${({ $header }) => $header ? '42px' : '46px'};
   grid-template-columns: minmax(0, 1.15fr) minmax(84px, .6fr) minmax(82px, .6fr) minmax(84px, .65fr) minmax(0, 1.35fr) minmax(108px, .65fr);
@@ -145,14 +143,14 @@ const TableRow = styled.div<{ $header?: boolean; $selected?: boolean }>`
   background: ${({ $header, $selected, theme }) => $header ? theme.colors.raised : $selected ? theme.colors.primarySoft : 'transparent'};
 `;
 
-const HeaderCell = styled.div`
+const HeaderCell = styled.th`
   min-width: 0;
   padding: 12px;
   color: ${({ theme }) => theme.colors.muted};
   ${font('label')}
 `;
 
-const Cell = styled.div<{ $muted?: boolean; $primary?: boolean; $danger?: boolean }>`
+const Cell = styled.td<{ $muted?: boolean; $primary?: boolean; $danger?: boolean }>`
   overflow: hidden;
   min-width: 0;
   padding: 12px;
@@ -506,28 +504,32 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
         )}
         {visibleRows.length > 0 ? (
           <TableViewport>
-            <Table role="table" aria-label="전체 VM 목록">
-              <TableRow role="row" $header>
-                <HeaderCell role="columnheader">VM / 소유자</HeaderCell>
-                <HeaderCell role="columnheader">Node</HeaderCell>
-                <HeaderCell role="columnheader">상태</HeaderCell>
-                <HeaderCell role="columnheader">만료일</HeaderCell>
-                <HeaderCell role="columnheader">사용 목적</HeaderCell>
-                <HeaderCell role="columnheader">관리</HeaderCell>
-              </TableRow>
-              {visibleRows.map(row => (
-                <TableRow role="row" key={row.key} $selected={selectedRow?.key === row.key}>
-                  <Cell role="cell"><RowSelect type="button" aria-label={`${row.name}, ${row.ownerEmail} 선택`} aria-pressed={selectedRow?.key === row.key} onClick={() => setSelectedKey(row.key)}>{row.name} · {row.resource?.owner_email === 'GSM Connect' ? '팀 GSM Connect' : row.ownerEmail}</RowSelect></Cell>
-                  <Cell role="cell" $muted>{row.node ?? '—'}</Cell>
-                  <Cell role="cell" title={row.status} $primary={getStatusTone(row.status) === 'primary'} $danger={getStatusTone(row.status) === 'danger'} $muted={getStatusTone(row.status) === 'neutral'}>{row.status}</Cell>
-                  <Cell role="cell" $muted>{demoVmDetails?.[row.grn ?? '']?.expiresAt?.slice(0, 10) ?? <MissingValue title="현재 VM API 응답에 만료일이 없습니다">—</MissingValue>}</Cell>
-                  <Cell role="cell" $muted>{demoVmDetails?.[row.grn ?? '']?.purpose ?? <MissingValue title="현재 VM API 응답에 사용 목적이 없습니다">—</MissingValue>}</Cell>
-                  <Cell role="cell" $primary={selectedRow?.key === row.key}><RowAction type="button" onClick={() => {
-                    setSelectedKey(row.key);
-                    if (row.resource) onOpenDetails?.(row.resource.grn);
-                  }}>{getIcon('arrow-right')}상세 열기</RowAction></Cell>
+            <Table aria-label="전체 VM 목록">
+              <thead>
+                <TableRow $header>
+                  <HeaderCell scope="col">VM / 소유자</HeaderCell>
+                  <HeaderCell scope="col">Node</HeaderCell>
+                  <HeaderCell scope="col">상태</HeaderCell>
+                  <HeaderCell scope="col">만료일</HeaderCell>
+                  <HeaderCell scope="col">사용 목적</HeaderCell>
+                  <HeaderCell scope="col">관리</HeaderCell>
                 </TableRow>
-              ))}
+              </thead>
+              <tbody>
+                {visibleRows.map(row => (
+                  <TableRow key={row.key} $selected={selectedRow?.key === row.key}>
+                    <Cell><RowSelect type="button" aria-label={`${row.name}, ${row.ownerEmail} 선택`} aria-pressed={selectedRow?.key === row.key} onClick={() => setSelectedKey(row.key)}>{row.name} · {row.resource?.owner_email === 'GSM Connect' ? '팀 GSM Connect' : row.ownerEmail}</RowSelect></Cell>
+                    <Cell $muted>{row.node ?? '—'}</Cell>
+                    <Cell title={row.status} $primary={getStatusTone(row.status) === 'primary'} $danger={getStatusTone(row.status) === 'danger'} $muted={getStatusTone(row.status) === 'neutral'}>{row.status}</Cell>
+                    <Cell $muted>{demoVmDetails?.[row.grn ?? '']?.expiresAt?.slice(0, 10) ?? <MissingValue title="현재 VM API 응답에 만료일이 없습니다">—</MissingValue>}</Cell>
+                    <Cell $muted>{demoVmDetails?.[row.grn ?? '']?.purpose ?? <MissingValue title="현재 VM API 응답에 사용 목적이 없습니다">—</MissingValue>}</Cell>
+                    <Cell $primary={selectedRow?.key === row.key}><RowAction type="button" onClick={() => {
+                      setSelectedKey(row.key);
+                      if (row.resource) onOpenDetails?.(row.resource.grn);
+                    }}>{getIcon('arrow-right')}상세 열기</RowAction></Cell>
+                  </TableRow>
+                ))}
+              </tbody>
             </Table>
           </TableViewport>
         ) : (

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import {
   createDomain,
   createFirewallRule,
@@ -18,7 +18,7 @@ import {
   type FirewallProtocol,
   type NetworkProtocol,
 } from '../../entities/network';
-import { getDemoTeam } from '../../entities/team/demo';
+import { getDemoTeam } from '../../entities/team';
 import { canManageDemoVm, useDemoVmResourceState } from '../../entities/vm';
 import { getSessionUser } from '../../entities/session';
 import { consumeDemoFailure, DemoSimulatedError, isDemoMode, simulateDemoRequest } from '../../shared/demo';
@@ -26,7 +26,7 @@ import { Octicon } from '../../shared/ui/icons';
 import { VmUnavailablePage } from '../vm/VmUnavailablePage';
 import { findDeletedDemoVm } from '../vm/vmDemoHelpers';
 import { useOverlayDismiss } from '../../shared/lib';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { DialogTitle, Lead, PageTitle } from '../../shared/ui/typography';
 import { DeleteConfirmDialogBody } from './DeleteConfirmDialog';
 import { DomainAddDialogBody, DomainDetailsDialogBody } from './DomainDialogs';
@@ -73,7 +73,6 @@ function DialogFrame({ title, children, onClose }: { title: string; children: Re
 
 export default function VMNetworkPage() {
   const { vmGrn, teamId: routeTeamId } = useParams<{ vmGrn: string; teamId?: string }>();
-  const navigate = useNavigate();
   const user = getSessionUser();
   const demoMode = isDemoMode();
   const [vmState] = useDemoVmResourceState(vmGrn);
@@ -178,13 +177,6 @@ export default function VMNetworkPage() {
     || (action === 'domain' && (domainForm.subdomain || domainForm.internalPort)),
   );
   const expectedInternalPort = useMemo(() => Number.parseInt(domainForm.internalPort, 10), [domainForm.internalPort]);
-
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'home') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}` : '/');
-    if (item === 'team') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}` : '/teams');
-
-    return ['home', 'team'].includes(item);
-  };
 
   const finishAction = () => {
     setAction(null);
@@ -304,7 +296,7 @@ export default function VMNetworkPage() {
     if (demoMode) {
       const [vmRepository, networkRepository] = await Promise.all([
         import('../../entities/vm'),
-        import('../../entities/network/model/demoNetworkStore'),
+        import('../../entities/network'),
       ]);
       const otherSubdomains = vmRepository.getDemoVmState().vms
         .filter(vm => vm.grn !== networkGrn)
@@ -335,7 +327,7 @@ export default function VMNetworkPage() {
     setError('');
     setSubmitting(true);
     try {
-      const { demoRetryDomain } = await import('../../entities/network/model/demoNetworkStore');
+      const { demoRetryDomain } = await import('../../entities/network');
       demoRetryDomain(networkGrn, domain.id);
       reload();
     } catch (cause) {
@@ -391,12 +383,6 @@ export default function VMNetworkPage() {
       userName={userName}
       scopeDisabled
       scopeDisabledReason={teamId ? '팀 VM Network 화면에서는 현재 팀 범위를 유지합니다.' : 'VM 소유 범위 정보가 제공되지 않아 범위를 변경할 수 없습니다.'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
       hasUnsavedInput={hasUnsavedInput}
     >
       <Page>

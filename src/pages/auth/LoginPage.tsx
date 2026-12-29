@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { useNavigate, useSearchParams } from 'react-router';
-import { LoginErrorDialog, type LoginErrorKind } from '../../features/auth/login-error/ui/LoginErrorDialog';
-import { startDataGsmLogin } from '../../features/auth/start-login/model/startDataGsmLogin';
+import { LoginErrorDialog, type LoginErrorKind } from '../../features/auth/login-error';
+import { startDataGsmLogin } from '../../features/auth/start-login';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';

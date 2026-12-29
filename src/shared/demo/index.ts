@@ -1,17 +1,18 @@
 export {
+  applyDemoMode,
   isDemoMode,
   isDemoStateKey,
   isDemoFixtureMode,
   getDemoResetGeneration,
   readDemoState,
   resetDemoState,
-  startDemoSession,
+  persistDemoMode,
   stopDemoMode,
   writeDemoState,
-} from './model/demoMode';
+} from './demoMode';
 export {
   consumeDemoFailure,
   DemoSimulatedError,
   simulateDemoRequest,
   waitForDemoLatency,
-} from './model/demoSimulation';
+} from './demoSimulation';

@@ -1,5 +1,5 @@
 import type { TeamDetail, TeamSummary } from './model/types';
-import { getSessionUser } from '../session';
+import { getSessionUser } from '../session/@x/team';
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../shared/demo';
 import { createId } from '../../shared/lib';
 

@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import type { DemoManagedApp } from "../../../entities/app/demo";
+import type { DemoManagedApp } from "../../../entities/app";
 import { Modal } from "../DemoAppDialog";
 import { Button } from "../../../shared/ui/controls";
 import { CardTitle, DeletePanel, Field, Subtitle } from "./styles";

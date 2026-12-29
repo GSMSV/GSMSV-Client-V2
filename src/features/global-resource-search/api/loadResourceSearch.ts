@@ -64,9 +64,9 @@ function mapDatabases(databases: DatabaseSummary[], teamById: Map<string, TeamSu
 export async function loadResourceSearch(signal: AbortSignal): Promise<ResourceSearchResult> {
   if (isDemoMode()) {
     const [appDemo, databaseDemo, teamDemo, vmDemo, serverlessDemo] = await Promise.all([
-      import('../../../entities/app/demo'),
-      import('../../../entities/database/demo'),
-      import('../../../entities/team/demo'),
+      import('../../../entities/app'),
+      import('../../../entities/database'),
+      import('../../../entities/team'),
       import('../../../entities/vm'),
       import('../../../entities/serverless'),
     ]);

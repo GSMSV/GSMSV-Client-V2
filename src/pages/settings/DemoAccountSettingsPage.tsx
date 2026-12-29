@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useBlocker, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import { useSettingsBlocker } from './useSettingsBlocker';
 import styled from 'styled-components';
 import { getDemoProfile, signOutDemoProfile, updateDemoProfile, type DemoProfile } from '../../entities/profile';
 import { clearSessionUser, getSessionUser } from '../../entities/session';
-import { listDemoTeams } from '../../entities/team/demo';
+import { listDemoTeams } from '../../entities/team';
 import type { TeamRole } from '../../entities/team';
 import { DemoAccountConnections, DemoAccountPhoto, DemoAccountWithdrawal } from '../../features/settings/demo-account';
 import { Button } from '../../shared/ui/controls';
@@ -11,7 +12,7 @@ import { Banner, ErrorCard, LoadingCard, UnsavedChangesDialog } from '../../shar
 import { simulateDemoRequest } from '../../shared/demo';
 import { Octicon } from '../../shared/ui/icons';
 import { NotificationSettingsPanel } from '../../features/settings/notification-settings';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
 import { Caption } from '../../shared/ui/typography';
 
@@ -169,10 +170,6 @@ function SettingsStateCard({ status, height, compact, onRetry }: {
     : <LoadingCard width="100%" height={height} />;
 }
 
-const navigationPaths: Partial<Record<StudentNavigationKey, string>> = {
-  home: '/', 'vm-create': '/vms/new', database: '/databases', apps: '/apps', team: '/teams', support: '/support/inquiries', settings: '/settings',
-};
-
 const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
 
 export default function DemoAccountSettingsPage() {
@@ -202,19 +199,7 @@ export default function DemoAccountSettingsPage() {
     return () => controller.abort();
   }, [loadAttempt]);
   const unsaved = notificationUnsaved || photoUnsaved;
-  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-    unsaved && nextLocation.pathname !== '/login' && currentLocation.pathname !== nextLocation.pathname,
-  );
-
-  useEffect(() => {
-    if (!unsaved) return;
-    const beforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', beforeUnload);
-    return () => window.removeEventListener('beforeunload', beforeUnload);
-  }, [unsaved]);
+  const blocker = useSettingsBlocker({ unsaved, allowLogin: true });
 
   const save = useCallback((changes: Partial<DemoProfile>) => {
     const next = updateDemoProfile(changes);
@@ -253,12 +238,6 @@ export default function DemoAccountSettingsPage() {
     scopeOptions={scopeOptions}
     userName={profile.name}
     profilePhotoUrl={profile.photoDataUrl}
-    onNavigate={item => { const path = navigationPaths[item]; if (path) navigate(path); return Boolean(path); }}
-    onCreateTeam={() => navigate('/teams/new')}
-    onOpenStatus={() => navigate('/status')}
-    onSelectScope={() => undefined}
-    onSearch={() => undefined}
-    onOpenNotifications={() => undefined}
     onLogoutRequest={goToLogin}
   >
     <Content>

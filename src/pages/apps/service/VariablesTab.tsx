@@ -1,5 +1,5 @@
-import type { DemoAppVariable } from "../../../entities/app/demo";
-import type { listDemoDatabases } from "../../../entities/database/demo";
+import type { DemoAppVariable } from "../../../entities/app";
+import type { listDemoDatabases } from "../../../entities/database";
 import { Button, SelectField, Switch, TextField } from "../../../shared/ui/controls";
 import { Octicon } from "../../../shared/ui/icons";
 import { CodeLines } from "./CodeLines";

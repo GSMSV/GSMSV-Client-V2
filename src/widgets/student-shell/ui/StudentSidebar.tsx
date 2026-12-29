@@ -1,21 +1,9 @@
 import type { KeyboardEventHandler, RefObject } from 'react';
 import styled from 'styled-components';
-import { Button, NavigationItem } from '../../../shared/ui/controls';
-import { mobileNavigationMedia } from '../../../shared/ui/controls';
+import { Button, NavigationItem, mobileNavigationMedia } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { font } from '../../../shared/theme';
-
-export type StudentNavigationKey =
-  | 'home'
-  | 'vm-create'
-  | 'serverless'
-  | 'database'
-  | 'apps'
-  | 'team'
-  | 'docs'
-  | 'support'
-  | 'settings'
-  | 'none';
+import type { StudentNavigationKey } from '../model/navigation';
 
 const Sidebar = styled.aside<{ $open: boolean }>`
   position: sticky;

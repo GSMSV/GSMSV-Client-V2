@@ -1,5 +1,5 @@
 import type { InfraNode } from '../../entities/infra-node';
-import type { DemoInfraSnapshot } from '../../entities/infra-node/demo';
+import type { DemoInfraSnapshot } from '../../entities/infra-node';
 import { Button } from '../../shared/ui/controls';
 import { Description, SectionTitle } from '../../shared/ui/typography';
 import { formatPercent, formatUptime, icon, summarizeMemory, type LoadState, type NodeVmState } from './infrastructureModel';

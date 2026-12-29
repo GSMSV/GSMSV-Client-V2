@@ -7,7 +7,7 @@ import { ApiRequestError } from '../../shared/api';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
 import { Caption, Lead, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
@@ -313,14 +313,6 @@ const docsTopics: DocsTopic[] = [
     ],
   },
 ];
-const navigationPaths: Partial<Record<StudentNavigationKey, string>> = {
-  home: '/',
-  database: '/databases',
-  apps: '/apps',
-  team: '/teams',
-  settings: '/settings',
-};
-
 export default function AuthenticatedDocsPage() {
   const navigate = useNavigate();
   const user = getSessionUser();
@@ -336,7 +328,7 @@ export default function AuthenticatedDocsPage() {
   useEffect(() => {
     const controller = new AbortController();
     if (demoMode) {
-      void import('../../entities/team/demo').then(({ listDemoTeams }) => {
+      void import('../../entities/team').then(({ listDemoTeams }) => {
         if (!controller.signal.aborted) setTeams(listDemoTeams());
       }).catch(() => {
         if (!controller.signal.aborted) setTeams([]);
@@ -373,13 +365,6 @@ export default function AuthenticatedDocsPage() {
     })),
   ], [navigate, teams]);
 
-  const onNavigate = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    const path = navigationPaths[item];
-    if (path) void navigate(path);
-
-    return Boolean(path);
-  };
-
   return (
     <StudentShell
       activeItem="docs"
@@ -387,12 +372,6 @@ export default function AuthenticatedDocsPage() {
       scopeOptions={scopeOptions}
       disabledNavigationItems={demoMode ? [] : ['vm-create', 'serverless', 'support']}
       userName={user?.name ?? '사용자'}
-      onNavigate={onNavigate}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       <Page>
         <Caption>Docs</Caption>

@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { canExtendDemoTeamVm, canManageDemoVm, canRecoverDemoVm, cancelDemoVmCreateRequest, demoTeamReferenceTime, formatDemoVmDate, getDemoVmDaysRemaining, getDemoVmExpiryTime, getDemoVmGraceEnd, getDemoVmState, isDemoVmExpired, isDemoVmInitializing, requestDemoVmPower, saveDemoVmState, startDemoVm, useDemoVmResourceState } from '../../entities/vm';
 import { getDemoNetworkState, restoreDefaultPortForwards } from '../../entities/network';
 import { DemoVmExtensionDialog, useDemoVmExtension } from '../../features/vm-extension';
-import { getDemoTeam } from '../../entities/team/demo';
+import { getDemoTeam } from '../../entities/team';
 import { isDemoFixtureMode, isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { ModalSurface } from '../../shared/ui/feedback';
@@ -121,7 +121,6 @@ export function VmOverviewPage() {
   const [retrySeconds, setRetrySeconds] = useState(0);
   const [powerOperation, setPowerOperation] = useState<PowerOperation>(null);
   const [cancelDialog, setCancelDialog] = useState<'confirm' | 'started' | null>(null);
-  const [networkVersion, setNetworkVersion] = useState(0);
   const powerTimer = useRef<number | null>(null);
   const [permissionAction, setPermissionAction] = useState<PowerActionLabel | null>(null);
   const [extendedStopped, setExtendedStopped] = useState<ExtendedStoppedNotice | null>(null);
@@ -129,7 +128,7 @@ export function VmOverviewPage() {
   const load = useVmPageLoad('vm', vmId);
   const vm = useMemo(() => state.vms.find(item => item.id === vmId), [state.vms, vmId]);
   const initializing = vm ? isDemoVmInitializing(vm) : false;
-  const networkState = useMemo(() => vm && vm.status !== 'queued' ? getDemoNetworkState(vm.grn) : null, [vm?.grn, vm?.status, networkVersion]);
+  const networkState = vm && vm.status !== 'queued' ? getDemoNetworkState(vm.grn) : null;
   useEffect(() => {
     if (!retryAt) return;
     function updateCountdown() {
@@ -321,7 +320,7 @@ export function VmOverviewPage() {
     if (!canManageDemoVm(vmRecord)) return;
     try {
       await restoreDefaultPortForwards(vmRecord.grn);
-      setNetworkVersion(version => version + 1);
+      setState(getDemoVmState());
       setNotice('기본 포트를 복원했습니다. 새로 배정된 SSH 외부 포트를 확인해 주세요.');
     } catch {
       setNotice('기본 포트를 복원하지 못했습니다. 잠시 후 다시 시도해 주세요.');

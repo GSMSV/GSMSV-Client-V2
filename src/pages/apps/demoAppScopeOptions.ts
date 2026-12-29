@@ -1,4 +1,4 @@
-import { listDemoTeams } from '../../entities/team/demo';
+import { listDemoTeams } from '../../entities/team';
 import type { AppOwner } from '../../entities/app';
 
 export function demoAppScopeOptions(owner: AppOwner | undefined, navigate: (path: string) => void) {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { createTeam } from '../../features/team/create-team';
@@ -9,7 +10,6 @@ import { Button, TextField } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
 import { StudentShell } from '../../widgets/student-shell';
 import { getSessionUser } from '../../entities/session';
-import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
 import { font } from '../../shared/theme';
 import { Caption, Caption as Breadcrumb, Description, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
@@ -207,7 +207,7 @@ export default function TeamCreatePage() {
   useEffect(() => {
     if (isDemoMode()) {
       let cancelled = false;
-      void import('../../entities/team/demo').then(({ listDemoTeams }) => {
+      void import('../../entities/team').then(({ listDemoTeams }) => {
         if (!cancelled) setTeams(listDemoTeams());
       });
       return () => { cancelled = true; };
@@ -261,18 +261,6 @@ export default function TeamCreatePage() {
       scopeLabel="내 Resources"
       scopeOptions={scopeOptions}
       userName={user?.name ?? '사용자'}
-      onNavigate={(item) => {
-        if (item === 'team') navigate('/teams');
-        else if (item === 'database') navigate('/databases');
-        else if (item === 'apps') navigate('/apps');
-        else if (item === 'vm-create') navigate('/vms/new');
-        return ['team', 'database', 'apps', 'vm-create'].includes(item);
-      }}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => {}}
-      onOpenNotifications={() => undefined}
       hasUnsavedInput={Boolean(name || purpose)}
     >
       <Page>

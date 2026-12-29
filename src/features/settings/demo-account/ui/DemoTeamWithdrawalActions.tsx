@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { getDemoDisbandResources } from '../model/approveTeamDisband';
 import type { TeamMember } from '../../../../entities/team';
-import { leaveDemoTeam, removeDemoTeamMember, setDemoDisbandRequest, transferDemoTeamLeadership, updateDemoTeamMemberRole, type DemoTeamDetail } from '../../../../entities/team/demo';
+import { leaveDemoTeam, removeDemoTeamMember, setDemoDisbandRequest, transferDemoTeamLeadership, updateDemoTeamMemberRole, type DemoTeamDetail } from '../../../../entities/team';
 import { Button, TextField } from '../../../../shared/ui/controls';
 import { AccountDialog, DialogCopy } from './AccountDialog';
 

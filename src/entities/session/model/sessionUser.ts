@@ -43,15 +43,17 @@ export function getSessionUser(): SessionUser | null {
   return null;
 }
 
-export function saveSessionUser(user: SessionUser) {
+export function saveSessionUser(user: SessionUser): boolean {
   if (typeof window === 'undefined') {
-    return;
+    return false;
   }
 
   try {
     window.sessionStorage.setItem(sessionUserKey, JSON.stringify(user));
+    return true;
   } catch {
     // Session storage may be unavailable; the HttpOnly auth cookies remain authoritative.
+    return false;
   }
 }
 

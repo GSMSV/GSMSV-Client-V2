@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { canManageDemoVm, getDemoVmQuota, getDemoVmState, removeDemoVm, saveDemoVmState, useDemoVmResourceState } from '../../entities/vm';
 import { clearDemoNetworkState, getDemoNetworkState, saveDemoNetworkState } from '../../entities/network';
-import { getDemoTeam } from '../../entities/team/demo';
+import { getDemoTeam } from '../../entities/team';
 import { consumeDemoFailure, isDemoMode } from '../../shared/demo';
 import { Button, SliderField } from '../../shared/ui/controls';
 import { DeleteConfirmDialog } from '../../shared/ui/feedback';

@@ -12,7 +12,7 @@ import { consumeDemoFailure, isDemoMode, simulateDemoRequest } from '../../share
 import { Button } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { Breadcrumb, PageTitle } from '../../shared/ui/typography';
 // 스타일 모듈은 위 공용 모듈 뒤에 불러와야 styled-components 주입 순서가 분리 전과 같다.
 import { Heading, Notice, Page, Sections } from './styles';
@@ -71,13 +71,14 @@ export default function PersonalResourcesPage() {
   const load = useCallback(async (signal: AbortSignal) => {
     if (demoMode) {
       setDemoLoad(current => current === 'ready' ? current : 'loading');
-      const [demo, vmRepository, appRepository, serverlessRepository, databaseRepository, workflows] = await Promise.all([
+      const [demo, vmRepository, appRepository, serverlessRepository, databaseRepository, workflows, { isDemoWorkspaceFirstVisit, getDemoPersonalAppQuota }] = await Promise.all([
         import('../../entities/home'),
         import('../../entities/vm'),
-        import('../../entities/app/demo'),
+        import('../../entities/app'),
         import('../../entities/serverless'),
-        import('../../entities/database/demo'),
+        import('../../entities/database'),
         import('../../entities/demo-workflows'),
+        import('../../features/demo-workspace'),
       ]);
       await serverlessRepository.loadDemoServerlessState();
       if (signal.aborted) return;
@@ -86,7 +87,7 @@ export default function PersonalResourcesPage() {
       const vmState = vmRepository.getDemoVmState();
       const personalVms = vmState.vms.filter(vm => vm.owner === 'personal');
       const personalFunctions = serverlessRepository.getDemoServerlessFunctions();
-      const firstVisit = demo.isDemoWorkspaceFirstVisit();
+      const firstVisit = isDemoWorkspaceFirstVisit();
       setFirstVisitGuess(firstVisit);
       try {
         await simulateDemoRequest('home', signal);
@@ -117,24 +118,18 @@ export default function PersonalResourcesPage() {
       } : null);
       setDemoVms(personalVms);
       setInitializingVms(personalVms.filter(vmRepository.isDemoVmInitializing).map(vm => vm.id));
-      setApps({ value: appRepository.getDemoAppSummaries({ type: 'user', id: 'demo-student', name: '김지민' }), loading: false, error: false });
+      setApps({ value: appRepository.getDemoAppSummaries(appRepository.demoPersonalAppOwner), loading: false, error: false });
       const personalDatabases = databaseRepository.listDemoDatabases('me');
       setDatabaseFunctions(Object.fromEntries(personalDatabases.map(database => [database.grn, databaseRepository.getDemoDatabaseConnectedFunctions(database.grn)])));
       setDatabases({ value: personalDatabases, loading: false, error: false });
       const serverlessQuota = serverlessRepository.getDemoServerlessQuota();
-      const appQuota = appRepository.getDemoAppQuota(appRepository.demoPersonalAppOwner);
       setQuota({
         value: {
           ...demo.demoHomeQuota,
           db: databaseRepository.getDemoDatabaseQuota().db,
           vm: withPersonalVmQuota(demo.demoHomeQuota.vm, vmState.personalQuota),
           fn: serverlessQuota,
-          app: {
-            ...demo.demoHomeQuota.app,
-            count: { used: appQuota.count, limit: appQuota.limit },
-            memory_mb: { used: appQuota.usedMemory, limit: appRepository.demoAppMemoryLimit },
-            always_on: { ...demo.demoHomeQuota.app.always_on, used: appQuota.alwaysOn },
-          },
+          app: getDemoPersonalAppQuota(),
         },
         loading: false,
         error: false,
@@ -173,7 +168,7 @@ export default function PersonalResourcesPage() {
   useEffect(() => {
     if (demoMode) {
       let cancelled = false;
-      void import('../../entities/team/demo').then(repository => {
+      void import('../../entities/team').then(repository => {
         if (cancelled) return;
         setTeams(repository.listDemoTeams());
         setTeamsError(false);
@@ -213,17 +208,7 @@ export default function PersonalResourcesPage() {
       selected: false,
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
-  ], [demoMode, navigate, teams]);
-
-  const onNavigate = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'home') navigate('/');
-    else if (item === 'database') navigate('/databases');
-    else if (item === 'apps') navigate('/apps');
-    else if (item === 'team') navigate('/teams');
-    else if (item === 'settings') navigate('/settings');
-
-    return ['home', 'database', 'apps', 'team', 'settings'].includes(item);
-  };
+  ], [navigate, teams]);
 
   const personalVmQuota = quota.value?.vm;
   const personalVmCreateReason = !personalVmQuota
@@ -333,12 +318,6 @@ export default function PersonalResourcesPage() {
       scopeLabel="내 Resources"
       scopeOptions={scopeOptions}
       userName={user?.name ?? '사용자'}
-      onNavigate={onNavigate}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       <Page>
         <Breadcrumb>워크스페이스 / 내 Resources</Breadcrumb>

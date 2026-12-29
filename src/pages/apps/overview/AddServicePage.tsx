@@ -8,14 +8,13 @@ import {
   getDemoAppQuota,
   isDemoAppExpired,
   isDemoAppSubdomainAvailable,
-} from "../../../entities/app/demo";
+} from "../../../entities/app";
 import { getSessionUser } from "../../../entities/session";
 import { demoAppScopeOptions } from '../demoAppScopeOptions';
 import { isDemoMode } from "../../../shared/demo";
 import { Button } from "../../../shared/ui/controls";
 import {
   StudentShell,
-  type StudentNavigationKey,
 } from "../../../widgets/student-shell";
 import { TitleGroup } from '../../../shared/ui/typography';
 import { ServiceAddressCard, ServiceBasicsCard, ServiceResourcesCard, type DemoServiceType } from "./AddServiceSections";
@@ -44,16 +43,7 @@ export function DemoAddServicePage() {
   const [cpu, setCpu] = useState(0.5);
   const [notice, setNotice] = useState("");
   const teamPath = app?.owner?.type === "team" ? `/teams/${encodeURIComponent(app.owner.id)}` : "";
-  const listPath = `${teamPath}/apps`;
   const scopeOptions = demoAppScopeOptions(app?.owner, navigate);
-  const go = (item: Exclude<StudentNavigationKey, "none">) => {
-    if (item === "home") navigate(teamPath || "/");
-    if (item === "apps") navigate(listPath);
-    if (item === "team") navigate(teamPath || "/teams");
-    if (item === "database") navigate(teamPath ? `/databases?owner=${encodeURIComponent(app?.owner?.id ?? "")}` : "/databases");
-
-    return ['home', 'apps', 'team', 'database'].includes(item);
-  };
   if (!isDemoMode() || !app || !canManageDemoApp(app) || isDemoAppExpired(app))
     return (
       <StudentShell
@@ -61,12 +51,6 @@ export function DemoAddServicePage() {
         scopeLabel={teamPath ? app?.owner?.name ?? "팀 Resources" : "내 Resources"}
         scopeOptions={scopeOptions}
         userName={user?.name ?? "김지민"}
-        onNavigate={go}
-        onCreateTeam={() => navigate("/teams/new")}
-        onOpenStatus={() => navigate("/status")}
-        onSelectScope={() => undefined}
-        onSearch={() => undefined}
-        onOpenNotifications={() => undefined}
       >
         <Page>
           <Card>
@@ -82,12 +66,6 @@ export function DemoAddServicePage() {
       scopeLabel={teamPath ? app?.owner?.name ?? "팀 Resources" : "내 Resources"}
       scopeOptions={scopeOptions}
       userName={user?.name ?? "김지민"}
-      onNavigate={go}
-      onCreateTeam={() => navigate("/teams/new")}
-      onOpenStatus={() => navigate("/status")}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       <Page>
         <Breadcrumb>Apps / {app.name}</Breadcrumb>

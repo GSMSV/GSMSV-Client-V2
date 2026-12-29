@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import styled from 'styled-components';
 import { getApiHealth, type ApiHealth } from '../../features/status/get-api-health';
 import { ApiRequestError } from '../../shared/api';
-import { isDemoMode } from '../../shared/demo/model/demoMode';
+import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';

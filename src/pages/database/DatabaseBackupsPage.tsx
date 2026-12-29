@@ -4,12 +4,12 @@ import styled from 'styled-components';
 import { downloadDatabaseBackup, getDatabase, listDatabaseBackups, restoreDatabaseBackup } from '../../entities/database';
 import type { DatabaseBackup, DatabaseDetail, RestoreDatabaseBackupResponse } from '../../entities/database';
 import { getSessionUser } from '../../entities/session';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell, useResourceScope } from '../../widgets/student-shell';
+import { databaseListPath } from './databaseListPath';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
@@ -94,7 +94,6 @@ export default function DatabaseBackupsPage() {
   const navigate = useNavigate();
   const user = getSessionUser();
   const [detail, setDetail] = useState<Loadable<DatabaseDetail>>(initial);
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [backups, setBackups] = useState<Loadable<DatabaseBackup[]>>(initial);
   const [retryKey, setRetryKey] = useState(0);
   const [selectedBackup, setSelectedBackup] = useState<DatabaseBackup | null>(null);
@@ -113,7 +112,7 @@ export default function DatabaseBackupsPage() {
         if (!signal.aborted) { setDetail({ value: null, loading: false, error: true }); setBackups({ value: null, loading: false, error: true }); }
         return;
       }
-      const demo = await import('../../entities/database/demo');
+      const demo = await import('../../entities/database');
       if (signal.aborted) return;
       const value = demo.getDemoDatabase(databaseGrn);
       setDetail(value ? { value, loading: false, error: false } : { value: null, loading: false, error: true });
@@ -147,23 +146,6 @@ export default function DatabaseBackupsPage() {
   }, []);
 
   useEffect(() => {
-    if (isDemoMode()) {
-      let cancelled = false;
-      void import('../../entities/team/demo').then(({ listDemoTeams }) => {
-        if (!cancelled) setTeams(listDemoTeams());
-      });
-      return () => { cancelled = true; };
-    }
-    const controller = new AbortController();
-    void listMyTeams(controller.signal).then(value => {
-      if (!controller.signal.aborted) setTeams(value);
-    }).catch(() => {
-      if (!controller.signal.aborted) setTeams([]);
-    });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
     if (!selectedBackup) return;
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && !restoring) setSelectedBackup(null); };
     window.addEventListener('keydown', onKeyDown);
@@ -171,41 +153,8 @@ export default function DatabaseBackupsPage() {
   }, [selectedBackup, restoring]);
 
   const sortedBackups = useMemo(() => [...(backups.value ?? [])].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()), [backups.value]);
-  const databaseListPath = (database: DatabaseDetail) => database.owner.type === 'team'
-    ? `/databases?owner=${encodeURIComponent(database.owner.id)}`
-    : '/databases';
-  const teamPath = (database: DatabaseDetail, suffix = '') => `/teams/${encodeURIComponent(database.owner.id)}${suffix}`;
-  const scopeOptions = useMemo(() => {
-    const owner = detail.value?.owner;
-    const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
-    const options = [
-      { id: 'personal', label: '내 Resources', selected: owner?.type !== 'team', onSelect: () => navigate('/databases') },
-      ...teams.map(team => ({
-        id: team.id,
-        label: `${team.name} · ${roleLabels[team.my_role]}`,
-        selected: owner?.type === 'team' && team.id === owner.id,
-        onSelect: () => navigate(`/databases?owner=${encodeURIComponent(team.id)}`),
-      })),
-    ];
-    if (owner?.type === 'team' && !options.some(option => option.id === owner.id)) {
-      options.push({
-        id: owner.id,
-        label: `${owner.name} · 팀`,
-        selected: true,
-        onSelect: () => navigate(`/databases?owner=${encodeURIComponent(owner.id)}`),
-      });
-    }
-    return options;
-  }, [detail.value?.owner, navigate, teams]);
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    const current = detail.value;
-    if (item === 'database') navigate(current ? databaseListPath(current) : '/databases');
-    if (item === 'apps') navigate(current?.owner.type === 'team' ? teamPath(current, '/apps') : '/apps');
-    if (item === 'home') navigate(current?.owner.type === 'team' ? teamPath(current) : '/');
-    if (item === 'team') navigate(current?.owner.type === 'team' ? teamPath(current) : '/teams');
 
-    return ['database', 'apps', 'home', 'team'].includes(item);
-  };
+  const scopeOptions = useResourceScope('database', detail.value?.owner);
 
   const download = async (backup: DatabaseBackup) => {
     if (downloadingId) return;
@@ -239,7 +188,7 @@ export default function DatabaseBackupsPage() {
     try {
       let result: RestoreDatabaseBackupResponse;
       if (isDemoMode()) {
-        const demo = await import('../../entities/database/demo');
+        const demo = await import('../../entities/database');
         const preRestoreId = `pre-restore-${createId()}`;
         const savedPreRestoreBackup = demo.addDemoPreRestoreBackup(databaseGrn, {
           id: preRestoreId,
@@ -278,7 +227,7 @@ export default function DatabaseBackupsPage() {
   const backupTable = backups.value && backups.value.length > 0;
 
   return (
-    <StudentShell activeItem="database" scopeLabel={scopeOptions.find(option => option.selected)?.label ?? (detail.value?.owner.type === 'team' ? `${detail.value.owner.name} · 팀` : '내 Resources')} scopeOptions={scopeOptions} userName={user?.name ?? '사용자'} onNavigate={navigateFromShell} onCreateTeam={() => navigate('/teams/new')} onOpenStatus={() => navigate('/status')} onSelectScope={() => undefined} onSearch={() => undefined} onOpenNotifications={() => undefined} hasUnsavedInput={Boolean(selectedBackup && confirmName)}>
+    <StudentShell activeItem="database" scopeLabel={scopeOptions.find(option => option.selected)?.label ?? (detail.value?.owner.type === 'team' ? `${detail.value.owner.name} · 팀` : '내 Resources')} scopeOptions={scopeOptions} userName={user?.name ?? '사용자'} hasUnsavedInput={Boolean(selectedBackup && confirmName)}>
       <Page>
         <Breadcrumb type="button" onClick={() => navigate(detail.value ? databaseListPath(detail.value) : '/databases')}>Database</Breadcrumb>
         {detail.loading && !detail.value ? <LoadingCard width="100%" height={416} /> : detail.error || !detail.value ? (

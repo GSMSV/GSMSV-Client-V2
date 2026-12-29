@@ -1,17 +1,35 @@
 import { useMemo, useState } from 'react';
+import {
+  DemoPagePlaceholder,
+  useDemoPageLoad,
+  Alert,
+  Card,
+  CardHeader,
+  Field,
+  Heading,
+  Hint,
+  Muted,
+  PageStack,
+  SectionTitle,
+  Table,
+  TableWrap,
+  Textarea,
+  Title,
+  TitleGroup,
+  WorkflowLayout,
+  DemoOnlyGate,
+} from '../demo-workflows';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getDemoInquiries, saveDemoInquiries, type Inquiry } from '../../entities/demo-workflows';
 import { formatDemoInquiryTime } from '../../features/support/create-inquiry';
-import { getDemoInfraSnapshot } from '../../entities/infra-node/demo';
+import { getDemoInfraSnapshot } from '../../entities/infra-node';
 import { addDemoNotification } from '../../entities/notification';
 import { Button } from '../../shared/ui/controls';
-import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
 import { Banner, ModalSurface } from '../../shared/ui/feedback';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { AdminCount, AdminStatusText, AdminTab, AdminTabs, AdminTabsRow } from './adminDemoUi';
 import { Octicon } from '../../shared/ui/icons';
-import { Alert, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme';
 import { DialogTitle } from '../../shared/ui/typography';
 

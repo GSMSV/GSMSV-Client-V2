@@ -1,24 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
-import { createPersonalApp, createTeamApp } from '../../features/app/create-app';
-import { checkAppSubdomain, useAppServiceDraft, type AppServiceDraft, type AppServiceType } from '../../features/app/create-app/service';
+import { createPersonalApp, createTeamApp, checkAppSubdomain, useAppServiceDraft, type AppServiceDraft, type AppServiceType } from '../../features/app/create-app';
 import { getSessionUser } from '../../entities/session';
 import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamStatus, type TeamSummary } from '../../entities/team';
 import { ApiRequestError } from '../../shared/api';
 import { Button, SegmentedControl, SliderField, StepIndicator, TextField } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
 import { font } from '../../shared/theme';
 import { Caption, DialogTitle, PageTitle, SectionTitle } from '../../shared/ui/typography';
 
 type DemoServiceModules = {
-  team: typeof import('../../entities/team/demo');
+  team: typeof import('../../entities/team');
   profile: typeof import('../../entities/profile');
-  app: typeof import('../../entities/app/demo');
-  draft: typeof import('../../features/apps/createDemoAppDraft');
+  app: typeof import('../../entities/app');
+  draft: typeof import('../../features/app/create-app');
 };
 
 const formatGb = (mb: number) => new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 }).format(mb / 1024);
@@ -244,10 +243,10 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
     let active = true;
     const controller = new AbortController();
     void simulateDemoRequest('apps-create', controller.signal).then(() => Promise.all([
-      import('../../entities/team/demo'),
+      import('../../entities/team'),
       import('../../entities/profile'),
-      import('../../entities/app/demo'),
-      import('../../features/apps/createDemoAppDraft'),
+      import('../../entities/app'),
+      import('../../features/app/create-app'),
     ])).then(([team, profile, app, draftModule]) => {
       if (!active) return;
       const modules = { team, profile, app, draft: draftModule };
@@ -308,12 +307,6 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
     return () => controller.abort();
   }, [demoMode, teamId, teamStatusRetry]);
 
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'apps') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}/apps` : '/apps');
-
-    return ['apps'].includes(item);
-  };
-
   const scopeOptions = useMemo(() => {
     const options = [
       { id: 'personal', label: '내 Resources', selected: !teamId, onSelect: () => navigate('/apps/new/service') },
@@ -335,7 +328,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
     return options;
   }, [currentTeam, navigate, teamId, teams]);
 
-  const checkSubdomain = useCallback(async () => {
+  const checkSubdomain = async () => {
     const value = subdomainValue.trim();
     if (!isValidSubdomain(value)) {
       setAvailability('unavailable');
@@ -372,7 +365,7 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
         ? '주소 확인 요청이 많습니다. 잠시 후 다시 확인해 주세요.'
         : '주소 사용 가능 여부를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
     }
-  }, [demoMode, demoModules, subdomainValue]);
+  };
 
   const handleCreate = async () => {
     const name = draft.appName.trim();
@@ -463,12 +456,6 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
       scopeLabel={teamId ? '팀 Resources' : '내 Resources'}
       scopeOptions={scopeOptions}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
       hasUnsavedInput={hasUnsavedInput}
     >
       <Page>

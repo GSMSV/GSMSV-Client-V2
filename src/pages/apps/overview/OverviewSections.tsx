@@ -7,7 +7,7 @@ import {
   type DemoManagedApp,
   type DemoManagedService,
   type getDemoAppQuota,
-} from "../../../entities/app/demo";
+} from "../../../entities/app";
 import { DemoAppDialog } from "../DemoAppDialog";
 import { Button, SegmentedControl } from "../../../shared/ui/controls";
 import { Octicon } from "../../../shared/ui/icons";
@@ -34,6 +34,7 @@ import {
 import type { SetState } from "./types";
 
 type OverviewBannersProps = {
+  now: number;
   app: DemoManagedApp;
   appId: string;
   expired: boolean;
@@ -43,13 +44,14 @@ type OverviewBannersProps = {
   navigate: NavigateFunction;
 };
 
-export function OverviewBanners({ app, appId, expired, viewingAsMember, visibleServices, extendUsage, navigate }: OverviewBannersProps) {
+export function OverviewBanners({ now, app, appId, expired, viewingAsMember, visibleServices, extendUsage, navigate }: OverviewBannersProps) {
+  const daysLeft = Math.ceil(((app.expiresAtMs ?? Infinity) - now) / 86_400_000);
   return (
     <>
-      {(expired || (app.expiresAtMs ?? Infinity) - Date.now() <= 7 * 86_400_000) && <StateBanner
+      {(expired || daysLeft <= 7) && <StateBanner
         tone={expired ? "danger" : "primary"}
         icon={<Octicon name="clock" size={20} />}
-        title={expired ? "정지됐습니다 · 3일 뒤 삭제됩니다" : `만료까지 ${Math.max(1, Math.ceil(((app.expiresAtMs ?? Date.now()) - Date.now()) / 86_400_000))}일 남았습니다`}
+        title={expired ? "정지됐습니다 · 3일 뒤 삭제됩니다" : `만료까지 ${Math.max(1, daysLeft)}일 남았습니다`}
         description={expired
           ? `${app.expiresAt}에 사용 기간이 끝났습니다. ${app.stoppedFixture ? "10월 9일 14:00" : formatDemoAppDate(getDemoAppDeletionTime(app))} 전에 연장하면 다시 시작합니다.`
           : `${app.expiresAt}에 정지됩니다. 연장하면 연결한 Database도 앱보다 먼저 끝나지 않게 함께 연장됩니다.`}

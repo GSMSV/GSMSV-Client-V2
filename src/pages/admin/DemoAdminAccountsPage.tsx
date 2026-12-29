@@ -1,6 +1,23 @@
 import { useState, type ReactNode } from 'react';
+import {
+  DemoPagePlaceholder,
+  useDemoPageLoad,
+  Alert,
+  Card,
+  CardHeader,
+  Heading,
+  Hint,
+  Muted,
+  PageStack,
+  SectionTitle,
+  Table,
+  TableWrap,
+  Title,
+  TitleGroup,
+  WorkflowLayout,
+  DemoOnlyGate,
+} from '../demo-workflows';
 import styled from 'styled-components';
-import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
 import { getDemoProfile, updateDemoProfile } from '../../entities/profile';
 import { addDemoNotification } from '../../entities/notification';
 import { AccountDialog, DialogCopy } from '../../features/settings/demo-account';
@@ -8,7 +25,6 @@ import { getDemoAccountRecords, getDemoAccounts, getDemoAdminEmergencyAccess, ge
 import { Button, DateField, SelectField, TextField } from '../../shared/ui/controls';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
-import { Alert, Card, CardHeader, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme';
 
 // Figma 30 외부 계정: 링크 아이콘 + 이름/값, 연결된 계정 줄에만 "연결 강제 해제".

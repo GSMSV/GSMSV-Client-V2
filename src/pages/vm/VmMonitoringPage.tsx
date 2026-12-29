@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { canManageDemoVm, getDemoVmState, isDemoVmExpired, saveDemoVmState, startDemoVm, useDemoVmResourceState } from '../../entities/vm';
-import { getDemoTeam } from '../../entities/team/demo';
+import { getDemoTeam } from '../../entities/team';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';

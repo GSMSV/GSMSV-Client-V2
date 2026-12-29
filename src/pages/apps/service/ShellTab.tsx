@@ -1,4 +1,4 @@
-import type { DemoManagedService } from "../../../entities/app/demo";
+import type { DemoManagedService } from "../../../entities/app";
 import { Button, TextField } from "../../../shared/ui/controls";
 import { Octicon } from "../../../shared/ui/icons";
 import { CodeLines } from "./CodeLines";
@@ -49,7 +49,7 @@ export function ShellTab({
         <CardTitle>
           <Octicon name="terminal" size={16} />
           {service.environment} · {service.name} ·{" "}
-          {shellActive ? `남은 시간 ${Math.ceil(((expiresAt ?? clock) - Math.max(clock, Date.now())) / 60_000)}분` : "셸이 닫혀 있습니다"}
+          {shellActive ? `남은 시간 ${Math.ceil(((expiresAt ?? clock) - clock) / 60_000)}분` : "셸이 닫혀 있습니다"}
         </CardTitle>
         <CodeLines lines={shellActive ? [...service.shellLines.slice(0, -1), `${service.shellLines.at(-1) ?? "$"} ${shellInput}`.trimEnd()] : []} />
         {shellActive && canManage && (

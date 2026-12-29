@@ -1,15 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
+import {
+  DemoPagePlaceholder,
+  useDemoPageLoad,
+  Alert,
+  Card,
+  CardHeader,
+  Field,
+  Heading,
+  Hint,
+  Muted,
+  PageStack,
+  SectionTitle,
+  Table,
+  TableWrap,
+  Textarea,
+  Title,
+  TitleGroup,
+  WorkflowLayout,
+  DemoOnlyGate,
+} from '../demo-workflows';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getDemoDbRequests, getDemoTeamRequests, saveDemoDbRequests, type DedicatedDatabaseRequest } from '../../entities/demo-workflows';
-import { createDemoDatabase, getDemoDatabase, getDemoTeamDedicatedDatabaseQuota, listDemoDatabases } from '../../entities/database/demo';
+import { createDemoDatabase, getDemoDatabase, getDemoTeamDedicatedDatabaseQuota, listDemoDatabases } from '../../entities/database';
 import type { DatabaseEngine } from '../../entities/database';
 import { addDemoNotification } from '../../entities/notification';
-import { getDemoTeam, listDemoTeams } from '../../entities/team/demo';
+import { getDemoTeam, listDemoTeams } from '../../entities/team';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
-import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
-import { Alert, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Table, TableWrap, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { AdminCount, AdminCriteria, AdminSegment, AdminSegmented, AdminStat, AdminStats, AdminStatusText, AdminTab, AdminTabs, AdminTabsRow } from './adminDemoUi';
 import { font } from '../../shared/theme';

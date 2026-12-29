@@ -1,15 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  Badge,
+  Breadcrumb,
+  Card,
+  CardHeader,
+  Field,
+  Heading,
+  Hint,
+  Input,
+  Muted,
+  PageStack,
+  SectionTitle,
+  Select,
+  Subtitle,
+  Textarea,
+  Title,
+  TitleGroup,
+  WorkflowLayout,
+  DemoOnlyGate,
+} from '../demo-workflows';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { getDemoDbRequests, saveDemoDbRequests, type DedicatedDatabaseRequest } from '../../entities/demo-workflows';
 import { getSessionUser } from '../../entities/session';
-import { getDemoTeam } from '../../entities/team/demo';
-import { getDemoTeamDedicatedDatabaseQuota } from '../../entities/database/demo';
+import { getDemoTeam } from '../../entities/team';
+import { getDemoTeamDedicatedDatabaseQuota } from '../../entities/database';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { Alert, Badge, Breadcrumb, Card, CardHeader, Field, Heading, Hint, Input, Muted, PageStack, SectionTitle, Select, Subtitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 

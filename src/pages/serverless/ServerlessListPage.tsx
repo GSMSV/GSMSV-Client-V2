@@ -6,7 +6,7 @@ import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { ServerlessShell } from '../../widgets/serverless-shell';
+import { ServerlessShell } from './ServerlessShell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { ServerlessFunctionLimitDialog } from './ServerlessFunctionLimitDialog';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';

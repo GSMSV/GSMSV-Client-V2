@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { deleteDatabase, getDatabase, renameDatabase, rotateDatabasePassword } from '../../entities/database';
 import type { DatabaseDetail, DatabaseOperation, DatabasePasswordRotation } from '../../entities/database';
 import { getSessionUser } from '../../entities/session';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button, TextField } from '../../shared/ui/controls';
 import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard, RevealableSecret } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell, useResourceScope } from '../../widgets/student-shell';
+import { databaseListPath } from './databaseListPath';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
 import { createId } from '../../shared/lib';
 
@@ -114,7 +114,6 @@ export default function DatabaseSettingsPage(){
   const navigate=useNavigate();
   const user=getSessionUser();
   const [detail,setDetail]=useState<Loadable<DatabaseDetail>>(initial);
-  const [teams,setTeams]=useState<TeamSummary[]>([]);
   const [name,setName]=useState('');
   const [retryKey,setRetryKey]=useState(0);
   const [saving,setSaving]=useState(false);
@@ -136,7 +135,7 @@ export default function DatabaseSettingsPage(){
     setDetail(current=>({...current,loading:true,error:false}));
     if(isDemoMode()){
       try{await simulateDemoRequest('database-settings',signal);}catch{if(!signal.aborted)setDetail({value:null,loading:false,error:true});return;}
-      const demo=await import('../../entities/database/demo');
+      const demo=await import('../../entities/database');
       if(signal.aborted)return;
       const value=demo.getDemoDatabase(databaseGrn);
       if(value){setDetail({value,loading:false,error:false});setName(value.name);}
@@ -155,19 +154,9 @@ export default function DatabaseSettingsPage(){
     const current=detail.value;
     if(!isDemoMode()||!current){setConnectedFunctions([]);return;}
     let active=true;
-    void import('../../entities/database/demo').then(demo=>{if(active)setConnectedFunctions(demo.getDemoDatabaseConnectedFunctions(current.grn));});
+    void import('../../entities/database').then(demo=>{if(active)setConnectedFunctions(demo.getDemoDatabaseConnectedFunctions(current.grn));});
     return()=>{active=false;};
   },[detail.value]);
-  useEffect(()=>{
-    if(isDemoMode()){
-      let cancelled=false;
-      void import('../../entities/team/demo').then(({listDemoTeams})=>{if(!cancelled)setTeams(listDemoTeams());});
-      return()=>{cancelled=true;};
-    }
-    const controller=new AbortController();
-    void listMyTeams(controller.signal).then(value=>{if(!controller.signal.aborted)setTeams(value);}).catch(()=>{if(!controller.signal.aborted)setTeams([]);});
-    return()=>controller.abort();
-  },[]);
   useEffect(()=>{
     if(!isDemoMode()||deleteOperation?.operation.status!=='queued')return;
     const timer=window.setTimeout(()=>{
@@ -183,27 +172,8 @@ export default function DatabaseSettingsPage(){
     window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown);
   },[showRotationDialog,rotationResult,showDeleteDialog,rotating,deleting]);
 
-  const databaseListPath=(database:DatabaseDetail)=>database.owner.type==='team'?`/databases?owner=${encodeURIComponent(database.owner.id)}`:'/databases';
-  const teamPath=(database:DatabaseDetail,suffix='')=>`/teams/${encodeURIComponent(database.owner.id)}${suffix}`;
-  const scopeOptions=useMemo(()=>{
-    const owner=detail.value?.owner;
-    const roleLabels:Record<TeamRole,string>={leader:'팀장',devops:'DevOps',member:'팀원'};
-    const options=[
-      {id:'personal',label:'내 Resources',selected:owner?.type!=='team',onSelect:()=>navigate('/databases')},
-      ...teams.map(team=>({id:team.id,label:`${team.name} · ${roleLabels[team.my_role]}`,selected:owner?.type==='team'&&team.id===owner.id,onSelect:()=>navigate(`/databases?owner=${encodeURIComponent(team.id)}`)})),
-    ];
-    if(owner?.type==='team'&&!options.some(option=>option.id===owner.id))options.push({id:owner.id,label:`${owner.name} · 팀`,selected:true,onSelect:()=>navigate(`/databases?owner=${encodeURIComponent(owner.id)}`)});
-    return options;
-  },[detail.value?.owner,navigate,teams]);
-  const navigateFromShell=(item:Exclude<StudentNavigationKey,'none'>)=>{
-    const current=detail.value;
-    if(item==='database')navigate(current?databaseListPath(current):'/databases');
-    if(item==='apps')navigate(current?.owner.type==='team'?teamPath(current,'/apps'):'/apps');
-    if(item==='home')navigate(current?.owner.type==='team'?teamPath(current):'/');
-    if(item==='team')navigate(current?.owner.type==='team'?teamPath(current):'/teams');
 
-    return ['database', 'apps', 'home', 'team'].includes(item);
-  };
+  const scopeOptions = useResourceScope('database', detail.value?.owner);
   const value=detail.value;
   const trimmedName=name.trim();
   const nameValid=trimmedName.length>=1&&trimmedName.length<=30;
@@ -214,7 +184,7 @@ export default function DatabaseSettingsPage(){
     setSaving(true);setSaveError(false);setSaved(false);
     try{
       if(isDemoMode()){
-        const demo=await import('../../entities/database/demo');
+        const demo=await import('../../entities/database');
         const result=demo.updateDemoDatabase(value.grn,{name:trimmedName,updated_at:new Date().toISOString()});
         if(!result)throw new Error('Database not found');
         setDetail(current=>current.value?{...current,value:{...current.value,name:result.name,updated_at:result.updated_at}}:current);
@@ -232,12 +202,12 @@ export default function DatabaseSettingsPage(){
     setRotating(true);setRotationError(false);
     try{
       if(isDemoMode()){
-        const demo=await import('../../entities/database/demo');
+        const demo=await import('../../entities/database');
         const password=`demo-${createId().slice(0,18)}`;
         if (!demo.setDemoDatabasePassword(value.grn,password)) throw new Error('Database password could not be saved');
         if(value.owner.type==='team'){
           // 교체 시점의 팀원을 기록해 '비밀번호 교체를 권합니다' 배너를 닫는다.
-          const team=(await import('../../entities/team/demo')).getDemoTeam(value.owner.id);
+          const team=(await import('../../entities/team')).getDemoTeam(value.owner.id);
           if(team)demo.acknowledgeDemoDatabaseMembers(value.grn,team.members.map(member=>member.name));
         }
         setRotationResult({password,rotated_at:new Date().toISOString(),reconnected:{functions:connectedFunctions.length,app_cells:0}});
@@ -254,7 +224,7 @@ export default function DatabaseSettingsPage(){
     setDeleting(true);setDeleteError(false);
     try{
       if(isDemoMode()){
-        const demo=await import('../../entities/database/demo');
+        const demo=await import('../../entities/database');
         if(!demo.deleteDemoDatabase(value.grn))throw new Error('Database not found');
         setDeleteOperation({operation:{id:`demo-op-${createId()}`,type:'delete',status:'queued'},resource:{grn:value.grn,status:'deleting'}});
         setShowDeleteDialog(false);setConfirmName('');deleteIdempotencyKey.current=null;return;
@@ -265,7 +235,7 @@ export default function DatabaseSettingsPage(){
     finally{setDeleting(false);}
   };
 
-  return <StudentShell activeItem="database" scopeLabel={scopeOptions.find(option=>option.selected)?.label??(value?.owner.type==='team'?`${value.owner.name} · 팀`:'내 Resources')} scopeOptions={scopeOptions} userName={user?.name??'사용자'} onNavigate={navigateFromShell} onCreateTeam={()=>navigate('/teams/new')} onOpenStatus={()=>navigate('/status')} onSelectScope={()=>undefined} onSearch={()=>undefined} onOpenNotifications={()=>undefined} hasUnsavedInput={Boolean((value && name !== value.name) || (showDeleteDialog && confirmName))}>
+  return <StudentShell activeItem="database" scopeLabel={scopeOptions.find(option=>option.selected)?.label??(value?.owner.type==='team'?`${value.owner.name} · 팀`:'내 Resources')} scopeOptions={scopeOptions} userName={user?.name??'사용자'} hasUnsavedInput={Boolean((value && name !== value.name) || (showDeleteDialog && confirmName))}>
     <Page>
       <Breadcrumb type="button" onClick={()=>navigate(value?databaseListPath(value):'/databases')}>Database</Breadcrumb>
       {detail.loading&&!value?<LoadingCard width="100%" height={174}/>:detail.error||!value?<ErrorCard onRetry={()=>setRetryKey(key=>key+1)}/>:<>

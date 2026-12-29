@@ -14,6 +14,7 @@ export {
 } from './api/networkApi';
 export {
   clearDemoNetworkState,
+  demoRetryDomain,
   getDemoDomainValidationError,
   getDemoNetworkState,
   saveDemoNetworkState,

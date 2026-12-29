@@ -1,4 +1,4 @@
-import { getDemoTeam } from '../../team/demo';
+import { getDemoTeam } from '../../team/@x/vm';
 import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../../shared/demo';
 
 export type VmStatus = 'queued' | 'running' | 'stopped';

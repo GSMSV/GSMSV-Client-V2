@@ -42,22 +42,26 @@ interface VmSectionProps {
 export function VmSection({ demoMode, quota, activePersonalVms, personalVmCreateDisabled, personalVmCreateReason, navigate }: VmSectionProps) {
   return demoMode ? <VmPanel as="section" aria-labelledby="home-vm-title">
     <SectionTitle id="home-vm-title">내 VM{quota.value ? ` · ${formatVmQuotaSummary(quota.value.vm)}` : ''}</SectionTitle>
-    {activePersonalVms.length ? <VmTable role="table" aria-label="내 VM 목록">
-      <VmTableHeader role="row"><span role="columnheader">VM</span><span role="columnheader">상태</span><span role="columnheader">Resources</span><span role="columnheader">가동 시간</span><span role="columnheader">남은 기간</span><span role="columnheader">관리</span></VmTableHeader>
-      {activePersonalVms.map(vm => {
-        const remaining = formatVmDaysRemaining(vm.expiresAt);
-        return <VmTableRow key={vm.id} role="row">
-          <VmNameCell role="cell"><Octicon name="server" size={16} aria-hidden="true" /><ResourceLink onClick={() => navigate(`/vms/${encodeURIComponent(vm.id)}`)}>{vm.name}</ResourceLink></VmNameCell>
-          <VmCell role="cell" $tone={vm.status === 'running' ? 'primary' : undefined}><VmCellLabel>상태</VmCellLabel>{vm.status === 'running' ? '실행 중' : '중지됨'}</VmCell>
-          <VmCell role="cell"><VmCellLabel>Resources</VmCellLabel>{vm.cpu} vCPU · {vm.memory} GB · {vm.disk} GB</VmCell>
-          <VmCell role="cell"><VmCellLabel>가동 시간</VmCellLabel>{vm.status === 'running' ? '2일 19시간' : '정지 상태'}</VmCell>
-          <VmCell role="cell" $tone={remaining.soon ? 'primary' : undefined}><VmCellLabel>남은 기간</VmCellLabel>{remaining.label}</VmCell>
-          <VmActions role="cell">
-            <Button variant="ghost" aria-label={`${vm.name} 관리`} icon={<Octicon name="chevron-right" size={16} />} onClick={() => navigate(`/vms/${encodeURIComponent(vm.id)}`)} />
-            <Button variant="ghost" aria-label={`${vm.name} 전원`} onClick={() => navigate(`/vms/${encodeURIComponent(vm.id)}`)}>전원</Button>
-          </VmActions>
-        </VmTableRow>;
-      })}
+    {activePersonalVms.length ? <VmTable aria-label="내 VM 목록">
+      <thead>
+        <VmTableHeader><th scope="col">VM</th><th scope="col">상태</th><th scope="col">Resources</th><th scope="col">가동 시간</th><th scope="col">남은 기간</th><th scope="col">관리</th></VmTableHeader>
+      </thead>
+      <tbody>
+        {activePersonalVms.map(vm => {
+          const remaining = formatVmDaysRemaining(vm.expiresAt);
+          return <VmTableRow key={vm.id}>
+            <VmNameCell><Octicon name="server" size={16} aria-hidden="true" /><ResourceLink onClick={() => navigate(`/vms/${encodeURIComponent(vm.id)}`)}>{vm.name}</ResourceLink></VmNameCell>
+            <VmCell $tone={vm.status === 'running' ? 'primary' : undefined}><VmCellLabel>상태</VmCellLabel>{vm.status === 'running' ? '실행 중' : '중지됨'}</VmCell>
+            <VmCell><VmCellLabel>Resources</VmCellLabel>{vm.cpu} vCPU · {vm.memory} GB · {vm.disk} GB</VmCell>
+            <VmCell><VmCellLabel>가동 시간</VmCellLabel>{vm.status === 'running' ? '2일 19시간' : '정지 상태'}</VmCell>
+            <VmCell $tone={remaining.soon ? 'primary' : undefined}><VmCellLabel>남은 기간</VmCellLabel>{remaining.label}</VmCell>
+            <VmActions>
+              <Button variant="ghost" aria-label={`${vm.name} 관리`} icon={<Octicon name="chevron-right" size={16} />} onClick={() => navigate(`/vms/${encodeURIComponent(vm.id)}`)} />
+              <Button variant="ghost" aria-label={`${vm.name} 전원`} onClick={() => navigate(`/vms/${encodeURIComponent(vm.id)}`)}>전원</Button>
+            </VmActions>
+          </VmTableRow>;
+        })}
+      </tbody>
     </VmTable> : <ResourceTableEmpty>아직 생성한 VM이 없습니다. VM 만들기를 눌러 첫 VM을 만들어 보세요.</ResourceTableEmpty>}
   </VmPanel> : <Section>
     <SectionTitle>VM</SectionTitle>

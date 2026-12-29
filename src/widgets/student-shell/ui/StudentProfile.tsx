@@ -153,7 +153,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
     const controller = new AbortController();
     if (isDemoMode()) {
       let cancelled = false;
-      void import('../../../entities/team/demo').then(({ listDemoTeams }) => {
+      void import('../../../entities/team').then(({ listDemoTeams }) => {
         if (!cancelled) setTeamsState({ status: 'ready', teams: listDemoTeams() });
       }).catch(() => {
         if (!cancelled) setTeamsState({ status: 'error' });

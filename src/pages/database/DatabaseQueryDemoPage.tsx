@@ -1,15 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+  DemoOnlyGate,
+  Breadcrumb,
+  Card,
+  CardHeader,
+  Heading,
+  PageStack,
+  SectionTitle,
+  Subtitle,
+  Table,
+  TableWrap,
+  Title,
+  TitleGroup,
+  WorkflowLayout,
+} from '../demo-workflows';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { getDemoQueryAudit, saveDemoQueryAudit } from '../../entities/demo-workflows';
 import { getSessionUser } from '../../entities/session';
-import { getDemoTeam } from '../../entities/team/demo';
+import { getDemoTeam } from '../../entities/team';
 import { isDemoFixtureMode, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { DatabaseTab, DatabaseTabs } from './DatabaseTabs';
-import { DemoOnlyGate, Breadcrumb, Card, CardHeader, Heading, PageStack, SectionTitle, Subtitle, Table, TableWrap, Title, TitleGroup, WorkflowLayout } from '../demo-workflows/ui/WorkflowLayout';
 import { font } from '../../shared/theme';
 
 const EditorFrame = styled.div`
@@ -198,7 +212,7 @@ function DatabaseQuery({ databaseId }: { databaseId: string }) {
       return;
     }
     let cancelled = false;
-    void simulateDemoRequest('database-query').then(() => import('../../entities/database/demo')).then(demo => {
+    void simulateDemoRequest('database-query').then(() => import('../../entities/database')).then(demo => {
       if (cancelled) return;
       const value = demo.getDemoDatabase(databaseId);
       const ownerId = value?.owner.id;
@@ -260,7 +274,7 @@ function DatabaseQuery({ databaseId }: { databaseId: string }) {
     if (growing || shrinking) {
       // 목데이터: 쓰기 쿼리는 용량에 반영된다. 늘면 80% 경고·쓰기 금지, 줄면 쓰기 금지 해제가 상세에 나타난다.
       setExecuting(true);
-      void import('../../entities/database/demo').then(demo => {
+      void import('../../entities/database').then(demo => {
         const updated = demo.applyDemoDatabaseWrite(databaseId, growing ? 'grow' : 'shrink');
         audit(Boolean(updated));
         if (!updated) {

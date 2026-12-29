@@ -1,5 +1,5 @@
 import type { DeletedDemoVm, DemoVm, DemoVmState } from '../../entities/vm';
-import { getDemoTeam } from '../../entities/team/demo';
+import { getDemoTeam } from '../../entities/team';
 
 /**
  * 삭제된 VM 기록을 찾는다. 팀 경로가 아니면(`/vms/<id>`) 팀 VM 기록도 찾아

@@ -7,7 +7,7 @@ import { ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
 import { font } from '../../shared/theme';
-import { PageContainer } from '../../shared/ui/layout';
+import { GridTable, PageContainer } from '../../shared/ui/layout';
 import { Breadcrumb, DialogTitle, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessLogsTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
@@ -133,12 +133,6 @@ const Surface = styled.section`
   @media (max-width: 600px) { padding: 16px; }
 `;
 
-const Table = styled.div`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-`;
-
 const TableViewport = styled.div`
   width: 100%;
   min-width: 0;
@@ -147,11 +141,11 @@ const TableViewport = styled.div`
   scrollbar-width: thin;
 `;
 
-const RunRows = styled.div`
+const RunRows = styled.tbody`
   scrollbar-color: ${({ theme }) => `${theme.colors.faint} ${theme.colors.sidebar}`};
 `;
 
-const Row = styled.div`
+const Row = styled.tr`
   display: grid;
   min-width: 650px;
   grid-template-columns: 219px 300px 200px 180px minmax(120px, 1fr);
@@ -169,7 +163,7 @@ const TableHeader = styled(Row)`
   background: ${({ theme }) => theme.colors.raised};
 `;
 
-const HeaderCell = styled.div`
+const HeaderCell = styled.th`
   display: flex;
   min-width: 0;
   align-items: center;
@@ -178,22 +172,32 @@ const HeaderCell = styled.div`
   ${font('label')}
 `;
 
-const DataRow = styled(Row).attrs({ as: 'button' })<{ $selected: boolean }>`
+const DataRow = styled(Row)<{ $selected: boolean }>`
+  position: relative;
   min-height: 46px;
   padding: 0;
   border: 0;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: 0;
-  background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : 'transparent'};
+  background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : theme.colors.surface};
   text-align: left;
   cursor: pointer;
 
-  &:hover:not(:disabled) { background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : theme.colors.overlayHover}; }
-  &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: -2px; }
-  &:disabled { cursor: default; }
+  &:hover { background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : theme.colors.overlayHover}; }
+  &:focus-within { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: -2px; }
 `;
 
-const Cell = styled.span<{ $tone?: 'success' | 'failure' | 'neutral' }>`
+const ToggleRun = styled.button`
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  &::after { position: absolute; inset: 0; content: ''; }
+`;
+
+const Cell = styled.td<{ $tone?: 'success' | 'failure' | 'neutral' }>`
   display: flex;
   min-width: 0;
   align-items: center;
@@ -206,7 +210,7 @@ const Cell = styled.span<{ $tone?: 'success' | 'failure' | 'neutral' }>`
   white-space: nowrap;
 `;
 
-const EmptyRow = styled.div`
+const EmptyRow = styled.td`
   display: flex;
   min-height: 70px;
   align-items: center;
@@ -394,42 +398,43 @@ export function ServerlessLogsPage({
       ) : <>
       <Surface>
         <SectionTitle>최근 실행</SectionTitle>
-        <Table role="table" aria-label="최근 함수 실행">
-          <TableViewport>
-            <TableHeader role="row">
-              <HeaderCell role="columnheader">결과</HeaderCell>
-              <HeaderCell role="columnheader">실행 시각</HeaderCell>
-              <HeaderCell role="columnheader">실행 경로</HeaderCell>
-              <HeaderCell role="columnheader">걸린 시간</HeaderCell>
-              <HeaderCell role="columnheader">상세</HeaderCell>
-            </TableHeader>
-            <RunRows role="rowgroup">
+        <TableViewport>
+          <GridTable aria-label="최근 함수 실행">
+            <thead>
+              <TableHeader>
+                <HeaderCell scope="col">결과</HeaderCell>
+                <HeaderCell scope="col">실행 시각</HeaderCell>
+                <HeaderCell scope="col">실행 경로</HeaderCell>
+                <HeaderCell scope="col">걸린 시간</HeaderCell>
+                <HeaderCell scope="col">상세</HeaderCell>
+              </TableHeader>
+            </thead>
+            <RunRows>
               {runs.length === 0 ? (
-                <EmptyRow role="row">{emptyMessage}</EmptyRow>
+                <tr><EmptyRow colSpan={5}>{emptyMessage}</EmptyRow></tr>
               ) : runs.map(run => {
                 const selected = currentSelection === run.id;
                 const tone = run.result === 'success' ? 'success' : run.result === 'timeout' || run.result === 'failure' ? 'failure' : 'neutral';
                 return (
-                  <DataRow
-                    key={run.id}
-                    type="button"
-                    role="row"
-                    $selected={selected}
-                    aria-selected={selected}
-                    aria-label={`${getResultLabel(run.result)} ${run.startedAt} ${run.path}`}
-                    onClick={() => selectRun(run.id)}
-                  >
-                    <Cell role="cell" $tone={tone}>{getResultLabel(run.result)}</Cell>
-                    <Cell role="cell">{run.startedAt}</Cell>
-                    <Cell role="cell">{run.path}</Cell>
-                    <Cell role="cell">{run.duration}</Cell>
-                    <Cell role="cell">{selected ? '접기' : '펼치기'}</Cell>
+                  <DataRow key={run.id} $selected={selected}>
+                    <Cell $tone={tone}>{getResultLabel(run.result)}</Cell>
+                    <Cell>{run.startedAt}</Cell>
+                    <Cell>{run.path}</Cell>
+                    <Cell>{run.duration}</Cell>
+                    <Cell>
+                      <ToggleRun
+                        type="button"
+                        aria-expanded={selected}
+                        aria-label={`${getResultLabel(run.result)} ${run.startedAt} ${run.path} ${selected ? '접기' : '펼치기'}`}
+                        onClick={() => selectRun(run.id)}
+                      >{selected ? '접기' : '펼치기'}</ToggleRun>
+                    </Cell>
                   </DataRow>
                 );
               })}
             </RunRows>
-          </TableViewport>
-        </Table>
+          </GridTable>
+        </TableViewport>
         {pageCount > 1 && onPageChange && (
           <PaginationRow>
             <Pagination

@@ -11,8 +11,8 @@ import {
   updateDemoService,
   type DemoManagedService,
   type DemoDeployment,
-} from "../../entities/app/demo";
-import { listDemoDatabases } from "../../entities/database/demo";
+} from "../../entities/app";
+import { listDemoDatabases } from "../../entities/database";
 import {
   activateDemoDeployment,
   databasePasswordVersion,
@@ -20,7 +20,7 @@ import {
   reconcileDemoDatabaseRestarts,
   restartService,
   shellDuration,
-} from "../../features/apps/demoServiceOperations";
+} from "../../features/app/manage-app";
 import { DemoAppDialog } from "./DemoAppDialog";
 import { DemoAppStateCards, useDemoAppRequest } from "./DemoAppRequestState";
 import { getSessionUser } from "../../entities/session";
@@ -30,7 +30,6 @@ import { Button } from "../../shared/ui/controls";
 import { Octicon } from "../../shared/ui/icons";
 import {
   StudentShell,
-  type StudentNavigationKey,
 } from "../../widgets/student-shell";
 import { createId } from '../../shared/lib';
 import {
@@ -141,26 +140,12 @@ function ServiceDetail({ appId, serviceId }: { appId: string; serviceId: string 
     navigate(
       `/apps/${encodeURIComponent(appId)}/services/${encodeURIComponent(serviceId)}/${next}`,
     );
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, "none">) => {
-    if (item === "home") navigate(teamPath || "/");
-    if (item === "apps") navigate(listPath);
-    if (item === "team") navigate(teamPath || "/teams");
-    if (item === "database") navigate(teamPath ? `/databases?owner=${encodeURIComponent(app?.owner?.id ?? "")}` : "/databases");
-
-    return ['home', 'apps', 'team', 'database'].includes(item);
-  };
   const shell = (children: React.ReactNode) => (
     <StudentShell
       activeItem="apps"
       scopeLabel={teamPath ? app?.owner?.name ?? "팀 Resources" : "내 Resources"}
       scopeOptions={scopeOptions}
       userName={user?.name ?? "김지민"}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate("/teams/new")}
-      onOpenStatus={() => navigate("/status")}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       {children}
     </StudentShell>
@@ -181,7 +166,7 @@ function ServiceDetail({ appId, serviceId }: { appId: string; serviceId: string 
   const canManage = canManageDemoApp(app);
   const expired = isDemoAppExpired(app);
   const memoryRestart = service.restartReason === "memory" || service.id === "demo-web";
-  const shellExpired = Boolean(service.shellOpen && (!expiresAt || Math.max(clock, Date.now()) >= expiresAt));
+  const shellExpired = Boolean(service.shellOpen && (!expiresAt || clock >= expiresAt));
   const shellActive = service.shellOpen && !shellExpired && !expired && service.status !== "정지";
   const quota = tab === "metrics" || tab === "settings" ? getDemoAppQuota(app.owner ?? demoPersonalAppOwner) : null;
   const variables = variableChanges.variables ?? service.variables;

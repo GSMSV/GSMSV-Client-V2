@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAppClock } from "./useAppClock";
 import { useNavigate, useParams } from "react-router";
 import {
   canManageDemoApp,
@@ -8,9 +9,9 @@ import {
   isDemoAppExpired,
   renewDemoApp,
   type DemoManagedService,
-} from "../../../entities/app/demo";
-import { getDemoTeam } from "../../../entities/team/demo";
-import { reconcileDemoDatabaseRestarts } from "../../../features/apps/demoServiceOperations";
+} from "../../../entities/app";
+import { getDemoTeam } from "../../../entities/team";
+import { reconcileDemoDatabaseRestarts } from "../../../features/app/manage-app";
 import { DemoAppStateCards, useDemoAppRequest } from "../DemoAppRequestState";
 import { getSessionUser } from "../../../entities/session";
 import { demoAppScopeOptions } from '../demoAppScopeOptions';
@@ -19,7 +20,6 @@ import { Button } from "../../../shared/ui/controls";
 import { Octicon } from "../../../shared/ui/icons";
 import {
   StudentShell,
-  type StudentNavigationKey,
 } from "../../../widgets/student-shell";
 import { TitleGroup } from '../../../shared/ui/typography';
 import { CronScheduleDialog, EnvironmentCard, OverviewBanners, OverviewSummary, ServiceCardsSection } from "./OverviewSections";
@@ -41,6 +41,7 @@ export function DemoAppOverviewPage() {
   const navigate = useNavigate();
   const { appId = "demo-portfolio-web" } = useParams<{ appId: string }>();
   const app = getDemoApp(appId);
+  const now = useAppClock();
   const user = getSessionUser();
   const [environment, setEnvironment] = useState("production");
   const [cronService, setCronService] = useState<DemoManagedService>();
@@ -59,14 +60,6 @@ export function DemoAppOverviewPage() {
   const teamPath = app?.owner?.type === "team" ? `/teams/${encodeURIComponent(app.owner.id)}` : "";
   const listPath = `${teamPath}/apps`;
   const scopeOptions = demoAppScopeOptions(app?.owner, navigate);
-  const go = (item: Exclude<StudentNavigationKey, "none">) => {
-    if (item === "home") navigate(teamPath || "/");
-    if (item === "apps") navigate(listPath);
-    if (item === "team") navigate(teamPath || "/teams");
-    if (item === "database") navigate(teamPath ? `/databases?owner=${encodeURIComponent(app?.owner?.id ?? "")}` : "/databases");
-
-    return ['home', 'apps', 'team', 'database'].includes(item);
-  };
   if (!isDemoMode() || !app)
     return (
       <StudentShell
@@ -74,12 +67,6 @@ export function DemoAppOverviewPage() {
         scopeLabel={teamPath ? app?.owner?.name ?? "팀 Resources" : "내 Resources"}
         scopeOptions={scopeOptions}
         userName={user?.name ?? "김지민"}
-        onNavigate={go}
-        onCreateTeam={() => navigate("/teams/new")}
-        onOpenStatus={() => navigate("/status")}
-        onSelectScope={() => undefined}
-        onSearch={() => undefined}
-        onOpenNotifications={() => undefined}
       >
         <Page>
           <Breadcrumb>Apps</Breadcrumb>
@@ -98,7 +85,7 @@ export function DemoAppOverviewPage() {
   const canManage = canManageDemoApp(app);
   // 승인 대기 중인 팀의 팀장은 관리 권한이 없어도 "일반 팀원" 안내 대상이 아니다.
   const viewingAsMember = Boolean(app.readOnly) || (app.owner?.type === "team" && getDemoTeam(app.owner.id)?.my_role === "member");
-  const expired = isDemoAppExpired(app);
+  const expired = isDemoAppExpired(app, now);
   const extendUsage = () => {
     if (renewDemoApp(appId)) setNotice("사용 기간을 연장했습니다.");
     else setNotice("사용 기간을 연장하지 못했습니다.");
@@ -113,12 +100,6 @@ export function DemoAppOverviewPage() {
       scopeLabel={teamPath ? app?.owner?.name ?? "팀 Resources" : "내 Resources"}
       scopeOptions={scopeOptions}
       userName={user?.name ?? "김지민"}
-      onNavigate={go}
-      onCreateTeam={() => navigate("/teams/new")}
-      onOpenStatus={() => navigate("/status")}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       <Page>
         <Breadcrumb>Apps</Breadcrumb>
@@ -151,6 +132,7 @@ export function DemoAppOverviewPage() {
           <DemoAppStateCards page="overview" status={request.status} onRetry={request.retry} environment={environment} />
         ) : <>
           <OverviewBanners
+            now={now}
             app={app}
             appId={appId}
             expired={expired}

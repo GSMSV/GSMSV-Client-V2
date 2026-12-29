@@ -1,11 +1,5 @@
-import type { AppSummary } from '../../app';
-import type { MyQuota } from '../../quota';
-import type { TeamSummary } from '../../team';
+import type { MyQuota } from '../../quota/@x/home';
 import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
-import { getDemoVmState } from '../../vm';
-import { getDemoServerlessFunctions } from '../../serverless';
-import { getDemoDatabaseState } from '../../database/model/demoDatabase';
-import { getDemoApps } from '../../app/model/demoAppState';
 
 export interface DemoFunctionSummary {
   id: string;
@@ -60,23 +54,8 @@ export const demoHomeQuota: MyQuota = {
   app: { count: { used: 1, limit: 3 }, memory_mb: { used: 1024, limit: 4096 }, always_on: { used: 0, limit: 1 } },
 };
 
-export const demoHomeTeams: TeamSummary[] = [{ id: 'demo-team', name: 'GSM Connect', status: 'approved', my_role: 'leader', member_count: 4 }];
-
-export const demoHomeApps: AppSummary[] = [{
-  grn: 'grn:gsmsv:app:demo-student:portfolio', id: 'app-portfolio', name: 'portfolio', owner: { type: 'user', id: 'demo-student', name: '김지민' }, status: 'active',
-  created_by: 'demo-student', created_at: '2026-10-01T00:00:00.000Z', updated_at: '2026-11-13T04:00:00.000Z', expires_at: '2026-12-31T14:59:59.000Z',
-  permissions: { view: true, update: true, extend: true, delete: true },
-}];
-
 export function getDemoHomeState(): DemoHomeState | null {
   return isDemoMode() ? readDemoState('home', isDemoFixtureMode() ? seedHome : { firstVisit: true, functions: [] }) : null;
-}
-
-export function isDemoWorkspaceFirstVisit(): boolean {
-  return getDemoVmState().vms.every(vm => vm.owner !== 'personal')
-    && getDemoServerlessFunctions().length === 0
-    && getDemoDatabaseState().databases.every(database => database.owner.type !== 'user')
-    && getDemoApps().every(app => app.owner?.type !== 'user');
 }
 
 export function saveDemoHomeState(value: DemoHomeState): boolean {

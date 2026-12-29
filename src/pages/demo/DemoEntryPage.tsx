@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
-import { prepareDemoFirstVisit } from './prepareDemoFirstVisit';
-import { startDemoSession, stopDemoMode } from '../../shared/demo';
+import { prepareDemoFirstVisit } from '../../features/demo-workspace';
+import { startDemoSession } from '../../entities/session';
+import { stopDemoMode } from '../../shared/demo';
 
 const Page = styled.main`
   min-height: 100vh;

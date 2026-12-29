@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { DemoAppVariable, DemoDeployment } from "../../../entities/app/demo";
+import type { DemoAppVariable, DemoDeployment } from "../../../entities/app";
 
 export type VariableChanges = { variables?: DemoAppVariable[]; databaseId?: string };
 export type ServiceDialog =

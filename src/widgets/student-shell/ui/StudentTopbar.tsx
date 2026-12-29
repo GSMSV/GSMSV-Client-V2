@@ -7,7 +7,7 @@ import { mobileNavigationMedia } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { VisuallyHidden } from '../../../shared/ui/a11y';
 import { ResourceSearchPanel } from '../../../features/global-resource-search';
-import { NotificationPanel } from '../../notification-panel';
+import { NotificationPanel } from '../../../features/notification-panel';
 import { StudentProfile } from './StudentProfile';
 import { font } from '../../../shared/theme';
 
@@ -287,9 +287,6 @@ export interface StudentTopbarProps {
   scopeOptions?: Array<{ id: string; label: string; selected: boolean; onSelect: () => void }>;
   scopeDisabled?: boolean;
   scopeDisabledReason?: string;
-  onSelectScope: () => void;
-  onSearch: () => void;
-  onOpenNotifications: () => void;
   onRequestNavigation: (action: () => void) => void;
   onLogoutPendingChange?: (pending: boolean) => void;
   onLogoutRequest?: () => void;
@@ -307,16 +304,12 @@ export function StudentTopbar({
   scopeOptions,
   scopeDisabled = false,
   scopeDisabledReason,
-  onSelectScope,
-  onSearch,
-  onOpenNotifications,
   onRequestNavigation,
   onLogoutPendingChange,
   onLogoutRequest,
 }: StudentTopbarProps) {
   const navigate = useNavigate();
   const { teamId: routeTeamId } = useParams<{ teamId: string }>();
-  const selectedTeamId = scopeOptions?.find(option => option.selected && option.id !== 'personal')?.id;
   const [scopeOpen, setScopeOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -415,7 +408,6 @@ export function StudentTopbar({
               aria-controls={!scopeDisabled && scopeOptions?.length ? 'scope-menu' : undefined}
               onClick={() => {
                 if (scopeDisabled) return;
-                onSelectScope();
                 setSearchOpen(false);
                 if (scopeOptions?.length) {
                   const selectedIndex = scopeOptions.findIndex(option => option.selected);
@@ -461,7 +453,6 @@ export function StudentTopbar({
               aria-controls="resource-search-panel"
               aria-haspopup="dialog"
               onClick={() => {
-                onSearch();
                 setNotificationsOpen(false);
                 setScopeOpen(false);
                 setSearchOpen(value => !value);
@@ -482,7 +473,6 @@ export function StudentTopbar({
               aria-controls="notification-panel"
               aria-label={`알림${unreadCount > 0 ? ` ${unreadCount}` : ''}`}
               onClick={() => {
-                onOpenNotifications();
                 setSearchOpen(false);
                 setNotificationsOpen(open => !open);
               }}
@@ -502,7 +492,7 @@ export function StudentTopbar({
           <StudentProfile
             userName={userName}
             profilePhotoUrl={profilePhotoUrl}
-            activeTeamId={routeTeamId ?? teamScopeId ?? selectedTeamId}
+            activeTeamId={routeTeamId ?? teamScopeId}
             onRequestNavigation={onRequestNavigation}
             onLogoutPendingChange={onLogoutPendingChange}
             onLogoutRequest={onLogoutRequest}

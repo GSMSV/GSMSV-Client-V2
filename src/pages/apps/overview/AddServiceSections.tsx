@@ -1,4 +1,4 @@
-import type { getDemoAppQuota } from "../../../entities/app/demo";
+import type { getDemoAppQuota } from "../../../entities/app";
 import { Card, CardTitle, Field, Subtitle } from "./styles";
 import type { SetState } from "./types";
 

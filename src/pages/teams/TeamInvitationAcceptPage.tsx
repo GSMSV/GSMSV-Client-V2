@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getSessionUser } from '../../entities/session';
-import type { DemoTeamInvitationPreview } from '../../entities/team/demo';
+import type { DemoTeamInvitationPreview } from '../../entities/team';
 import { AccountDialog } from '../../features/settings/demo-account/ui/AccountDialog';
 import { acceptInvitation, getInvitationAcceptanceError } from '../../features/team/accept-invitation';
 import { getApiUrl } from '../../shared/api';
@@ -376,7 +376,7 @@ export default function TeamInvitationAcceptPage() {
   useEffect(() => {
     if (!demoMode) return;
     let cancelled = false;
-    void Promise.all([import('../../entities/team/demo'), import('../../entities/profile')]).then(([team, profile]) => {
+    void Promise.all([import('../../entities/team'), import('../../entities/profile')]).then(([team, profile]) => {
       if (cancelled) return;
       setPreview(team.getDemoTeamInvitationPreview(token) ?? null);
       const demoProfile = profile.getDemoProfile();
@@ -401,7 +401,7 @@ export default function TeamInvitationAcceptPage() {
 
     try {
       const result = isDemoMode()
-        ? await import('../../entities/team/demo').then(({ acceptDemoTeamInvitation }) => acceptDemoTeamInvitation(token))
+        ? await import('../../entities/team').then(({ acceptDemoTeamInvitation }) => acceptDemoTeamInvitation(token))
         : await acceptInvitation(token);
       navigate(`/teams/${encodeURIComponent(result.team.id)}`, { replace: true });
     } catch (error) {
@@ -426,7 +426,7 @@ export default function TeamInvitationAcceptPage() {
     setPending(true);
     setErrorMessage(null);
     try {
-      const rejected = await import('../../entities/team/demo').then(({ rejectDemoTeamInvitation }) => rejectDemoTeamInvitation(token));
+      const rejected = await import('../../entities/team').then(({ rejectDemoTeamInvitation }) => rejectDemoTeamInvitation(token));
       if (!rejected) throw new Error('GONE');
       navigate('/teams', { replace: true });
     } catch {

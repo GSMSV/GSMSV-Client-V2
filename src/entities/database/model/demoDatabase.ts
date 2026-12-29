@@ -1,5 +1,5 @@
 import { isDemoFixtureMode, readDemoState, writeDemoState } from '../../../shared/demo';
-import type { DatabaseQuota } from '../../quota';
+import type { DatabaseQuota } from '../../quota/@x/database';
 import type { DatabaseBackup, DatabaseCredentials, DatabaseDetail, DatabaseEngine, DatabaseSummary } from './types';
 import { createId } from '../../../shared/lib';
 

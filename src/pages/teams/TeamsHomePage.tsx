@@ -4,12 +4,12 @@ import { getTeam, listMyTeams, type TeamDetail, type TeamSummary } from '../../e
 import type { DemoVm } from '../../entities/vm';
 import { getSessionUser } from '../../entities/session';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
-import type { DemoTeamDetail } from '../../entities/team/demo';
+import type { DemoTeamDetail } from '../../entities/team';
 import { listTeamInvitations, type TeamInvitation } from '../../features/team/manage-invitations';
 import { Button } from '../../shared/ui/controls';
 import { Banner, ErrorCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { Breadcrumb, Lead, PageTitle } from '../../shared/ui/typography';
 import { TeamHomeDialogs } from './TeamHomeDialogs';
 import { TeamServicesSection } from './TeamServicesSection';
@@ -36,7 +36,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
   const [pendingInvitations, setPendingInvitations] = useState<Loadable<TeamInvitation[]>>(initialLoadable);
   const [demoTeamVms, setDemoTeamVms] = useState<DemoVm[]>([]);
   const [demoVmQuota, setDemoVmQuota] = useState<TeamDetail['quota']>(null);
-  const [selectedTeamId, setSelectedTeamId] = useState<string | null>(teamId ?? null);
+  const selectedTeamId = teamId ?? teams.value?.[0]?.id ?? null;
   const [retryKey, setRetryKey] = useState(0);
   const [showQuotaRequest, setShowQuotaRequest] = useState(false);
   // null = 아직 확인 전. 확인 전에는 버튼을 눌러 중복 요청하지 못하게 막는다.
@@ -48,7 +48,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     if (!demoMode || !selectedTeamId) { setQuotaRequestSent(false); return; }
     setQuotaRequestSent(null);
     let cancelled = false;
-    void import('../../entities/team/demo').then(({ listDemoTeamQuotaRequests }) => {
+    void import('../../entities/team').then(({ listDemoTeamQuotaRequests }) => {
       if (!cancelled) setQuotaRequestSent(listDemoTeamQuotaRequests(selectedTeamId).length > 0);
     });
     return () => { cancelled = true; };
@@ -56,7 +56,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
 
   const submitQuotaRequest = async (tier: '소형' | '중형' | '대형', reason: string) => {
     if (!demoMode || !selectedTeamId) return false;
-    const { createDemoTeamQuotaRequest } = await import('../../entities/team/demo');
+    const { createDemoTeamQuotaRequest } = await import('../../entities/team');
     if (!createDemoTeamQuotaRequest(selectedTeamId, tier, reason)) return false;
     setQuotaRequestSent(true);
     setShowQuotaRequest(false);
@@ -65,7 +65,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
 
   const dismissDecision = (teamIdToDismiss: string) => {
     setDismissedDecision(teamIdToDismiss);
-    void import('../../entities/team/demo').then(({ dismissDemoTeamDecisionNotice }) => dismissDemoTeamDecisionNotice(teamIdToDismiss));
+    void import('../../entities/team').then(({ dismissDemoTeamDecisionNotice }) => dismissDemoTeamDecisionNotice(teamIdToDismiss));
   };
 
   useEffect(() => {
@@ -100,18 +100,13 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
   }, [demoMode, hasPendingVmRequests, selectedTeamId]);
 
   useEffect(() => {
-    setSelectedTeamId(teamId ?? null);
-  }, [teamId]);
-
-  useEffect(() => {
     if (demoMode) {
       let cancelled = false;
       setTeams(current => ({ ...current, loading: true, error: false }));
-      void import('../../entities/team/demo').then(({ listDemoTeams }) => {
+      void import('../../entities/team').then(({ listDemoTeams }) => {
         if (cancelled) return;
         const value = listDemoTeams();
         setTeams({ value, loading: false, error: false });
-        if (!teamId && value.length > 0) setSelectedTeamId(current => current ?? value[0].id);
       });
       return () => { cancelled = true; };
     }
@@ -120,12 +115,11 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     void listMyTeams(controller.signal).then(value => {
       if (controller.signal.aborted) return;
       setTeams({ value, loading: false, error: false });
-      if (!teamId && !selectedTeamId && value.length > 0) setSelectedTeamId(value[0].id);
     }).catch(() => {
       if (!controller.signal.aborted) setTeams({ value: null, loading: false, error: true });
     });
     return () => controller.abort();
-  }, [demoMode, retryKey, teamId]);
+  }, [demoMode, retryKey]);
 
   useEffect(() => {
     if (!selectedTeamId) {
@@ -136,7 +130,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
       const controller = new AbortController();
       setDetail(current => ({ ...current, loading: true, error: false }));
       // 목데이터에서도 Figma 25-03/32-05 로딩과 25-04/32-06 오류(?demoError=team)를 볼 수 있게 한다.
-      void Promise.all([import('../../entities/team/demo'), simulateDemoRequest('team', controller.signal)]).then(([{ getDemoTeam }]) => {
+      void Promise.all([import('../../entities/team'), simulateDemoRequest('team', controller.signal)]).then(([{ getDemoTeam }]) => {
         if (controller.signal.aborted) return;
         const value = getDemoTeam(selectedTeamId);
         setDetail(value ? { value, loading: false, error: false } : { value: null, loading: false, error: true });
@@ -165,7 +159,7 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     if (demoMode) {
       let cancelled = false;
       setPendingInvitations(current => ({ ...current, loading: true, error: false }));
-      void import('../../entities/team/demo').then(({ listDemoTeamInvitations }) => {
+      void import('../../entities/team').then(({ listDemoTeamInvitations }) => {
         if (!cancelled) setPendingInvitations({ value: listDemoTeamInvitations(selectedTeamId), loading: false, error: false });
       });
       return () => { cancelled = true; };
@@ -203,14 +197,6 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
       onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
   ], [currentTeam, navigate, selectedTeamId, teams.value]);
-
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'home' || item === 'team') navigate(selectedTeamId ? `/teams/${encodeURIComponent(selectedTeamId)}` : '/teams');
-    else if (item === 'database') navigate(selectedTeamId ? `/databases?owner=${encodeURIComponent(selectedTeamId)}` : '/databases');
-    else if (item === 'apps') navigate(selectedTeamId ? `/teams/${encodeURIComponent(selectedTeamId)}/apps` : '/apps');
-
-    return ['home', 'team', 'database', 'apps'].includes(item);
-  };
 
   const retry = useCallback(() => setRetryKey(value => value + 1), []);
 
@@ -346,13 +332,9 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
       activeItem={currentTeam?.status === 'pending' ? 'team' : 'home'}
       scopeLabel={scopeLabel}
       scopeOptions={scopeOptions}
+      teamScopeId={selectedTeamId ?? undefined}
+      pathOverrides={selectedTeamId ? undefined : { home: '/teams' }}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       {content}
     </StudentShell>

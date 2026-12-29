@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { canManageDemoVm, getDemoVmState, isDemoVmExpired, saveDemoVmState, useDemoVmResourceState, type DemoSnapshot, type DemoVm } from '../../entities/vm';
-import { getDemoTeam } from '../../entities/team/demo';
+import { getDemoTeam } from '../../entities/team';
 import { isDemoMode } from '../../shared/demo';
 import { Button, Switch, TextField } from '../../shared/ui/controls';
 import { LoadingCard } from '../../shared/ui/feedback';

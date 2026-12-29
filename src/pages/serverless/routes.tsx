@@ -38,7 +38,7 @@ import {
   subscribeDemoServerlessState,
   type DemoServerlessFunction,
 } from '../../entities/serverless';
-import { listDemoTeams } from '../../entities/team/demo';
+import { listDemoTeams } from '../../entities/team';
 import type { ServerlessEnvironmentVariable } from './ServerlessEnvironmentPage';
 import type { ServerlessFunctionSettings, ServerlessFunctionTab } from './ServerlessFunctionPage';
 import type { ServerlessFunctionDraft } from './ServerlessCreatePage';
@@ -46,7 +46,7 @@ import type { ServerlessTriggerTab } from './ServerlessTriggersPage';
 import type { ServerlessExecutionError, ServerlessTestTab } from './ServerlessTestPage';
 import type { ServerlessLogsTab } from './ServerlessLogsPage';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
-import { ServerlessShell } from '../../widgets/serverless-shell';
+import { ServerlessShell } from './ServerlessShell';
 import { ServerlessFunctionLimitDialog } from './ServerlessFunctionLimitDialog';
 import { ServerlessCreatePlaceholder, ServerlessFunctionPlaceholder, type ServerlessPlaceholderTab } from './ServerlessPagePlaceholder';
 

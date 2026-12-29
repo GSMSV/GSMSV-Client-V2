@@ -1,4 +1,4 @@
-import type { DemoManagedService } from "../../../entities/app/demo";
+import type { DemoManagedService } from "../../../entities/app";
 import { Octicon } from "../../../shared/ui/icons";
 import { CodeLines } from "./CodeLines";
 import { Card, CardTitle, Help, StateBanner } from "./styles";

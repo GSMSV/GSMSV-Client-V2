@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useBlocker, useNavigate } from 'react-router';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useSettingsBlocker } from './useSettingsBlocker';
 import styled from 'styled-components';
 import { clearSessionUser, getSessionUser } from '../../entities/session';
 import { signOutDemoProfile } from '../../entities/profile';
 import { isDemoMode } from '../../shared/demo';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
+import { type TeamRole } from '../../entities/team';
 import { NotificationSettingsPanel } from '../../features/settings/notification-settings';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell, useScopeTeams } from '../../widgets/student-shell';
 import { UnsavedChangesDialog } from '../../shared/ui/feedback';
 import { logout } from '../../features/auth/logout';
 import { Caption, Description, PageTitle } from '../../shared/ui/typography';
@@ -32,75 +33,26 @@ const TitleBlock = styled.div`
 
 const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
 
-const navigationPaths: Partial<Record<StudentNavigationKey, string>> = {
-  home: '/',
-  database: '/databases',
-  apps: '/apps',
-  team: '/teams',
-  settings: '/settings/notifications',
-};
-
 export default function NotificationSettingsPage() {
   const navigate = useNavigate();
   const user = getSessionUser();
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
+  const teams = useScopeTeams();
   const [hasChanges, setHasChanges] = useState(false);
   const [logoutPending, setLogoutPending] = useState(false);
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
 
-  useEffect(() => {
-    if (isDemoMode()) {
-      let cancelled = false;
-      void import('../../entities/team/demo').then(({ listDemoTeams }) => {
-        if (!cancelled) setTeams(listDemoTeams());
-      });
-      return () => { cancelled = true; };
-    }
-    const controller = new AbortController();
-    void listMyTeams(controller.signal).then(value => {
-      if (!controller.signal.aborted) setTeams(value);
-    }).catch(() => {
-      if (!controller.signal.aborted) setTeams([]);
-    });
-    return () => controller.abort();
-  }, []);
-
-  const navigateWithUnsavedCheck = useCallback((path: string) => {
-    void navigate(path);
-  }, [navigate]);
-
-  const blocker = useBlocker(useCallback(({ currentLocation, historyAction, nextLocation }) => {
-    if (logoutPending && historyAction === 'REPLACE' && nextLocation.pathname === '/login') return false;
-    return logoutPending || (hasChanges && currentLocation.pathname !== nextLocation.pathname);
-  }, [hasChanges, logoutPending]));
-
-  useEffect(() => {
-    if (!hasChanges && !logoutPending) return;
-    const preventUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', preventUnload);
-    return () => window.removeEventListener('beforeunload', preventUnload);
-  }, [hasChanges, logoutPending]);
+  const blocker = useSettingsBlocker({ unsaved: hasChanges, logoutPending });
 
   const scopeOptions = useMemo(() => [
-    { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigateWithUnsavedCheck('/') },
+    { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
     ...teams.map(team => ({
       id: team.id,
       label: `${team.name} · ${roleLabels[team.my_role]}`,
       selected: false,
-      onSelect: () => navigateWithUnsavedCheck(`/teams/${encodeURIComponent(team.id)}`),
+      onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
-  ], [navigateWithUnsavedCheck, teams]);
-
-  const onNavigate = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    const path = navigationPaths[item];
-    if (path) navigateWithUnsavedCheck(path);
-
-    return Boolean(path);
-  };
+  ], [navigate, teams]);
 
   const performLogout = async () => {
     if (logoutPending) return;
@@ -127,16 +79,10 @@ export default function NotificationSettingsPage() {
   return (
     <StudentShell
       activeItem="settings"
+      pathOverrides={{ settings: '/settings/notifications' }}
       scopeLabel="내 Resources"
       scopeOptions={scopeOptions}
       userName={user?.name ?? '사용자'}
-      onNavigate={onNavigate}
-      onCreateTeam={() => navigateWithUnsavedCheck('/teams/new')}
-      onOpenStatus={() => navigateWithUnsavedCheck('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
-      hasUnsavedInput={false}
       onLogoutRequest={requestLogout}
     >
       <Page>

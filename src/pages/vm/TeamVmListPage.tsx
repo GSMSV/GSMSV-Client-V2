@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import { canCreateDemoTeamVm, getDemoVmQuota, getDemoVmState, isDemoVmInitializing, listDemoTeamVms } from '../../entities/vm';
-import { getDemoTeam } from '../../entities/team/demo';
+import { getDemoTeam } from '../../entities/team';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
@@ -28,8 +28,7 @@ const TableAction = styled.button`
 export function TeamVmListPage() {
   const { teamId = 'demo-team' } = useParams<{ teamId: string }>();
   const navigate = useNavigate();
-  const [refresh, setRefresh] = useState(0);
-  const state = useMemo(() => getDemoVmState(), [refresh]);
+  const [state, setState] = useState(getDemoVmState);
   const vms = listDemoTeamVms(state, teamId);
   const team = getDemoTeam(teamId);
   const quota = getDemoVmQuota(state, teamId);
@@ -44,7 +43,7 @@ export function TeamVmListPage() {
   const hasPendingRequests = vms.some(vm => vm.status === 'queued' && vm.requestedAtMs !== undefined);
   useEffect(() => {
     if (!hasPendingRequests) return;
-    const timer = window.setInterval(() => setRefresh(value => value + 1), 1_000);
+    const timer = window.setInterval(() => setState(getDemoVmState()), 1_000);
     return () => window.clearInterval(timer);
   }, [hasPendingRequests]);
 
@@ -57,7 +56,7 @@ export function TeamVmListPage() {
       <Breadcrumb>{team?.name ?? '팀'} / 팀 Resources</Breadcrumb>
       <Heading><div><PageTitle>팀 VM</PageTitle><StatusLine>팀에서 사용하는 가상 머신을 확인하고 관리합니다.</StatusLine></div><Button variant="primary" icon={<Octicon name="plus" />} disabled={!canCreateInTeam || Boolean(createQuotaReason)} title={createQuotaReason ?? (!canCreateInTeam ? '승인된 팀의 팀장 또는 DevOps만 만들 수 있습니다.' : undefined)} onClick={() => navigate(`/teams/${encodeURIComponent(teamId)}/vms/new`)}>팀 VM 만들기</Button></Heading>
       <Surface>
-        <Row><SurfaceTitle>VM 목록</SurfaceTitle><Button variant="secondary" icon={<Octicon name="sync" />} onClick={() => setRefresh(value => value + 1)}>새로고침</Button></Row>
+        <Row><SurfaceTitle>VM 목록</SurfaceTitle><Button variant="secondary" icon={<Octicon name="sync" />} onClick={() => setState(getDemoVmState())}>새로고침</Button></Row>
         <TableWrap><Table>
           <thead><tr><th>이름</th><th>상태</th><th>사양</th><th>생성한 사람</th><th>만료일</th><th>관리</th></tr></thead>
           <tbody>{vms.length === 0 ? <tr><td colSpan={6}>팀 VM이 없습니다.</td></tr> : vms.map(vm => <tr key={vm.id}>

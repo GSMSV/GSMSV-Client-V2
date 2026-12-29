@@ -1,5 +1,5 @@
 import type { AdminResource, InfraNode } from '../../entities/infra-node';
-import type { DemoInfraSnapshot } from '../../entities/infra-node/demo';
+import type { DemoInfraSnapshot } from '../../entities/infra-node';
 import { Caption } from '../../shared/ui/typography';
 import { icon } from './infrastructureModel';
 import { Summary, SummaryCard, SummaryEmphasis, SummaryLabel, SummaryValue } from './infrastructureStyles';

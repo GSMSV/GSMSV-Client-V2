@@ -9,7 +9,7 @@ import { UsageCard } from '../../shared/ui/data-display';
 import { ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { ResourceListCards, ResourceListHeading, ResourceListPage, ResourceListSummary } from '../../shared/ui/layout';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { font } from '../../shared/theme';
 import { Breadcrumb, Description, Description as EmptyCopy, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
@@ -93,8 +93,8 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
 
     if (demoMode) {
       void simulateDemoRequest('apps', signal).then(() => Promise.all([
-        import('../../entities/team/demo'),
-        import('../../entities/app/demo'),
+        import('../../entities/team'),
+        import('../../entities/app'),
       ])).then(([teamRepository, app]) => {
         if (signal.aborted) return;
         const demoTeam = teamRepository.getDemoTeam(teamId) ?? null;
@@ -163,13 +163,6 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
   const scopeLabel = teamScope
     ? `${teamScope.name} · ${teamScope.my_role ? roleLabel[teamScope.my_role] : '관리자'}`
     : '팀 Resources';
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'home' || item === 'team') navigate(`/teams/${encodeURIComponent(teamId)}`);
-    if (item === 'apps') navigate(`/teams/${encodeURIComponent(teamId)}/apps`);
-    if (item === 'database') navigate(`/databases?owner=${encodeURIComponent(teamId)}`);
-
-    return ['home', 'team', 'apps', 'database'].includes(item);
-  };
   const retry = () => setRetryKey(value => value + 1);
   const appCount = apps.value?.length ?? 0;
 
@@ -178,13 +171,8 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
       activeItem="apps"
       scopeLabel={scopeLabel}
       scopeOptions={scopeOptions}
+      teamScopeId={teamId}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       <ResourceListPage>
         <Breadcrumb>{teamScope?.name ?? '팀'} / Apps</Breadcrumb>

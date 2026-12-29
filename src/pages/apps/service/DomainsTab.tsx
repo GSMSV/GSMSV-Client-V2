@@ -1,4 +1,4 @@
-import type { DemoManagedApp, DemoManagedService } from "../../../entities/app/demo";
+import type { DemoManagedApp, DemoManagedService } from "../../../entities/app";
 import { TextField } from "../../../shared/ui/controls";
 import { Octicon } from "../../../shared/ui/icons";
 import { Card, CardTitle, InfoIcon, InfoRow, InfoText } from "./styles";

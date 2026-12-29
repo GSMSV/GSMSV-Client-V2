@@ -5,7 +5,7 @@ import { Button } from '../../shared/ui/controls';
 import { Octicon, type OcticonName } from '../../shared/ui/icons';
 import { isDemoMode } from '../../shared/demo';
 import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
-import { listDemoTeams } from '../../entities/team/demo';
+import { listDemoTeams } from '../../entities/team';
 import { font } from '../../shared/theme';
 
 export const DemoPage = styled.div`
@@ -346,23 +346,6 @@ export function DemoShell({ children, activeItem = 'home', scopeLabel = '내 Res
 }) {
   const activeDemo = isDemoMode();
   const routeTo = useNavigate();
-  const navigate = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    const teamPath = teamScopeId ? `/teams/${encodeURIComponent(teamScopeId)}` : undefined;
-    const paths: Record<Exclude<StudentNavigationKey, 'none'>, string> = {
-      home: teamPath ?? '/',
-      'vm-create': teamPath ? `${teamPath}/vms/new` : '/vms/new',
-      serverless: '/serverless',
-      database: teamScopeId ? `/databases?owner=${encodeURIComponent(teamScopeId)}` : '/databases',
-      apps: teamPath ? `${teamPath}/apps` : '/apps',
-      team: teamPath ?? '/teams',
-      docs: '/docs',
-      support: '/support/inquiries',
-      settings: '/settings',
-    };
-    routeTo(paths[item]);
-
-    return true;
-  };
   const scopeOptions = [
     { id: 'personal', label: '내 Resources', selected: !teamScopeId, onSelect: () => routeTo('/') },
     ...listDemoTeams().map(team => ({
@@ -379,12 +362,9 @@ export function DemoShell({ children, activeItem = 'home', scopeLabel = '내 Res
     teamScopeId={teamScopeId}
     userName={userName}
     notificationCount={2}
-    onNavigate={navigate}
+    pathOverrides={{ docs: '/docs', settings: '/settings' }}
     onCreateTeam={() => window.location.assign('/teams/new')}
     onOpenStatus={() => window.location.assign('/status')}
-    onSelectScope={() => {}}
-    onSearch={() => {}}
-    onOpenNotifications={() => {}}
     hasUnsavedInput={hasUnsavedInput}
     disabledNavigationItems={activeDemo ? [] : ['vm-create']}
   >{children}</StudentShell>;

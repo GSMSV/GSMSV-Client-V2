@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import styled from 'styled-components';
 import { getSessionUser } from '../../entities/session';
 import { LoadingCard } from '../../shared/ui/feedback';
@@ -31,18 +31,11 @@ function ServiceLoadingCards() {
 }
 
 export function DemoAppRouteLoading({ page }: { page: 'overview' | 'app-settings' | 'add-service' | 'service' }) {
-  const navigate = useNavigate();
   return (
     <StudentShell
       activeItem="apps"
       scopeLabel="내 Resources"
       userName={getSessionUser()?.name ?? '김지민'}
-      onNavigate={() => false}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
     >
       <ResourceListPage aria-busy="true">
         <Breadcrumb>Apps</Breadcrumb>

@@ -1,8 +1,10 @@
+import { useAppClock } from "./useAppClock";
 import {
   formatDemoAppDate,
+  getExtendedAppExpiry,
   type DemoEnvironment,
   type DemoManagedApp,
-} from "../../../entities/app/demo";
+} from "../../../entities/app";
 import { Button, SelectField, Switch } from "../../../shared/ui/controls";
 import { Octicon } from "../../../shared/ui/icons";
 import {
@@ -227,6 +229,7 @@ type UsagePeriodCardProps = {
 };
 
 export function UsagePeriodCard({ app, extendUsage }: UsagePeriodCardProps) {
+  const now = useAppClock();
   return (
     <Card>
       <ServicesHeading>
@@ -240,7 +243,7 @@ export function UsagePeriodCard({ app, extendUsage }: UsagePeriodCardProps) {
         <InfoText>
           <span>만료</span>
           <strong>{app.expiresAt}</strong>
-          <small>연장하면 {app.expiresAt === "10월 6일 14:00" ? "10월 20일 14:00" : formatDemoAppDate(Math.max(Date.now(), app.expiresAtMs ?? Date.now()) + 14 * 86_400_000)}까지 쓸 수 있습니다. 연결한 Database도 앱보다 먼저 끝나지 않게 함께 연장됩니다.</small>
+          <small>연장하면 {app.expiresAt === "10월 6일 14:00" ? "10월 20일 14:00" : formatDemoAppDate(getExtendedAppExpiry(app, now))}까지 쓸 수 있습니다. 연결한 Database도 앱보다 먼저 끝나지 않게 함께 연장됩니다.</small>
         </InfoText>
       </InfoRow>
     </Card>

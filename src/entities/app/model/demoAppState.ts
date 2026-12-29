@@ -5,8 +5,8 @@ import {
   writeDemoState,
 } from "../../../shared/demo";
 import type { AppOwner, AppListItem } from "./types";
-import { getDemoTeam } from "../../team/demo";
-import { getDemoDatabaseState, saveDemoDatabaseState } from "../../database/demo";
+import { getDemoTeam } from "../../team/@x/app";
+import { getDemoDatabaseState, saveDemoDatabaseState } from "../../database/@x/app";
 import { createId } from '../../../shared/lib';
 
 export interface DemoAppVariable {
@@ -490,8 +490,8 @@ export function addDemoService(appId: string, input: DemoServiceInput): string |
   return saveDemoApps(apps) ? service.id : undefined;
 }
 
-export function isDemoAppExpired(app: DemoManagedApp) {
-  return app.expiresAtMs !== undefined && Date.now() >= app.expiresAtMs;
+export function isDemoAppExpired(app: DemoManagedApp, now = Date.now()) {
+  return app.expiresAtMs !== undefined && now >= app.expiresAtMs;
 }
 
 export function formatDemoAppDate(time: number) {
@@ -509,11 +509,15 @@ export function getDemoAppDeletionTime(app: DemoManagedApp) {
   return app.deletionAtMs ?? (app.expiresAtMs ?? demoNow) + 3 * day;
 }
 
+export function getExtendedAppExpiry(app: DemoManagedApp, now: number) {
+  return Math.max(now, app.expiresAtMs ?? demoNow) + 14 * day;
+}
+
 export function renewDemoApp(appId: string) {
   const apps = getDemoApps();
   const app = apps.find((item) => item.id === appId);
   if (!app || (isDemoAppExpired(app) && Date.now() >= getDemoAppDeletionTime(app))) return undefined;
-  const expiresAtMs = Math.max(Date.now(), app.expiresAtMs ?? demoNow) + 14 * day;
+  const expiresAtMs = getExtendedAppExpiry(app, Date.now());
   app.expiresAtMs = expiresAtMs;
   app.expiresAt = app.stoppedFixture ? "10월 20일 14:00" : formatDemoAppDate(expiresAtMs);
   app.stoppedFixture = false;

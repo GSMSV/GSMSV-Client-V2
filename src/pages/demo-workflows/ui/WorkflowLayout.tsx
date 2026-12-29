@@ -7,10 +7,10 @@ import { StudentShell } from '../../../widgets/student-shell';
 import { mobileNavigationMedia, useResponsiveNavigation } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { getSessionUser } from '../../../entities/session';
-import { listDemoTeams } from '../../../entities/team/demo';
+import { listDemoTeams } from '../../../entities/team';
 import { listNotifications } from '../../../entities/notification';
 import { Button } from '../../../shared/ui/controls';
-import { NotificationPanel } from '../../../widgets/notification-panel';
+import { NotificationPanel } from '../../../features/notification-panel';
 import { font } from '../../../shared/theme';
 
 const AdminLayout = styled.div`
@@ -472,23 +472,6 @@ export function WorkflowLayout({ children, admin = false, activeAdminItem = '승
     );
   }
 
-  const onNavigate = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    const teamPath = teamScopeId ? `/teams/${encodeURIComponent(teamScopeId)}` : undefined;
-    const paths: Record<Exclude<StudentNavigationKey, 'none'>, string> = {
-      home: teamPath ?? '/',
-      'vm-create': teamPath ? `${teamPath}/vms/new` : '/vms/new',
-      serverless: '/serverless',
-      database: teamScopeId ? `/databases?owner=${encodeURIComponent(teamScopeId)}` : '/databases',
-      apps: teamPath ? `${teamPath}/apps` : '/apps',
-      team: teamPath ?? '/teams',
-      docs: '/help',
-      support: '/support/inquiries',
-      settings: '/settings',
-    };
-    void navigate(paths[item]);
-
-    return true;
-  };
   const scopeOptions = [
     { id: 'personal', label: '내 Resources', selected: !teamScopeId, onSelect: () => void navigate('/') },
     ...listDemoTeams().map(team => ({
@@ -498,7 +481,7 @@ export function WorkflowLayout({ children, admin = false, activeAdminItem = '승
       onSelect: () => void navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
   ];
-  return <StudentShell activeItem={activeStudentItem} scopeLabel={scopeLabel} scopeOptions={scopeOptions} userName="김지민" onNavigate={onNavigate} onCreateTeam={() => navigate('/teams/new')} onOpenStatus={() => navigate('/status')} onSelectScope={() => undefined} onSearch={() => undefined} onOpenNotifications={() => undefined}><StudentContent>{children}</StudentContent></StudentShell>;
+  return <StudentShell activeItem={activeStudentItem} teamScopeId={teamScopeId} pathOverrides={{ settings: '/settings' }} scopeLabel={scopeLabel} scopeOptions={scopeOptions} userName="김지민"><StudentContent>{children}</StudentContent></StudentShell>;
 }
 
 export function DemoOnlyGate({ children, admin = false }: { children: ReactNode; admin?: boolean }) {

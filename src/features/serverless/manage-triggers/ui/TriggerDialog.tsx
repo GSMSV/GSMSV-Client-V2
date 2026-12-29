@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import styled from 'styled-components';
 import { formatCronExecution, getNextCronExecution, validateCronExpression, type DemoServerlessTrigger } from '../../../../entities/serverless';
 import { Button, SelectField, TextField } from '../../../../shared/ui/controls';
@@ -110,14 +110,12 @@ const MethodOptions = [
 
 export function TriggerDialog({ type, onAdd, onClose }: TriggerDialogProps) {
   const panelRef = useRef<HTMLElement>(null);
-  const onCloseRef = useRef(onClose);
+  const close = useEffectEvent(onClose);
   const isSubmittingRef = useRef(false);
-  onCloseRef.current = onClose;
   const [method, setMethod] = useState('ALL');
   const [cronExpression, setCronExpression] = useState('*/5 * * * *');
   const [submissionError, setSubmissionError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  isSubmittingRef.current = isSubmitting;
   const validation = validateCronExpression(cronExpression);
   const nextExecution = validation.valid ? getNextCronExecution(cronExpression) : undefined;
 
@@ -128,7 +126,7 @@ export function TriggerDialog({ type, onAdd, onClose }: TriggerDialogProps) {
       if (event.key !== 'Escape' || isSubmittingRef.current) return;
       const target = event.target;
       if (target instanceof HTMLElement && target.closest('[aria-expanded="true"]')) return;
-      onCloseRef.current();
+      close();
     };
     window.addEventListener('keydown', closeOnEscape);
     return () => {

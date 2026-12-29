@@ -7,7 +7,7 @@ import { getSessionUser } from '../../entities/session';
 import { Button } from '../../shared/ui/controls';
 import { Combobox, SelectField, StepIndicator, TextField } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { DemoCreateFormState } from './DemoCreateFormState';
 import { font } from '../../shared/theme';
@@ -15,9 +15,9 @@ import { Breadcrumb, DialogTitle, SectionTitle } from '../../shared/ui/typograph
 
 type DemoCreateModules = {
   profile: typeof import('../../entities/profile');
-  team: typeof import('../../entities/team/demo');
-  app: typeof import('../../entities/app/demo');
-  draft: typeof import('../../features/apps/createDemoAppDraft');
+  team: typeof import('../../entities/team');
+  app: typeof import('../../entities/app');
+  draft: typeof import('../../features/app/create-app');
 };
 
 const roleLabel: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
@@ -234,9 +234,9 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
     const controller = new AbortController();
     void simulateDemoRequest('apps-create', controller.signal).then(() => Promise.all([
       import('../../entities/profile'),
-      import('../../entities/team/demo'),
-      import('../../entities/app/demo'),
-      import('../../features/apps/createDemoAppDraft'),
+      import('../../entities/team'),
+      import('../../entities/app'),
+      import('../../features/app/create-app'),
     ])).then(([profile, team, app, draftModule]) => {
       if (!active) return;
       const modules = { profile, team, app, draft: draftModule };
@@ -276,11 +276,6 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
     github: 'GitHub 저장소',
     container: '컨테이너 이미지',
     archive: '압축 파일',
-  };
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'apps') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}/apps` : '/apps');
-
-    return ['apps'].includes(item);
   };
 
   const scopeOptions = useMemo(() => {
@@ -336,12 +331,6 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
       scopeLabel={teamId ? '팀 Resources' : '내 Resources'}
       scopeOptions={scopeOptions}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
       hasUnsavedInput={demoDraft && demoModules ? Object.keys(demoDraft).some(key => demoDraft[key as keyof typeof demoDraft] !== demoModules.draft.getDefaultDemoAppSourceDraft()[key as keyof typeof demoDraft]) : hasUnsavedInput}
     >
       <Page>

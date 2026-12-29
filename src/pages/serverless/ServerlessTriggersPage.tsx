@@ -6,7 +6,7 @@ import { Button, Switch } from '../../shared/ui/controls';
 import { Banner } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import { font } from '../../shared/theme';
-import { PageContainer } from '../../shared/ui/layout';
+import { GridTable, PageContainer } from '../../shared/ui/layout';
 import { Breadcrumb, Caption, Caption as Eyebrow, DialogTitle, Lead, SectionTitle, TitleGroup } from '../../shared/ui/typography';
 
 export type ServerlessTriggerTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
@@ -169,15 +169,12 @@ const Value = styled.p`
   white-space: nowrap;
 `;
 
-const Table = styled.div`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
+const Table = styled(GridTable)`
   overflow-x: auto;
   scrollbar-width: thin;
 `;
 
-const TableRow = styled.div`
+const TableRow = styled.tr`
   display: grid;
   min-width: 560px;
   min-height: 66px;
@@ -193,7 +190,7 @@ const TableHeader = styled(TableRow)`
   background: ${({ theme }) => theme.colors.raised};
 `;
 
-const HeaderCell = styled.span`
+const HeaderCell = styled.th`
   overflow: hidden;
   padding: 0 12px;
   color: ${({ theme }) => theme.colors.muted};
@@ -202,7 +199,7 @@ const HeaderCell = styled.span`
   white-space: nowrap;
 `;
 
-const Cell = styled.div`
+const Cell = styled.td`
   display: flex;
   min-width: 0;
   min-height: 46px;
@@ -452,33 +449,37 @@ export function ServerlessTriggersPage({
         <SurfaceHeading>
           <SectionTitle>연결된 Trigger</SectionTitle>
         </SurfaceHeading>
-        <Table role="table" aria-label="연결된 Trigger">
-          <TableHeader role="row">
-            <HeaderCell role="columnheader">종류</HeaderCell>
-            <HeaderCell role="columnheader">호출 방식 / 일정</HeaderCell>
-            <HeaderCell role="columnheader">상태</HeaderCell>
-            <HeaderCell role="columnheader">관리</HeaderCell>
-          </TableHeader>
-          {triggers.map(trigger => (
-            <TableRow key={trigger.id} role="row">
-              <Cell role="cell">{trigger.type}</Cell>
-              <MutedCell role="cell">{trigger.type === 'Cron' ? formatCronSchedule(trigger.schedule) : trigger.schedule === 'ALL' ? '전체' : trigger.schedule}</MutedCell>
-              <Cell role="cell">
-                <Switch
-                  label=""
-                  ariaLabel={`${trigger.type} Trigger`}
-                  checked={trigger.enabled}
-                  disabled={!onToggleTrigger}
-                  onChange={checked => onToggleTrigger?.(trigger.id, checked)}
-                />
-              </Cell>
-              <Cell role="cell">
-                <RowActions>
-                  <Button variant="ghost" aria-label="Trigger 삭제" icon={<Octicon name="trashcan" size={16} />} disabled={!onDeleteTrigger} onClick={() => onDeleteTrigger?.(trigger.id)} />
-                </RowActions>
-              </Cell>
-            </TableRow>
-          ))}
+        <Table aria-label="연결된 Trigger">
+          <thead>
+            <TableHeader>
+              <HeaderCell scope="col">종류</HeaderCell>
+              <HeaderCell scope="col">호출 방식 / 일정</HeaderCell>
+              <HeaderCell scope="col">상태</HeaderCell>
+              <HeaderCell scope="col">관리</HeaderCell>
+            </TableHeader>
+          </thead>
+          <tbody>
+            {triggers.map(trigger => (
+              <TableRow key={trigger.id}>
+                <Cell>{trigger.type}</Cell>
+                <MutedCell>{trigger.type === 'Cron' ? formatCronSchedule(trigger.schedule) : trigger.schedule === 'ALL' ? '전체' : trigger.schedule}</MutedCell>
+                <Cell>
+                  <Switch
+                    label=""
+                    ariaLabel={`${trigger.type} Trigger`}
+                    checked={trigger.enabled}
+                    disabled={!onToggleTrigger}
+                    onChange={checked => onToggleTrigger?.(trigger.id, checked)}
+                  />
+                </Cell>
+                <Cell>
+                  <RowActions>
+                    <Button variant="ghost" aria-label="Trigger 삭제" icon={<Octicon name="trashcan" size={16} />} disabled={!onDeleteTrigger} onClick={() => onDeleteTrigger?.(trigger.id)} />
+                  </RowActions>
+                </Cell>
+              </TableRow>
+            ))}
+          </tbody>
         </Table>
       </Surface>
 

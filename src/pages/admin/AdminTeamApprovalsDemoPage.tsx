@@ -1,13 +1,32 @@
 import { useMemo, useState } from 'react';
+import {
+  DemoPagePlaceholder,
+  useDemoPageLoad,
+  Alert,
+  Card,
+  CardHeader,
+  Field,
+  Heading,
+  Hint,
+  Input,
+  Muted,
+  PageStack,
+  SectionTitle,
+  Table,
+  TableWrap,
+  Textarea,
+  Title,
+  TitleGroup,
+  WorkflowLayout,
+  DemoOnlyGate,
+} from '../demo-workflows';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { getDemoDbRequests, getDemoTeamRequests, saveDemoTeamRequests, type TeamRequest } from '../../entities/demo-workflows';
-import { listDemoDisbandRequests, setDemoTeamApproval, type DemoTeamDetail } from '../../entities/team/demo';
+import { listDemoDisbandRequests, setDemoTeamApproval, type DemoTeamDetail } from '../../entities/team';
 import { AccountDialog, DialogCopy, approveDemoTeamDisband, getDemoDisbandResources } from '../../features/settings/demo-account';
 import { Button } from '../../shared/ui/controls';
-import { DemoPagePlaceholder, useDemoPageLoad } from '../demo-workflows/ui/DemoPageState';
 import { Octicon } from '../../shared/ui/icons';
-import { Alert, Card, CardHeader, Field, Heading, Hint, Input, Muted, PageStack, SectionTitle, Table, TableWrap, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { Pagination } from '../../shared/ui/data-display/Pagination';
 import { SelectField } from '../../shared/ui/controls';
 import { AdminCount, AdminCriteria, AdminSegment, AdminSegmented, AdminStat, AdminStats, AdminStatusText, AdminTab, AdminTabs, AdminTabsRow } from './adminDemoUi';

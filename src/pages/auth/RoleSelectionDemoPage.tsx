@@ -6,7 +6,7 @@ import type { SessionUserRole } from '../../entities/session';
 import { isDemoMode } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Octicon } from '../../shared/ui/icons';
-import { prepareDemoFirstVisit } from '../demo/prepareDemoFirstVisit';
+import { prepareDemoFirstVisit } from '../../features/demo-workspace';
 import { font } from '../../shared/theme';
 import { SectionTitle } from '../../shared/ui/typography';
 

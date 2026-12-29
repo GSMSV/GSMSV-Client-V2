@@ -1,5 +1,5 @@
-import type { DemoDeployment, DemoManagedApp, DemoManagedService } from "../../../entities/app/demo";
-import { deploymentFailureCopy, deploymentLog } from "../../../features/apps/demoServiceOperations";
+import type { DemoDeployment, DemoManagedApp, DemoManagedService } from "../../../entities/app";
+import { deploymentFailureCopy, deploymentLog } from "../../../features/app/manage-app";
 import { Button } from "../../../shared/ui/controls";
 import { StatusBadge } from "../../../shared/ui/feedback";
 import { Octicon } from "../../../shared/ui/icons";

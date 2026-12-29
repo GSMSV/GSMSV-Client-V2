@@ -5,7 +5,7 @@ import { submitDemoInquiry } from '../../features/support/create-inquiry';
 import { getDemoProfile } from '../../entities/profile';
 import { getSessionUser } from '../../entities/session';
 import { getDemoVmDaysRemaining, getDemoVmState, type DemoVm } from '../../entities/vm';
-import { startDataGsmLogin } from '../../features/auth/start-login/model/startDataGsmLogin';
+import { startDataGsmLogin } from '../../features/auth/start-login';
 import { DemoVmExtensionDialog, useDemoVmExtension } from '../../features/vm-extension';
 import { isDemoMode, readDemoState, writeDemoState } from '../../shared/demo';
 import { Button, TextField, TextareaField } from '../../shared/ui/controls';

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
+import { DemoPagePlaceholder } from '../demo-workflows';
 import { matchPath, Navigate, useLocation, useNavigate } from 'react-router';
 import { listAdminResources, listInfraNodes, listNodeVms } from '../../entities/infra-node';
-import type { DemoInfraSnapshot } from '../../entities/infra-node/demo';
+import type { DemoInfraSnapshot } from '../../entities/infra-node';
 import { listNotifications } from '../../entities/notification';
 import { getSessionUser } from '../../entities/session';
 import { AdminAllVmsContent } from './AdminAllVmsContent';
 import { ApiRequestError } from '../../shared/api';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
-import { DemoPagePlaceholder } from '../demo-workflows/ui/DemoPageState';
 import { Button } from '../../shared/ui/controls';
 import { useResponsiveNavigation } from '../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
-import { NotificationPanel } from '../../widgets/notification-panel';
+import { NotificationPanel } from '../../features/notification-panel';
 import { Breadcrumb, Lead, PageTitle, TitleGroup } from '../../shared/ui/typography';
 import { icon, initialState, type LoadState, type NodeVmState } from './infrastructureModel';
 // 스타일 모듈은 위 import들 뒤에 평가되어야 기존과 같은 CSS 주입 순서를 유지한다.
@@ -50,7 +50,7 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
     setState(current => ({ kind: 'loading', nodes: current.nodes, resources: current.resources, checkedAt: current.checkedAt }));
     try {
       if (demoMode) {
-        const { getDemoInfraSnapshot } = await import('../../entities/infra-node/demo');
+        const { getDemoInfraSnapshot } = await import('../../entities/infra-node');
         await simulateDemoRequest('admin-infra', signal);
         if (signal.aborted) return;
         const snapshot = getDemoInfraSnapshot();
@@ -203,7 +203,7 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
                       expiringGrns={demoSnapshot?.expiringGrns}
                       demoVmDetails={demoSnapshot?.vmDetails}
                       onDemoPowerAction={demoSnapshot ? async (grn, powerState) => {
-                        const { getDemoInfraSnapshot, setDemoAdminVmPower } = await import('../../entities/infra-node/demo');
+                        const { getDemoInfraSnapshot, setDemoAdminVmPower } = await import('../../entities/infra-node');
                         const snapshot = getDemoInfraSnapshot();
                         if (!snapshot.resources.some(resource => resource.grn === grn)) {
                           setDemoPowerError(true);

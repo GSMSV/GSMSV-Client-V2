@@ -29,7 +29,7 @@ function TeamDatabaseCard({ teamId }: { teamId: string }) {
     if (isDemoMode()) {
       let cancelled = false;
       setUsage(undefined);
-      void import('../../entities/database/demo').then(({ listDemoDatabases }) => {
+      void import('../../entities/database').then(({ listDemoDatabases }) => {
         if (!cancelled) setUsage(summarizeDatabaseUsage(listDemoDatabases(teamId)));
       });
       return () => { cancelled = true; };
@@ -65,7 +65,7 @@ function TeamAppsCard({ teamId, teamName }: { teamId: string; teamName: string }
     if (isDemoMode()) {
       let cancelled = false;
       setCount(undefined);
-      void import('../../entities/app/demo').then(({ getDemoAppSummaries }) => {
+      void import('../../entities/app').then(({ getDemoAppSummaries }) => {
         if (!cancelled) setCount(getDemoAppSummaries({ type: 'team', id: teamId, name: teamName }).length);
       });
       return () => { cancelled = true; };

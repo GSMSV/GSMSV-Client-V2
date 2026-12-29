@@ -3,8 +3,8 @@ import { createBrowserRouter, Navigate, Outlet, useParams, type RouteObject } fr
 import { loginCallbackLoader } from '../pages/auth/callback/loader';
 import NotFoundPage, { RouteErrorBoundary } from '../pages/not-found/NotFoundPage';
 import { getSessionUser } from '../entities/session';
-import { isDemoMode } from '../shared/demo';
-import { ensureWorkspaceSession } from '../shared/demo/model/ensureWorkspaceSession';
+import { applyDemoMode, isDemoMode } from '../shared/demo';
+import { ensureWorkspaceSession } from './session/ensureWorkspaceSession';
 import { GlobalStateDialogs } from '../widgets/student-shell';
 import { useRouteFocus } from '../shared/lib';
 
@@ -85,7 +85,7 @@ if (import.meta.env.DEV || isDemoMode()) {
   const [roleSelection, vms, databaseSupport, apps, serverless, sessionGate] = await Promise.all([
     import('../pages/auth/RoleSelectionDemoPage'),
     import('../pages/vm/demoRoutes'),
-    import('../pages/demo-workflows/routes'),
+    import('./workflowRoutes'),
     import('../pages/apps/demoRoutes'),
     import('../pages/serverless/routes'),
     import('../pages/demo/DemoSessionGate'),
@@ -254,7 +254,9 @@ function AppRoot() {
 export const router = createBrowserRouter([{
   Component: AppRoot,
   loader: ({ request }) => {
-    ensureWorkspaceSession(new URL(request.url).pathname);
+    const url = new URL(request.url);
+    applyDemoMode(url.search);
+    ensureWorkspaceSession(url.pathname);
     return null;
   },
   errorElement: <RouteErrorBoundary />,

@@ -1,5 +1,5 @@
 import { getDemoTeamRequests, saveDemoTeamRequests, type TeamRequest } from '../../../../entities/demo-workflows';
-import { createDemoTeam } from '../../../../entities/team/demo';
+import { createDemoTeam } from '../../../../entities/team';
 
 export function createDemoTeamRequest(name: string, purpose: string) {
   const team = createDemoTeam(name);

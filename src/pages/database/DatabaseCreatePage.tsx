@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import styled from 'styled-components';
 import {
@@ -10,14 +10,14 @@ import {
 } from '../../entities/database';
 import { getMyDatabaseQuota, type DatabaseQuota } from '../../entities/quota';
 import { getSessionUser } from '../../entities/session';
-import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamSummary } from '../../entities/team';
+import { getTeam, type TeamDetail, type TeamRole } from '../../entities/team';
 import { ApiRequestError } from '../../shared/api';
 import { consumeDemoFailure, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { UsageCard } from '../../shared/ui/data-display';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell, useScopeTeams } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
 import { createId } from '../../shared/lib';
 import { Caption, Description as DialogCopy, DialogTitle, Lead, PageTitle, SectionTitle, TitleGroup } from '../../shared/ui/typography';
@@ -213,6 +213,8 @@ function newIdempotencyKey() {
   return createId();
 }
 
+const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
+
 export default function DatabaseCreatePage() {
   const navigate = useNavigate();
   const demo = isDemoMode();
@@ -225,7 +227,7 @@ export default function DatabaseCreatePage() {
   const [quota, setQuota] = useState<Loadable<DatabaseQuota>>(initialLoadable);
   const [databases, setDatabases] = useState<Loadable<DatabaseSummary[]>>(initialLoadable);
   const [team, setTeam] = useState<Loadable<TeamDetail>>(initialLoadable);
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
+  const teams = useScopeTeams();
   const [retryKey, setRetryKey] = useState(0);
   const [name, setName] = useState('');
   const [engine, setEngine] = useState<DatabaseEngine>('mysql');
@@ -233,21 +235,6 @@ export default function DatabaseCreatePage() {
   const [submitting, setSubmitting] = useState(false);
   const [nameError, setNameError] = useState('');
   const requestKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    if (isDemoMode()) {
-      let cancelled = false;
-      void import('../../entities/team/demo').then(({ listDemoTeams }) => { if (!cancelled) setTeams(listDemoTeams()); });
-      return () => { cancelled = true; };
-    }
-    void listMyTeams(controller.signal).then(value => {
-      if (!controller.signal.aborted) setTeams(value);
-    }).catch(() => {
-      if (!controller.signal.aborted) setTeams([]);
-    });
-    return () => controller.abort();
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -261,7 +248,7 @@ export default function DatabaseCreatePage() {
       let cancelled = false;
       setDatabases(current => ({ ...current, loading: true, error: false }));
       setQuota(current => ({ ...current, loading: true, error: false }));
-      void simulateDemoRequest('database-new').then(() => Promise.all([import('../../entities/database/demo'), import('../../entities/team/demo')])).then(([demo, teams]) => {
+      void simulateDemoRequest('database-new').then(() => Promise.all([import('../../entities/database'), import('../../entities/team')])).then(([demo, teams]) => {
         if (cancelled) return;
         setDatabases({ value: demo.listDemoDatabases(teamId ?? 'me'), loading: false, error: false });
         if (teamId) {
@@ -314,15 +301,9 @@ export default function DatabaseCreatePage() {
     : quota.loading || databases.loading || quota.error || databases.error);
   const nameIsValid = name.trim().length >= 1 && name.trim().length <= 30;
   // 승인 전 팀도 발급을 누를 수 있어야 '팀이 승인되면 발급할 수 있습니다' 안내가 열린다.
-  const canSubmit = useMemo(() => nameIsValid && !submitting && !needsQuotaCheck, [nameIsValid, needsQuotaCheck, submitting]);
+  const canSubmit = nameIsValid && !submitting && !needsQuotaCheck;
 
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    if (item === 'database') navigate(listPath);
-
-    return ['database'].includes(item);
-  };
-
-  const submit = useCallback(async () => {
+  const submit = async () => {
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length > 30) {
       setNameError('이름은 1자 이상 30자 이하로 입력해 주세요.');
@@ -352,7 +333,7 @@ export default function DatabaseCreatePage() {
       }
       let createdGrn: string;
       try {
-        const { createDemoDatabase, getDemoDatabaseCredentials, listDemoDatabases } = await import('../../entities/database/demo');
+        const { createDemoDatabase, getDemoDatabaseCredentials, listDemoDatabases } = await import('../../entities/database');
         if (teamId && listDemoDatabases(teamId).length >= 4) {
           setDialog('teamLimit');
           setSubmitting(false);
@@ -397,9 +378,8 @@ export default function DatabaseCreatePage() {
     } finally {
       setSubmitting(false);
     }
-  }, [count, engine, name, needsQuotaCheck, storage, teamId, team.value?.name, team.value?.status, writeLocked]);
+  };
 
-  const roleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
   const scopeLabel = team.value
     ? `${team.value.name} · ${team.value.my_role ? roleLabels[team.value.my_role] : '관리자'}`
     : teamId ? '팀 Resources' : '내 Resources';
@@ -446,12 +426,6 @@ export default function DatabaseCreatePage() {
       scopeOptions={scopeOptions}
       teamScopeId={teamId}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
       hasUnsavedInput={Boolean(name)}
     >
       <Page>

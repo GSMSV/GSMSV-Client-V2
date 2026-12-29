@@ -1,4 +1,24 @@
 import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Badge,
+  Breadcrumb as WorkflowBreadcrumb,
+  Card,
+  CardHeader,
+  Field,
+  Heading,
+  Hint,
+  Muted,
+  PageStack,
+  SectionTitle,
+  Select,
+  Subtitle,
+  Textarea,
+  Title,
+  TitleGroup,
+  WorkflowLayout,
+  DemoOnlyGate,
+} from '../demo-workflows';
 import { useNavigate, useSearchParams } from 'react-router';
 import styled from 'styled-components';
 import { getDemoInquiries, saveDemoInquiries, type Inquiry } from '../../entities/demo-workflows';
@@ -8,7 +28,6 @@ import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { Alert, Badge, Breadcrumb as WorkflowBreadcrumb, Card, CardHeader, Field, Heading, Hint, Muted, PageStack, SectionTitle, Select, Subtitle, Textarea, Title, TitleGroup, WorkflowLayout, DemoOnlyGate } from '../demo-workflows/ui/WorkflowLayout';
 import { DialogTitle } from '../../shared/ui/typography';
 
 const Breadcrumb = styled(WorkflowBreadcrumb)`

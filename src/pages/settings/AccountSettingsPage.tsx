@@ -1,5 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useBlocker, useNavigate } from 'react-router';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useSettingsBlocker } from './useSettingsBlocker';
 import styled from 'styled-components';
 import { clearSessionUser, getSessionUser } from '../../entities/session';
 import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
@@ -8,7 +9,7 @@ import { NotificationSettingsPanel } from '../../features/settings/notification-
 import { Button } from '../../shared/ui/controls';
 import { Banner, UnsavedChangesDialog } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell } from '../../widgets/student-shell';
 import { isDemoMode } from '../../shared/demo';
 import { font } from '../../shared/theme';
 import { Caption, Description } from '../../shared/ui/typography';
@@ -147,14 +148,6 @@ const FeatureActions = styled(ActionRow)`
 
 const teamRoleLabels: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
 
-const navigationPaths: Partial<Record<StudentNavigationKey, string>> = {
-  home: '/',
-  database: '/databases',
-  apps: '/apps',
-  team: '/teams',
-  settings: '/settings',
-};
-
 type TeamsState =
   | { status: 'loading' }
   | { status: 'error' }
@@ -191,34 +184,17 @@ function ProductionAccountSettingsPage() {
     return () => controller.abort();
   }, []);
 
-  const navigateWithUnsavedCheck = useCallback((path: string) => {
-    void navigate(path);
-  }, [navigate]);
-
-  const blocker = useBlocker(useCallback(({ currentLocation, historyAction, nextLocation }) => {
-    if (logoutState === 'pending' && historyAction === 'REPLACE' && nextLocation.pathname === '/login') return false;
-    return logoutState === 'pending' || (notificationUnsaved && currentLocation.pathname !== nextLocation.pathname);
-  }, [logoutState, notificationUnsaved]));
-
-  useEffect(() => {
-    if (!notificationUnsaved && logoutState !== 'pending') return;
-    const preventUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', preventUnload);
-    return () => window.removeEventListener('beforeunload', preventUnload);
-  }, [logoutState, notificationUnsaved]);
+  const blocker = useSettingsBlocker({ unsaved: notificationUnsaved, logoutPending: logoutState === 'pending' });
 
   const scopeOptions = useMemo(() => [
-    { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigateWithUnsavedCheck('/') },
+    { id: 'personal', label: '내 Resources', selected: true, onSelect: () => navigate('/') },
     ...(teamsState.status === 'ready' ? teamsState.teams : []).map(team => ({
       id: team.id,
       label: `${team.name} · ${teamRoleLabels[team.my_role]}`,
       selected: false,
-      onSelect: () => navigateWithUnsavedCheck(`/teams/${encodeURIComponent(team.id)}`),
+      onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}`),
     })),
-  ], [navigateWithUnsavedCheck, teamsState]);
+  ], [navigate, teamsState]);
 
   const handleLogout = async () => {
     if (logoutState === 'pending') return;
@@ -244,17 +220,6 @@ function ProductionAccountSettingsPage() {
       scopeLabel="내 Resources"
       scopeOptions={scopeOptions}
       userName={userName}
-      onNavigate={item => {
-        const path = navigationPaths[item];
-        if (path) navigateWithUnsavedCheck(path);
-        return Boolean(path);
-      }}
-      onCreateTeam={() => navigateWithUnsavedCheck('/teams/new')}
-      onOpenStatus={() => navigateWithUnsavedCheck('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
-      hasUnsavedInput={false}
       onLogoutRequest={requestLogout}
     >
       <Content>
@@ -323,7 +288,7 @@ function ProductionAccountSettingsPage() {
                 <br />
                 팀은 관리자 승인 후 VM을 만들 수 있습니다.
               </Description>
-              <Button icon={<Octicon name="arrow-right" />} onClick={() => navigateWithUnsavedCheck('/teams/new')}>팀 만들기</Button>
+              <Button icon={<Octicon name="arrow-right" />} onClick={() => navigate('/teams/new')}>팀 만들기</Button>
             </FeatureActions>
           </Panel>
 

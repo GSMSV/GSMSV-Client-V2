@@ -2,16 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { isDemoMode } from '../../shared/demo';
 import styled from 'styled-components';
-import { getAppStatusDisplay } from '../../entities/app';
-import { deleteApp, extendApp, getApp, updateApp, type AppDetail } from '../../features/app/manage-app';
+import { GridTable } from '../../shared/ui/layout';
+import { getAppStatusDisplay, type AppDetail } from '../../entities/app';
+import { deleteApp, extendApp, getApp, updateApp } from '../../features/app/manage-app';
 import { getSessionUser } from '../../entities/session';
-import { listMyTeams, type TeamRole, type TeamSummary } from '../../entities/team';
 import { ApiRequestError } from '../../shared/api';
 import { Button } from '../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../shared/ui/feedback';
 import { DeleteConfirmDialog } from '../../shared/ui/feedback/DeleteConfirmDialog';
 import { Octicon } from '../../shared/ui/icons';
-import { StudentShell, type StudentNavigationKey } from '../../widgets/student-shell';
+import { StudentShell, useResourceScope } from '../../widgets/student-shell';
 import { font } from '../../shared/theme';
 import { Caption, Caption as Breadcrumb, Description, SectionTitle } from '../../shared/ui/typography';
 
@@ -106,15 +106,11 @@ const CardHeader = styled.div`
   @media (max-width: 560px) { flex-wrap: wrap; }
 `;
 
-const Table = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
+const Table = styled(GridTable)`
   overflow-x: auto;
 `;
 
-const TableHead = styled.div`
+const TableHead = styled.tr`
   display: grid;
   grid-template-columns: 219px 300px 200px 180px minmax(197px, 1fr);
   align-items: center;
@@ -124,12 +120,12 @@ const TableHead = styled.div`
   color: ${({ theme }) => theme.colors.muted};
   ${font('caption')}
 
-  & > span { min-width: 0; padding: 12px; }
+  & > th { min-width: 0; padding: 12px; }
 
   @media (max-width: 760px) { min-width: 1096px; }
 `;
 
-const EnvRow = styled.div`
+const EnvRow = styled.tr`
   display: grid;
   grid-template-columns: 219px 300px 200px 180px minmax(197px, 1fr);
   align-items: center;
@@ -138,13 +134,13 @@ const EnvRow = styled.div`
   color: ${({ theme }) => theme.colors.muted};
   ${font('bodySmall')}
 
-  & > :not(button) { min-width: 0; padding: 12px; }
-  & > button { margin: 12px; }
+  & > td { min-width: 0; padding: 12px; }
+  & > td:last-child { display: flex; }
 
   @media (max-width: 760px) { min-width: 1096px; }
 `;
 
-const Mono = styled.code`
+const Mono = styled.td`
   overflow: hidden;
   color: ${({ theme }) => theme.colors.faint};
   ${font('code', 'monospace')}
@@ -259,7 +255,6 @@ const DeleteFailure = styled.p`
 
 interface Loadable<T> { value: T | null; loading: boolean; error: boolean; }
 const initialLoadable = <T,>(): Loadable<T> => ({ value: null, loading: true, error: false });
-const roleLabel: Record<TeamRole, string> = { leader: '팀장', devops: 'DevOps', member: '팀원' };
 
 function formatDate(value: string) {
   const date = new Date(value);
@@ -303,7 +298,6 @@ function LiveAppSettingsPage() {
   const { appGrn } = useParams<{ appGrn: string }>();
   const user = getSessionUser();
   const [app, setApp] = useState<Loadable<AppDetail>>(initialLoadable);
-  const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [retryKey, setRetryKey] = useState(0);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
@@ -337,46 +331,8 @@ function LiveAppSettingsPage() {
     return () => controller.abort();
   }, [loadApp, retryKey]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void listMyTeams(controller.signal)
-      .then(value => { if (!controller.signal.aborted) setTeams(value); })
-      .catch(() => { if (!controller.signal.aborted) setTeams([]); });
-    return () => controller.abort();
-  }, []);
-
-  const navigateFromShell = (item: Exclude<StudentNavigationKey, 'none'>) => {
-    const teamId = app.value?.owner.type === 'team' ? app.value.owner.id : undefined;
-    if (item === 'home') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}` : '/');
-    if (item === 'team') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}` : '/teams');
-    if (item === 'apps') navigate(teamId ? `/teams/${encodeURIComponent(teamId)}/apps` : '/apps');
-    if (item === 'database') navigate(teamId ? `/databases?owner=${encodeURIComponent(teamId)}` : '/databases');
-
-    return ['home', 'team', 'apps', 'database'].includes(item);
-  };
-
   const current = app.value;
-  const scopeOptions = useMemo(() => {
-    const owner = current?.owner;
-    const options = [
-      { id: 'personal', label: '내 Resources', selected: owner?.type !== 'team', onSelect: () => navigate('/apps') },
-      ...teams.map(team => ({
-        id: team.id,
-        label: `${team.name} · ${roleLabel[team.my_role]}`,
-        selected: owner?.type === 'team' && owner.id === team.id,
-        onSelect: () => navigate(`/teams/${encodeURIComponent(team.id)}/apps`),
-      })),
-    ];
-    if (owner?.type === 'team' && !teams.some(team => team.id === owner.id)) {
-      options.push({
-        id: owner.id,
-        label: `${owner.name} · 팀`,
-        selected: true,
-        onSelect: () => navigate(`/teams/${encodeURIComponent(owner.id)}/apps`),
-      });
-    }
-    return options;
-  }, [current?.owner, navigate, teams]);
+  const scopeOptions = useResourceScope('apps', current?.owner);
   const canSaveName = Boolean(current?.permissions.update && name.trim() && name.trim() !== current.name && name.trim().length <= 30 && !saving);
   const envLabel = useMemo(() => current ? `환경 · ${current.envs.length}개` : '환경', [current]);
 
@@ -437,12 +393,6 @@ function LiveAppSettingsPage() {
       scopeLabel={scopeLabel}
       scopeOptions={scopeOptions}
       userName={user?.name ?? '사용자'}
-      onNavigate={navigateFromShell}
-      onCreateTeam={() => navigate('/teams/new')}
-      onOpenStatus={() => navigate('/status')}
-      onSelectScope={() => undefined}
-      onSearch={() => undefined}
-      onOpenNotifications={() => undefined}
       hasUnsavedInput={Boolean((current && name !== current.name) || (deleteOpen && confirmationName))}
     >
       <Page>
@@ -482,17 +432,21 @@ function LiveAppSettingsPage() {
               <SectionTitle>{envLabel}</SectionTitle>
               <Button variant="secondary" icon={<Octicon name="plus" size={16} />} disabled title="환경 관리 API 계약이 제공되지 않습니다.">환경 추가</Button>
             </CardHeader>
-            <Table role="table" aria-label="앱 환경">
-              <TableHead role="row"><span role="columnheader">환경</span><span role="columnheader">브랜치</span><span role="columnheader">자동 재배포</span><span role="columnheader">CI 기다리기</span><span role="columnheader">작업</span></TableHead>
-              {current.envs.map(environment => (
-                <EnvRow role="row" key={environment.id}>
-                  <span>{environment.name}</span>
-                  <Mono title="브랜치 정보 API 계약 미제공">—</Mono>
-                  <Mono title="자동 재배포 설정 API 계약 미제공">—</Mono>
-                  <Mono title="CI 대기 설정 API 계약 미제공">—</Mono>
-                  <Button variant="ghost" icon={<Octicon name="pencil" size={16} />} disabled title="환경 설정 API 계약이 제공되지 않습니다.">편집</Button>
-                </EnvRow>
-              ))}
+            <Table aria-label="앱 환경">
+              <thead>
+                <TableHead><th scope="col">환경</th><th scope="col">브랜치</th><th scope="col">자동 재배포</th><th scope="col">CI 기다리기</th><th scope="col">작업</th></TableHead>
+              </thead>
+              <tbody>
+                {current.envs.map(environment => (
+                  <EnvRow key={environment.id}>
+                    <td>{environment.name}</td>
+                    <Mono title="브랜치 정보 API 계약 미제공">—</Mono>
+                    <Mono title="자동 재배포 설정 API 계약 미제공">—</Mono>
+                    <Mono title="CI 대기 설정 API 계약 미제공">—</Mono>
+                    <td><Button variant="ghost" icon={<Octicon name="pencil" size={16} />} disabled title="환경 설정 API 계약이 제공되지 않습니다.">편집</Button></td>
+                  </EnvRow>
+                ))}
+              </tbody>
             </Table>
             <Caption>브랜치·자동 재배포·CI 대기 설정 API 계약이 제공되지 않아 환경 편집은 사용할 수 없습니다.</Caption>
           </Card>
