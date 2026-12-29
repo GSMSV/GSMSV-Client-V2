@@ -25,12 +25,7 @@ async function readDemoNotificationSettings(): Promise<NotificationSettings> {
   const savedItems = Array.isArray(storedItems) && storedItems.every(item =>
     item && typeof item.email === 'boolean' && typeof item.discord === 'boolean' && typeof item.locked === 'boolean',
   ) ? storedItems as NotificationSettingItem[] : null;
-  const legacy = readDemoState<NotificationSettings | NotificationSettingItem[] | null>('notifications', null);
-  const legacyItems = Array.isArray(legacy) ? legacy : legacy?.items;
-  const recognizablePreferences = legacyItems?.length && legacyItems.every(item =>
-    item && typeof item.email === 'boolean' && typeof item.discord === 'boolean' && typeof item.locked === 'boolean',
-  );
-  const items = savedItems ?? (recognizablePreferences ? legacyItems : demoNotificationSettings.items);
+  const items = savedItems ?? structuredClone(demoNotificationSettings.items);
   return {
     items,
     channels: {

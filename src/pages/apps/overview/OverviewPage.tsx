@@ -15,7 +15,7 @@ import { reconcileDemoDatabaseRestarts } from "../../../features/app/manage-app"
 import { DemoAppStateCards, useDemoAppRequest } from "../DemoAppRequestState";
 import { getSessionUser } from "../../../entities/session";
 import { demoAppScopeOptions } from '../demoAppScopeOptions';
-import { isDemoMode } from "../../../shared/demo";
+import { DEMO_DATABASE_STATE_CHANGE_EVENT, isDemoMode } from "../../../shared/demo";
 import { Button } from "../../../shared/ui/controls";
 import { Octicon } from "../../../shared/ui/icons";
 import {
@@ -54,8 +54,8 @@ export function DemoAppOverviewPage() {
       if (current && reconcileDemoDatabaseRestarts(current)) refresh(value => value + 1);
     };
     reconcile();
-    window.addEventListener("gsmsv:demo-database-state-change", reconcile);
-    return () => window.removeEventListener("gsmsv:demo-database-state-change", reconcile);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, reconcile);
+    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, reconcile);
   }, [appId]);
   const teamPath = app?.owner?.type === "team" ? `/teams/${encodeURIComponent(app.owner.id)}` : "";
   const listPath = `${teamPath}/apps`;

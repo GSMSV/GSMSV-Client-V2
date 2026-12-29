@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { downloadDatabaseBackup, getDatabase, listDatabaseBackups, restoreDatabaseBackup } from '../../entities/database';
 import type { DatabaseBackup, DatabaseDetail, RestoreDatabaseBackupResponse } from '../../entities/database';
 import { getSessionUser } from '../../entities/session';
-import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
+import { DEMO_DATABASE_STATE_CHANGE_EVENT, isDemoMode, simulateDemoRequest } from '../../shared/demo';
 import { Button } from '../../shared/ui/controls';
 import { Banner, DeleteConfirmDialog, ErrorCard, LoadingCard, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
@@ -141,8 +141,8 @@ export default function DatabaseBackupsPage() {
   useEffect(() => {
     if (!isDemoMode()) return;
     const refresh = () => setRetryKey(value => value + 1);
-    window.addEventListener('gsmsv:demo-database-state-change', refresh);
-    return () => window.removeEventListener('gsmsv:demo-database-state-change', refresh);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
+    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
   }, []);
 
 

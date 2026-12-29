@@ -1,5 +1,5 @@
 import type { MyQuota } from '../../quota/@x/home';
-import { isDemoFixtureMode, isDemoMode, readDemoState, writeDemoState } from '../../../shared/demo';
+import { createDemoStore, isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
 
 export interface DemoFunctionSummary {
   id: string;
@@ -54,12 +54,17 @@ export const demoHomeQuota: MyQuota = {
   app: { count: { used: 1, limit: 3 }, memory_mb: { used: 1024, limit: 4096 }, always_on: { used: 0, limit: 1 } },
 };
 
+const homeStore = createDemoStore<DemoHomeState>({
+  slice: 'home',
+  seed: () => isDemoFixtureMode() ? seedHome : { firstVisit: true, functions: [] },
+});
+
 export function getDemoHomeState(): DemoHomeState | null {
-  return isDemoMode() ? readDemoState('home', isDemoFixtureMode() ? seedHome : { firstVisit: true, functions: [] }) : null;
+  return isDemoMode() ? homeStore.get() : null;
 }
 
 export function saveDemoHomeState(value: DemoHomeState): boolean {
-  return isDemoMode() && writeDemoState('home', value);
+  return isDemoMode() && homeStore.save(value);
 }
 
 export function setDemoFirstVisit(firstVisit: boolean): boolean {
