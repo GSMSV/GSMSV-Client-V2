@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import styled from 'styled-components';
 import { font } from '../../shared/theme';
-import { ErrorCard } from '../../shared/ui/feedback';
+import { ErrorCard, ModalSurface } from '../../shared/ui/feedback';
 
 export const Page = styled.div`
   display: flex;
@@ -217,14 +217,10 @@ export const FirewallLabel = styled.span`
   ${font('label')}
 `;
 
-export const Overlay = styled.div`
-  position: fixed;
-  z-index: 20;
-  inset: 0;
+export const Overlay = styled(ModalSurface)`
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #0009;
 `;
 
 export const Dialog = styled.section`

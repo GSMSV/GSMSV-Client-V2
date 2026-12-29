@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import styled from 'styled-components';
 import { Button } from '../../../../shared/ui/controls';
 import { selectPhoto, type PhotoSelection } from '../model/profilePhoto';
-import { AccountDialog, DialogCopy } from './AccountDialog';
+import { MessageDialog, DialogCopy } from '../../../../shared/ui/feedback';
 import { ProfilePhotoCropDialog, ProfilePhotoErrorDialog } from './ProfilePhotoDialog';
 import { Octicon } from '../../../../shared/ui/icons';
 
@@ -57,7 +57,7 @@ export function DemoAccountPhoto({ photoUrl, onSave, onDraftChange }: {
           return true;
         }} />)}
       {deleting && (
-        <AccountDialog title="프로필 사진을 지우시겠습니까?" icon="trashcan" description="지우면 기본 그림으로 바뀝니다."
+        <MessageDialog title="프로필 사진을 지우시겠습니까?" icon="trashcan" description="지우면 기본 그림으로 바뀝니다."
           onDismiss={() => setDeleting(false)} actions={<>
             <Button variant="secondary" onClick={() => setDeleting(false)}>취소</Button>
             <Button variant="danger" onClick={() => {
@@ -66,7 +66,7 @@ export function DemoAccountPhoto({ photoUrl, onSave, onDraftChange }: {
             }}>지우기</Button>
           </>}>
           {deleteFailed && <DialogCopy role="alert">프로필 사진을 지우지 못했습니다.</DialogCopy>}
-        </AccountDialog>
+        </MessageDialog>
       )}
     </Actions>
   );

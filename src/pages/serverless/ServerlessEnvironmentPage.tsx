@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import styled from 'styled-components';
 import { Button, Switch } from '../../shared/ui/controls';
-import { Banner } from '../../shared/ui/feedback';
+import { Banner, ModalSurface } from '../../shared/ui/feedback';
 import { Octicon } from '../../shared/ui/icons';
 import type { ServerlessFunctionTab } from './ServerlessFunctionPage';
 import { font } from '../../shared/theme';
@@ -278,15 +278,11 @@ const LineNumber = styled.span`
   color: ${({ theme }) => theme.colors.faint};
 `;
 
-const UpdateOverlay = styled.div`
-  position: fixed;
-  z-index: 1200;
-  inset: 0;
+const UpdateOverlay = styled(ModalSurface)`
   display: grid;
   place-items: center;
   overflow-y: auto;
   padding: 24px;
-  background: rgba(14, 12, 16, 0.66);
 `;
 
 const UpdateDialog = styled.form`
@@ -337,6 +333,7 @@ export function ServerlessEnvironmentPage({
   const [value, setValue] = useState('');
   const [secret, setSecret] = useState(false);
   const [secretUpdate, setSecretUpdate] = useState<{ name: string; value: string } | null>(null);
+  const updateTitleId = useId();
   const [editingVariables, setEditingVariables] = useState(false);
   const [variableDrafts, setVariableDrafts] = useState<Record<string, string>>({});
   const canEdit = Boolean(onAddVariable);
@@ -505,9 +502,9 @@ export function ServerlessEnvironmentPage({
         </Code>
         <Caption>바꾼 값은 다음 실행부터 반영됩니다.</Caption>
       </Panel>
-      {secretUpdate && <UpdateOverlay onMouseDown={event => { if (event.currentTarget === event.target) setSecretUpdate(null); }}>
-        <UpdateDialog role="dialog" aria-modal="true" aria-labelledby="secret-variable-update-title" onSubmit={updateSecretVariable}>
-          <DialogTitle id="secret-variable-update-title">{secretUpdate.name} 값을 바꾸시겠습니까?</DialogTitle>
+      {secretUpdate && <UpdateOverlay layout="viewport" backdrop="tinted" labelledBy={updateTitleId} onDismiss={() => setSecretUpdate(null)} dismissOnBackdrop initialFocus="field">
+        <UpdateDialog onSubmit={updateSecretVariable}>
+          <DialogTitle id={updateTitleId}>{secretUpdate.name} 값을 바꾸시겠습니까?</DialogTitle>
           <UpdateNotes>
             <span>· 저장하면 지금 값은 다시 볼 수 없습니다.</span>
             <span>· 다음 실행부터 새 값을 씁니다.</span>

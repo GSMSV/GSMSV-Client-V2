@@ -26,7 +26,7 @@ export const Sidebar = styled.aside<{ $open: boolean }>`
 
   @media ${mobileNavigationMedia} {
     position: fixed;
-    z-index: 80;
+    z-index: ${({ theme }) => theme.zIndex.navigation};
     inset: 0 auto 0 0;
     width: min(280px, calc(100vw - 48px));
     height: 100dvh;
@@ -235,7 +235,7 @@ export const NavigationOverlay = styled.button`
   display: none;
   @media ${mobileNavigationMedia} {
     position: fixed;
-    z-index: 70;
+    z-index: ${({ theme }) => theme.zIndex.navigationOverlay};
     inset: 0;
     display: block;
     width: 100%;

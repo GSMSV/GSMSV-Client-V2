@@ -18,7 +18,7 @@ import { Caption, Description, SectionTitle } from '../../../shared/ui/typograph
 
 const Panel = styled.aside<{ $anchorToTrigger: boolean }>`
   position: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'absolute' : 'fixed'};
-  z-index: 40;
+  z-index: ${({ theme }) => theme.zIndex.popover};
   top: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'calc(100% + 8px)' : '66px'};
   right: ${({ $anchorToTrigger }) => $anchorToTrigger ? 0 : '24px'};
   display: flex;

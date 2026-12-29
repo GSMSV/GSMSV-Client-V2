@@ -1,17 +1,15 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import styled from "styled-components";
 import { Button } from "../../shared/ui/controls";
+import { ModalSurface } from "../../shared/ui/feedback";
 import { Octicon, type OcticonName } from "../../shared/ui/icons";
 
-const Panel = styled.dialog`
+const Panel = styled(ModalSurface)`
   width: min(480px, calc(100% - 32px));
+  /* 브라우저 기본 <dialog> 최대 너비(이 대화상자가 예전에 쓰던 값)를 그대로 둔다. */
+  max-width: calc(100% - 6px - 2em);
   padding: 24px;
   border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  background: ${({ theme }) => theme.colors.surface};
-  color: ${({ theme }) => theme.colors.text};
-
-  &::backdrop { background: rgb(0 0 0 / 60%); }
 `;
 
 const Title = styled.h2`
@@ -48,9 +46,10 @@ export function DemoAppDialog({
   onConfirm?: () => void;
   onClose: () => void;
 }) {
+  const titleId = useId();
   return (
-    <Modal onClose={onClose}>
-      <Title id="demo-app-dialog-title">{icon && <Octicon name={icon} size={24} />}{title}</Title>
+    <Modal onClose={onClose} titleId={titleId}>
+      <Title id={titleId}>{icon && <Octicon name={icon} size={24} />}{title}</Title>
       <Copy>{children}</Copy>
       <Actions>
         {(!onConfirm || showCancel) && <Button variant="secondary" onClick={onClose}>{onConfirm ? "취소" : "확인"}</Button>}
@@ -60,28 +59,10 @@ export function DemoAppDialog({
   );
 }
 
-export function Modal({ children, onClose, titleId = "demo-app-dialog-title" }: {
+export function Modal({ children, onClose, titleId }: {
   children: ReactNode;
   onClose: () => void;
-  titleId?: string;
+  titleId: string;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    // 닫힌 뒤 키보드 사용자가 제자리로 돌아오도록, 열기 전에 포커스가 있던 요소를 기억한다.
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    dialog?.showModal();
-    return () => {
-      dialog?.close();
-      if (previous?.isConnected) previous.focus();
-    };
-  }, []);
-  return (
-    <Panel ref={ref} aria-labelledby={titleId} onCancel={event => {
-      event.preventDefault();
-      onClose();
-    }}>
-      {children}
-    </Panel>
-  );
+  return <Panel labelledBy={titleId} onDismiss={onClose} backdrop="strong">{children}</Panel>;
 }

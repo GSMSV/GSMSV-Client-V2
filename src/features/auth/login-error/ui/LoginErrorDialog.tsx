@@ -1,5 +1,7 @@
+import { useId } from 'react';
 import styled from 'styled-components';
 import { Button } from '../../../../shared/ui/controls';
+import { ModalSurface } from '../../../../shared/ui/feedback';
 import { Octicon } from '../../../../shared/ui/icons';
 
 export type LoginErrorKind = 'failed' | 'not-enrolled' | 'inactive' | 'unavailable' | 'expired';
@@ -44,14 +46,10 @@ const errorCopy: Record<LoginErrorKind, LoginErrorCopy> = {
   },
 };
 
-const Scrim = styled.div`
-  position: fixed;
-  z-index: 10;
-  inset: 0;
+const Scrim = styled(ModalSurface)`
   display: grid;
   place-items: center;
   padding: 24px;
-  background: ${({ theme }) => `${theme.colors.sidebar}99`};
 `;
 
 const Dialog = styled.section`
@@ -127,15 +125,16 @@ interface LoginErrorDialogProps {
 
 export function LoginErrorDialog({ kind, onClose, onRetry }: LoginErrorDialogProps) {
   const copy = errorCopy[kind];
+  const id = useId();
 
   return (
-    <Scrim>
-      <Dialog role="alertdialog" aria-modal="true" aria-labelledby="login-error-title" aria-describedby="login-error-description">
+    <Scrim layout="viewport" backdrop="sidebar" role="alertdialog" labelledBy={`${id}-title`} describedBy={`${id}-description`} onDismiss={onClose}>
+      <Dialog>
         <Header>
           <IconSlot $kind={kind} aria-hidden="true"><Octicon name={copy.icon} size={24} /></IconSlot>
-          <Title id="login-error-title">{copy.title}</Title>
+          <Title id={`${id}-title`}>{copy.title}</Title>
         </Header>
-        <Description id="login-error-description">{copy.description}</Description>
+        <Description id={`${id}-description`}>{copy.description}</Description>
         <Actions $kind={kind}>
           {kind === 'failed' && <Button variant="secondary" icon={<Octicon name="x" size={16} />} onClick={onClose}>닫기</Button>}
           {kind === 'unavailable' && <Button variant="secondary" icon={<Octicon name="pulse" size={16} />} onClick={() => window.location.assign('/status')}>서비스 상태 보기</Button>}

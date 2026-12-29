@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import styled from 'styled-components';
-import { ModalSurface } from '../../../../shared/ui/feedback';
-import { Octicon, type OcticonName } from '../../../../shared/ui/icons';
-import { font } from '../../../../shared/theme';
+import { ModalSurface } from './ModalSurface';
+import { Octicon, type OcticonName } from '../icons';
+import { font } from '../../theme';
 
 const Panel = styled.div<{ $wide: boolean }>`
   display: flex;
@@ -40,7 +40,8 @@ const Actions = styled.div`
   gap: ${({ theme }) => theme.space[8]}px;
 `;
 
-export function AccountDialog({ title, icon, description, children, actions, onDismiss, wide = false }: {
+/** 제목·아이콘·설명·버튼으로 이루어진 일반 확인/안내 대화상자. */
+export function MessageDialog({ title, icon, description, children, actions, onDismiss, wide = false }: {
   title: string;
   icon: OcticonName;
   description?: string;

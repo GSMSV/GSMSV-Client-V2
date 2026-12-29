@@ -45,7 +45,7 @@ const DateTrigger = styled.button<{ $open: boolean; $disabled: boolean }>`
 
 const Calendar = styled.div`
   position: absolute;
-  z-index: 1100;
+  z-index: ${({ theme }) => theme.zIndex.dropdown};
   top: calc(100% + 4px);
   left: 0;
   box-sizing: border-box;

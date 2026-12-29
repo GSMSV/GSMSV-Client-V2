@@ -285,16 +285,6 @@ const DangerButton = styled(Button)`
   background: ${({ theme }) => theme.colors.dangerSoft};
 `;
 
-const DeleteOverlay = styled.div`
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgb(0 0 0 / 54%);
-`;
-
 function displayRuntime(runtime: ServerlessRuntime) {
   if (runtime === 'javascript') return 'JavaScript';
   return runtime === 'typescript' ? 'TypeScript' : 'Python';
@@ -493,24 +483,24 @@ export function ServerlessFunctionPage({
           <Button variant="ghost" icon={<Octicon name="arrow-right" size={16} />} disabled={!onManageTriggers} onClick={onManageTriggers}>Trigger 관리</Button>
         </TriggerRow>
       </Panel>
-      {deleteDialogOpen && <DeleteOverlay onMouseDown={event => { if (event.target === event.currentTarget) setDeleteDialogOpen(false); }}>
-        <DeleteConfirmDialog
-          open
-          title={`${name}를 삭제하시겠습니까?`}
-          description="함수와 버전, Trigger, 실행 Log를 모두 지웁니다. 호출 주소는 바로 막힙니다."
-          items={deleteSummary}
-          fieldLabel="확인하려면 함수 이름을 입력하세요"
-          confirmationName={name}
-          value={deleteConfirmation}
-          onValueChange={setDeleteConfirmation}
-          onConfirm={() => { setDeleteDialogOpen(false); onDelete?.(); }}
-          onCancel={() => setDeleteDialogOpen(false)}
-          caption="삭제한 함수는 되살릴 수 없습니다."
-          hint={`${name}를 정확하게 입력해 주세요.`}
-          confirmLabel="삭제"
-          confirmDisabled={!onDelete}
-        />
-      </DeleteOverlay>}
+      <DeleteConfirmDialog
+        modal
+        dismissOnBackdrop
+        open={deleteDialogOpen}
+        title={`${name}를 삭제하시겠습니까?`}
+        description="함수와 버전, Trigger, 실행 Log를 모두 지웁니다. 호출 주소는 바로 막힙니다."
+        items={deleteSummary}
+        fieldLabel="확인하려면 함수 이름을 입력하세요"
+        confirmationName={name}
+        value={deleteConfirmation}
+        onValueChange={setDeleteConfirmation}
+        onConfirm={() => { setDeleteDialogOpen(false); onDelete?.(); }}
+        onCancel={() => setDeleteDialogOpen(false)}
+        caption="삭제한 함수는 되살릴 수 없습니다."
+        hint={`${name}를 정확하게 입력해 주세요.`}
+        confirmLabel="삭제"
+        confirmDisabled={!onDelete}
+      />
     </PageContainer>
   );
 }

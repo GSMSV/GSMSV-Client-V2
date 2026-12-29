@@ -34,7 +34,7 @@ const NavigationOverlay = styled.button`
 
   @media ${mobileNavigationMedia} {
     position: fixed;
-    z-index: 70;
+    z-index: ${({ theme }) => theme.zIndex.navigationOverlay};
     inset: 0;
     display: block;
     width: 100%;
