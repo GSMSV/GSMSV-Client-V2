@@ -1,6 +1,6 @@
 import { startDemoSession, type SessionUserRole } from '../../../../entities/session';
 import { getDemoProfile, resumeDemoProfile } from '../../../../entities/profile';
-import { getDemoAccountRecords, saveDemoAccounts, type DemoAccount } from '../../../../entities/demo-workflows';
+import { getDemoAccountRecords, saveDemoAccounts, type DemoAccount } from '../../../../entities/demo-workflow';
 import { isDemoFixtureMode, isDemoMode } from '../../../../shared/demo';
 
 const lastRoleKey = 'gsmsv.demo.last-role.v1';

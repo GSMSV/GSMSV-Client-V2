@@ -6,7 +6,7 @@ import { Button } from '../../../shared/ui/controls';
 import { mobileNavigationMedia } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { VisuallyHidden } from '../../../shared/ui/a11y';
-import { ResourceSearchPanel } from '../../../features/global-resource-search';
+import { ResourceSearchPanel } from './ResourceSearchPanel';
 import { NotificationPanel } from '../../../features/notification-panel';
 import { StudentProfile } from './StudentProfile';
 import { font } from '../../../shared/theme';

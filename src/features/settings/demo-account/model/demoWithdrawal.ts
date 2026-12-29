@@ -1,6 +1,6 @@
 import { getDemoApps, saveDemoApps } from '../../../../entities/app';
 import { listDemoDatabases, removeDemoDatabasesByOwner } from '../../../../entities/database';
-import { getDemoAccounts } from '../../../../entities/demo-workflows';
+import { getDemoAccounts } from '../../../../entities/demo-workflow';
 import { getDemoHomeState, saveDemoHomeState } from '../../../../entities/home';
 import { getDemoProfile, updateDemoProfile } from '../../../../entities/profile';
 import { clearDemoServerlessFunctions, getDemoServerlessFunctions } from '../../../../entities/serverless';

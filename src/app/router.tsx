@@ -1,39 +1,43 @@
-import { lazy, Suspense, type ComponentType } from 'react';
+import { loadRoleSelection } from '../pages/auth';
+import { loadVmRoutes } from '../pages/vm';
+import { loadAppRoutes } from '../pages/apps';
+import { loadServerlessRoutes } from '../pages/serverless';
+import { Suspense, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet, useParams, type RouteObject } from 'react-router';
-import { loginCallbackLoader } from '../pages/auth/callback/loader';
-import NotFoundPage, { RouteErrorBoundary } from '../pages/not-found/NotFoundPage';
+import { loginCallbackLoader } from '../pages/auth';
+import NotFoundPage, { RouteErrorBoundary } from '../pages/not-found';
 import { getSessionUser } from '../entities/session';
 import { applyDemoMode, isDemoMode } from '../shared/demo';
 import { ensureWorkspaceSession } from './session/ensureWorkspaceSession';
 import { GlobalStateDialogs } from '../widgets/student-shell';
 import { useRouteFocus } from '../shared/lib';
 
-const DesignSystemPage = lazy(() => import('../pages/design-system/DesignSystemPage'));
-const PersonalResourcesPage = lazy(() => import('../pages/home/PersonalResourcesPage'));
-const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
-const DatabaseListPage = lazy(() => import('../pages/database/DatabaseListPage'));
-const DatabaseCreatePage = lazy(() => import('../pages/database/DatabaseCreatePage'));
-const DatabaseDetailPage = lazy(() => import('../pages/database/DatabaseDetailPage'));
-const DatabaseBackupsPage = lazy(() => import('../pages/database/DatabaseBackupsPage'));
-const DatabaseSettingsPage = lazy(() => import('../pages/database/DatabaseSettingsPage'));
-const AppsListPage = lazy(() => import('../pages/apps/AppsListPage'));
-const TeamAppsListPage = lazy(() => import('../pages/apps/TeamAppsListPage'));
-const AppCreateSourcePage = lazy(() => import('../pages/apps/AppCreateSourcePage'));
-const AppCreateServicePage = lazy(() => import('../pages/apps/AppCreateServicePage'));
-const AppSettingsPage = lazy(() => import('../pages/apps/AppSettingsPage'));
-const AppOverviewPage = lazy(() => import('../pages/apps/AppOverviewPage'));
-const TeamsHomePage = lazy(() => import('../pages/teams/TeamsHomePage'));
-const TeamCreatePage = lazy(() => import('../pages/teams/TeamCreatePage'));
-const TeamSettingsPage = lazy(() => import('../pages/teams/TeamSettingsPage'));
-const TeamInvitationAcceptPage = lazy(() => import('../pages/teams/TeamInvitationAcceptPage'));
-const VMNetworkPage = lazy(() => import('../pages/network/VMNetworkPage'));
-const AccountSettingsPage = lazy(() => import('../pages/settings/AccountSettingsPage'));
-const NotificationSettingsPage = lazy(() => import('../pages/settings/NotificationSettingsPage'));
-const PublicStatusPage = lazy(() => import('../pages/status/PublicStatusPage'));
-const PublicDocsPage = lazy(() => import('../pages/docs/PublicDocsPage'));
-const AuthenticatedDocsPage = lazy(() => import('../pages/docs/AuthenticatedDocsPage'));
-const AdminInfrastructurePage = lazy(() => import('../pages/admin/AdminInfrastructurePage'));
-const ServerlessListPage = lazy(() => import('../pages/serverless/ServerlessListPage'));
+import { DesignSystemPage } from '../pages/design-system';
+import { PersonalResourcesPage } from '../pages/home';
+import { LoginPage } from '../pages/auth';
+import { DatabaseListPage } from '../pages/database';
+import { DatabaseCreatePage } from '../pages/database';
+import { DatabaseDetailPage } from '../pages/database';
+import { DatabaseBackupsPage } from '../pages/database';
+import { DatabaseSettingsPage } from '../pages/database';
+import { AppsListPage } from '../pages/apps';
+import { TeamAppsListPage } from '../pages/apps';
+import { AppCreateSourcePage } from '../pages/apps';
+import { AppCreateServicePage } from '../pages/apps';
+import { AppSettingsPage } from '../pages/apps';
+import { AppOverviewPage } from '../pages/apps';
+import { TeamsHomePage } from '../pages/teams';
+import { TeamCreatePage } from '../pages/teams';
+import { TeamSettingsPage } from '../pages/teams';
+import { TeamInvitationAcceptPage } from '../pages/teams';
+import { VMNetworkPage } from '../pages/vm';
+import { AccountSettingsPage } from '../pages/settings';
+import { NotificationSettingsPage } from '../pages/settings';
+import { PublicStatusPage } from '../pages/status';
+import { PublicDocsPage } from '../pages/docs';
+import { AuthenticatedDocsPage } from '../pages/docs';
+import { AdminInfrastructurePage } from '../pages/admin';
+import { ServerlessListPage } from '../pages/serverless';
 
 /** 화면 코드를 받는 동안은 비워 둔다(각 화면이 자체 로딩 상태를 그린다). */
 function page(Page: ComponentType) {
@@ -83,12 +87,12 @@ let demoSessionGate: RouteObject['Component'];
 
 if (import.meta.env.DEV || isDemoMode()) {
   const [roleSelection, vms, databaseSupport, apps, serverless, sessionGate] = await Promise.all([
-    import('../pages/auth/RoleSelectionDemoPage'),
-    import('../pages/vm/demoRoutes'),
+    loadRoleSelection(),
+    loadVmRoutes(),
     import('./workflowRoutes'),
-    import('../pages/apps/demoRoutes'),
-    import('../pages/serverless/routes'),
-    import('../pages/demo/DemoSessionGate'),
+    loadAppRoutes(),
+    loadServerlessRoutes(),
+    import('../pages/demo-session'),
   ]);
   const RoleSelectionDemoPage = roleSelection.default;
   demoSessionGate = sessionGate.default;

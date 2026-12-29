@@ -1,16 +1,16 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import type { RouteObject } from 'react-router';
 
-const DatabaseQueryDemoPage = lazy(() => import('../pages/database/DatabaseQueryDemoPage'));
-const DedicatedDatabaseRequestPage = lazy(() => import('../pages/database/DedicatedDatabaseRequestPage'));
-const AdminDatabaseApprovalsDemoPage = lazy(() => import('../pages/admin/AdminDatabaseApprovalsDemoPage'));
-const AdminTeamApprovalsDemoPage = lazy(() => import('../pages/admin/AdminTeamApprovalsDemoPage'));
-const InquiryDemoPage = lazy(() => import('../pages/support/InquiryDemoPage'));
-const AdminInquiriesDemoPage = lazy(() => import('../pages/admin/AdminInquiriesDemoPage'));
-const DemoAdminAccountsPage = lazy(() => import('../pages/admin/DemoAdminAccountsPage'));
-const DemoAdminVmDetailPage = lazy(() => import('../pages/admin/DemoAdminVmDetailPage'));
-const CliLoginApprovalDemoPage = lazy(() => import('../pages/auth/CliLoginApprovalDemoPage'));
-const CliLoginEntryDemoPage = lazy(() => import('../pages/auth/CliLoginEntryDemoPage'));
+import { DatabaseQueryDemoPage } from '../pages/database';
+import { DedicatedDatabaseRequestPage } from '../pages/database';
+import { AdminDatabaseApprovalsDemoPage } from '../pages/admin';
+import { AdminTeamApprovalsDemoPage } from '../pages/admin';
+import { InquiryDemoPage } from '../pages/support';
+import { AdminInquiriesDemoPage } from '../pages/admin';
+import { DemoAdminAccountsPage } from '../pages/admin';
+import { DemoAdminVmDetailPage } from '../pages/admin';
+import { CliLoginApprovalDemoPage } from '../pages/auth';
+import { CliLoginEntryDemoPage } from '../pages/auth';
 
 function screen(Element: typeof DatabaseQueryDemoPage) {
   return <Suspense fallback={null}><Element /></Suspense>;

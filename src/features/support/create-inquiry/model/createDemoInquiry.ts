@@ -1,6 +1,6 @@
 import { getDemoProfile, type DemoProfile } from '../../../../entities/profile';
 import { createId } from '../../../../shared/lib';
-import { getDemoInquiries, saveDemoInquiries, type Inquiry } from '../../../../entities/demo-workflows';
+import { getDemoInquiries, saveDemoInquiries, type Inquiry } from '../../../../entities/demo-workflow';
 
 const seoulDateTime = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',

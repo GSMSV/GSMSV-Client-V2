@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { visitDemo } from '../../../../shared/testing';
 import { updateDemoProfile } from '../../../../entities/profile';
-import { getDemoInquiries } from '../../../../entities/demo-workflows';
+import { getDemoInquiries } from '../../../../entities/demo-workflow';
 import { createDemoInquiry, formatDemoInquiryTime, getDemoStudentId, submitDemoInquiry } from './createDemoInquiry';
 
 afterEach(() => { vi.unstubAllGlobals(); });

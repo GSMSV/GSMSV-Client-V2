@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import { prerender } from 'react-dom/static';
 import { MemoryRouter } from 'react-router';
 import { ServerStyleSheet, ThemeProvider } from 'styled-components';
-import PublicDocsPage from '../pages/docs/PublicDocsPage';
+import { loadPublicDocs } from '../pages/docs';
 import { ensureWorkspaceSession } from './session/ensureWorkspaceSession';
 import { theme } from '../shared/theme';
 import { GlobalStyle } from './styles/GlobalStyle';
@@ -18,7 +18,7 @@ import { GlobalStyle } from './styles/GlobalStyle';
  * 실시간 데이터에 기대는 화면은 넣지 않는다(/status는 정적 HTML의 가치가 작고, 데이터 없이 그리면 장애처럼 보인다).
  */
 export const prerenderPages: Record<string, ComponentType> = {
-  '/docs': PublicDocsPage,
+  '/docs': (await loadPublicDocs()).default,
 };
 
 export interface PrerenderedPage {

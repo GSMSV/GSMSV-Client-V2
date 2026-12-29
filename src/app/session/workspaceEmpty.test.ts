@@ -10,7 +10,7 @@ import { selectDemoRole } from '../../features/auth/select-demo-role';
 import { listDemoTeams, findDemoStudentAccount, getDemoTeam, setDemoTeamApproval } from '../../entities/team';
 import { createDemoTeamRequest } from '../../features/team/create-team';
 import { getDefaultDemoAppSourceDraft, getDemoInstalledRepositories, installDemoRepository } from '../../features/app/create-app';
-import { getDemoAccountRecords, getDemoAccounts, getDemoInquiries, getDemoDbRequests, getDemoTeamRequests, getDemoAdminVms, getDemoAdminGrantCandidates } from '../../entities/demo-workflows';
+import { getDemoAccountRecords, getDemoAccounts, getDemoInquiries, getDemoDbRequests, getDemoTeamRequests, getDemoAdminVms, getDemoAdminGrantCandidates } from '../../entities/demo-workflow';
 import { deleteDemoAdminVm, getDemoInfraSnapshot, setDemoAdminVmPower, updateDemoAdminVmDetails } from '../../entities/infra-node';
 import { listNotifications } from '../../entities/notification';
 

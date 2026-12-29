@@ -39,24 +39,24 @@ import {
   type DemoServerlessFunction,
 } from '../../entities/serverless';
 import { listDemoTeams } from '../../entities/team';
-import type { ServerlessEnvironmentVariable } from './ServerlessEnvironmentPage';
-import type { ServerlessFunctionSettings, ServerlessFunctionTab } from './ServerlessFunctionPage';
-import type { ServerlessFunctionDraft } from './ServerlessCreatePage';
-import type { ServerlessTriggerTab } from './ServerlessTriggersPage';
-import type { ServerlessExecutionError, ServerlessTestTab } from './ServerlessTestPage';
-import type { ServerlessLogsTab } from './ServerlessLogsPage';
+import type { ServerlessEnvironmentVariable } from './ui/ServerlessEnvironmentPage';
+import type { ServerlessFunctionSettings, ServerlessFunctionTab } from './ui/ServerlessFunctionPage';
+import type { ServerlessFunctionDraft } from './ui/ServerlessCreatePage';
+import type { ServerlessTriggerTab } from './ui/ServerlessTriggersPage';
+import type { ServerlessExecutionError, ServerlessTestTab } from './ui/ServerlessTestPage';
+import type { ServerlessLogsTab } from './ui/ServerlessLogsPage';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
-import { ServerlessShell } from './ServerlessShell';
-import { ServerlessFunctionLimitDialog } from './ServerlessFunctionLimitDialog';
-import { ServerlessCreatePlaceholder, ServerlessFunctionPlaceholder, type ServerlessPlaceholderTab } from './ServerlessPagePlaceholder';
+import { ServerlessShell } from './ui/ServerlessShell';
+import { ServerlessFunctionLimitDialog } from './ui/ServerlessFunctionLimitDialog';
+import { ServerlessCreatePlaceholder, ServerlessFunctionPlaceholder, type ServerlessPlaceholderTab } from './ui/ServerlessPagePlaceholder';
 
-const CreatePage = lazy(() => import('./ServerlessCreatePage'));
-const FunctionPage = lazy(async () => ({ default: (await import('./ServerlessFunctionPage')).ServerlessFunctionPage }));
-const TriggersPage = lazy(async () => ({ default: (await import('./ServerlessTriggersPage')).ServerlessTriggersPage }));
-const EnvironmentPage = lazy(async () => ({ default: (await import('./ServerlessEnvironmentPage')).ServerlessEnvironmentPage }));
-const VersionsPage = lazy(async () => ({ default: (await import('./ServerlessVersionsPage')).ServerlessVersionsPage }));
-const TestPage = lazy(async () => ({ default: (await import('./ServerlessTestPage')).ServerlessTestPage }));
-const LogsPage = lazy(async () => ({ default: (await import('./ServerlessLogsPage')).ServerlessLogsPage }));
+const CreatePage = lazy(() => import('./ui/ServerlessCreatePage'));
+const FunctionPage = lazy(async () => ({ default: (await import('./ui/ServerlessFunctionPage')).ServerlessFunctionPage }));
+const TriggersPage = lazy(async () => ({ default: (await import('./ui/ServerlessTriggersPage')).ServerlessTriggersPage }));
+const EnvironmentPage = lazy(async () => ({ default: (await import('./ui/ServerlessEnvironmentPage')).ServerlessEnvironmentPage }));
+const VersionsPage = lazy(async () => ({ default: (await import('./ui/ServerlessVersionsPage')).ServerlessVersionsPage }));
+const TestPage = lazy(async () => ({ default: (await import('./ui/ServerlessTestPage')).ServerlessTestPage }));
+const LogsPage = lazy(async () => ({ default: (await import('./ui/ServerlessLogsPage')).ServerlessLogsPage }));
 export const serverlessDemoRoutes: RouteObject[] = [
   { path: '/serverless/new', element: <ServerlessCreateRoute /> },
   { path: '/serverless/:functionId/triggers', element: <ServerlessTriggersRoute /> },

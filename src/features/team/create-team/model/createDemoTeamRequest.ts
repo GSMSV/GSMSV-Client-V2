@@ -1,4 +1,4 @@
-import { getDemoTeamRequests, saveDemoTeamRequests, type TeamRequest } from '../../../../entities/demo-workflows';
+import { getDemoTeamRequests, saveDemoTeamRequests, type TeamRequest } from '../../../../entities/demo-workflow';
 import { createDemoTeam } from '../../../../entities/team';
 
 export function createDemoTeamRequest(name: string, purpose: string) {

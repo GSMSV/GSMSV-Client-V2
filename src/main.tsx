@@ -1,7 +1,5 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/dm-mono/400.css';
-import '@fontsource/dm-mono/500.css';
 import { ThemeProvider } from 'styled-components';
 import { App } from './app/App';
 import { handOffPrerenderedPage } from './app/prerenderCleanup';

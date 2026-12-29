@@ -33,3 +33,38 @@ export {
 
 export { demoVmPowerRequestLimit, demoVmPowerRequestWindowMs, requestDemoVmPower, startDemoVm, type DemoVmPowerRequestResult, type DemoVmStartResult } from './model/demoVmPower';
 export { useDemoVmResourceState } from './model/useDemoVmResourceState';
+export {
+  createDomain,
+  createFirewallRule,
+  createPortForward,
+  deleteDomain,
+  deleteFirewallRule,
+  deletePortForward,
+  listDomains,
+  listFirewallRules,
+  listPortForwards,
+  restoreDefaultPortForwards,
+  setFirewallEnabled,
+  updateDomain,
+} from './api/networkApi';
+export {
+  clearDemoNetworkState,
+  demoRetryDomain,
+  getDemoDomainValidationError,
+  getDemoNetworkState,
+  saveDemoNetworkState,
+} from './model/network/demoNetworkStore';
+export type {
+  CreateFirewallRuleRequest,
+  Domain,
+  DomainList,
+  FirewallAction,
+  FirewallDirection,
+  FirewallProtocol,
+  FirewallRule,
+  FirewallRulePage,
+  NetworkProtocol,
+  NetworkSyncStatus,
+  PortForward,
+  PortForwardList,
+} from './model/network/types';

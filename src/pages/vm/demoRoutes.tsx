@@ -1,15 +1,15 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { useParams, type RouteObject } from 'react-router';
-import type { VmCreateStep } from './VmCreatePage';
+import type { VmCreateStep } from './ui/VmCreatePage';
 
 // 라우터는 첫 화면 전에 이 모듈을 불러오므로, 화면 코드는 들어갈 때 lazy로 받는다.
-const VmCreatePage = lazy(() => import('./VmCreatePage').then(module => ({ default: module.VmCreatePage })));
-const VmMonitoringPage = lazy(() => import('./VmMonitoringPage').then(module => ({ default: module.VmMonitoringPage })));
-const VmOverviewPage = lazy(() => import('./VmOverviewPage').then(module => ({ default: module.VmOverviewPage })));
-const VmSettingsPage = lazy(() => import('./VmSettingsPage').then(module => ({ default: module.VmSettingsPage })));
-const VmSnapshotsPage = lazy(() => import('./VmSnapshotsPage').then(module => ({ default: module.VmSnapshotsPage })));
-const TeamVmListPage = lazy(() => import('./TeamVmListPage').then(module => ({ default: module.TeamVmListPage })));
-const VMNetworkPage = lazy(() => import('../network/VMNetworkPage'));
+const VmCreatePage = lazy(() => import('./ui/VmCreatePage').then(module => ({ default: module.VmCreatePage })));
+const VmMonitoringPage = lazy(() => import('./ui/VmMonitoringPage').then(module => ({ default: module.VmMonitoringPage })));
+const VmOverviewPage = lazy(() => import('./ui/VmOverviewPage').then(module => ({ default: module.VmOverviewPage })));
+const VmSettingsPage = lazy(() => import('./ui/VmSettingsPage').then(module => ({ default: module.VmSettingsPage })));
+const VmSnapshotsPage = lazy(() => import('./ui/VmSnapshotsPage').then(module => ({ default: module.VmSnapshotsPage })));
+const TeamVmListPage = lazy(() => import('./ui/TeamVmListPage').then(module => ({ default: module.TeamVmListPage })));
+const VMNetworkPage = lazy(() => import('./ui/network/VMNetworkPage'));
 
 function screen(Page: ComponentType) {
   return <Suspense fallback={null}><Page /></Suspense>;
