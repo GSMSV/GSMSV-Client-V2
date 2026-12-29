@@ -1,13 +1,21 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { canManageDemoVm, getDemoVmQuota, getDemoVmState, removeDemoVm, saveDemoVmState, useDemoVmResourceState } from '../../../entities/vm';
-import { clearDemoNetworkState, getDemoNetworkState, saveDemoNetworkState } from '../../../entities/vm';
+import {
+  canManageDemoVm,
+  getDemoVmQuota,
+  getDemoVmState,
+  removeDemoVm,
+  saveDemoVmState,
+  useDemoVmResourceState,
+  clearDemoNetworkState,
+  getDemoNetworkState,
+  saveDemoNetworkState,
+} from '../../../entities/vm';
 import { getDemoTeam } from '../../../entities/team';
 import { consumeDemoFailure, isDemoMode } from '../../../shared/demo';
 import { Button, SliderField } from '../../../shared/ui/controls';
-import { DeleteConfirmDialog } from '../../../shared/ui/feedback';
-import { ModalSurface } from '../../../shared/ui/feedback';
+import { DeleteConfirmDialog, ModalSurface } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { Breadcrumb, DemoPage, DemoShell, DetailTabs, FactValue, Heading, Hint, Input, Row, Surface, SurfaceTitle, Textarea } from './VmDemoPrimitives';
 import { VmUnavailablePage } from './VmUnavailablePage';
@@ -419,7 +427,7 @@ export function VmSettingsPage() {
       </Surface>
       </>}
       <WarningBar><Octicon name="alert" size={20} /><span>디스크 데이터와 연결된 Snapshot, 외부 접속 포트, HTTPS Domain이 함께 삭제됩니다. 삭제한 VM은 복구할 수 없습니다.</span><Button variant="danger" icon={<Octicon name="trashcan" />} disabled={readOnly || vmRecord.status === 'queued'} onClick={openDeleteDialog}>VM 삭제</Button></WarningBar>
-      {notice && <Hint role="status">{notice}</Hint>}
+      {notice && <Hint as="output">{notice}</Hint>}
     </DemoPage>
     {passwordResetOpen && <ModalSurface labelledBy="vm-reset-password-title" onDismiss={() => setPasswordResetOpen(false)}>
       <ResizePanel>

@@ -1,8 +1,16 @@
+import { useRequest, createId } from '../../../shared/lib';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { deleteDatabase, getDatabase, renameDatabase, rotateDatabasePassword } from '../../../entities/database';
-import type { DatabaseDetail, DatabaseOperation, DatabasePasswordRotation } from '../../../entities/database';
+import {
+  deleteDatabase,
+  getDatabase,
+  renameDatabase,
+  rotateDatabasePassword,
+  type DatabaseDetail,
+  type DatabaseOperation,
+  type DatabasePasswordRotation,
+} from '../../../entities/database';
 import { getSessionUser } from '../../../entities/session';
 import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
 import { Button, TextField } from '../../../shared/ui/controls';
@@ -11,7 +19,6 @@ import { Octicon } from '../../../shared/ui/icons';
 import { StudentShell, useResourceScope } from '../../../widgets/student-shell';
 import { databaseListPath } from '../model/databaseListPath';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
-import { createId } from '../../../shared/lib';
 
 // 을/를: Hangul batchim, otherwise the usual reading of a trailing Latin letter or digit.
 function objectParticle(word: string) {
@@ -115,7 +122,6 @@ export default function DatabaseSettingsPage(){
   const user=getSessionUser();
   const [detail,setDetail]=useState<Loadable<DatabaseDetail>>(initial);
   const [name,setName]=useState('');
-  const [retryKey,setRetryKey]=useState(0);
   const rotateTitleId=useId();
   const rotationResultTitleId=useId();
   const [saving,setSaving]=useState(false);
@@ -151,10 +157,10 @@ export default function DatabaseSettingsPage(){
       if(!signal.aborted)setDetail({value:null,loading:false,error:true});
     }
   },[databaseGrn]);
-  useEffect(()=>{const controller=new AbortController();void load(controller.signal);return()=>controller.abort();},[load,retryKey]);
+  const reloadData = useRequest(load);
   useEffect(()=>{
     const current=detail.value;
-    if(!isDemoMode()||!current){setConnectedFunctions([]);return;}
+    if (!isDemoMode() || !current) return;
     let active=true;
     void import('../../../entities/database').then(demo=>{if(active)setConnectedFunctions(demo.getDemoDatabaseConnectedFunctions(current.grn));});
     return()=>{active=false;};
@@ -235,7 +241,7 @@ export default function DatabaseSettingsPage(){
   return <StudentShell activeItem="database" scopeLabel={scopeOptions.find(option=>option.selected)?.label??(value?.owner.type==='team'?`${value.owner.name} · 팀`:'내 Resources')} scopeOptions={scopeOptions} userName={user?.name??'사용자'} hasUnsavedInput={Boolean((value && name !== value.name) || (showDeleteDialog && confirmName))}>
     <Page>
       <Breadcrumb type="button" onClick={()=>navigate(value?databaseListPath(value):'/databases')}>Database</Breadcrumb>
-      {detail.loading&&!value?<LoadingCard width="100%" height={174}/>:detail.error||!value?<ErrorCard onRetry={()=>setRetryKey(key=>key+1)}/>:<>
+      {detail.loading&&!value?<LoadingCard width="100%" height={174}/>:detail.error||!value?<ErrorCard onRetry={reloadData}/>:<>
         <HeadingGroup><Title>{value.name}</Title><Subtitle>{engineIsolation(value)}</Subtitle></HeadingGroup>
         <TabsRow>
           <Tabs aria-label="Database 상세 메뉴">

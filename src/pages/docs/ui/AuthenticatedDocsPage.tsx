@@ -443,7 +443,7 @@ export default function AuthenticatedDocsPage() {
             <Button variant="secondary" aria-pressed={feedback === 'yes'} onClick={() => setFeedback('yes')} icon={<Octicon name="check" size={16} />}>도움이 됐습니다</Button>
             <Button variant="secondary" aria-pressed={feedback === 'no'} onClick={() => setFeedback('no')} icon={<Octicon name="question" size={16} />}>아직 어렵습니다</Button>
           </FeedbackActions>
-          {feedback && <FeedbackMessage role="status" aria-live="polite">이 응답은 화면에만 표시되며 전송되지 않습니다.</FeedbackMessage>}
+          {feedback && <FeedbackMessage as="output">이 응답은 화면에만 표시되며 전송되지 않습니다.</FeedbackMessage>}
         </Card>
       </Page>
     </StudentShell>

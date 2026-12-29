@@ -38,3 +38,40 @@ test('함수 로그 표에서 키보드와 마우스로 실행 상세를 전환�
   await expanded.click();
   await expect(expanded).toHaveCount(0);
 });
+
+test('Apps 목록과 할당량을 한 번에 다시 불러온다', async ({ page }) => {
+  await page.goto('/apps?demoError=apps');
+  const retry = page.getByRole('button', { name: '다시 시도' });
+  await expect(retry).toHaveCount(4);
+  await retry.first().click();
+  await expect(page.getByText('portfolio-web', { exact: true }).first()).toBeVisible();
+  await expect(retry).toHaveCount(0);
+});
+
+test('승인 대기 팀에서 앱 생성 안내를 Esc로 닫는다', async ({ page }) => {
+  await page.goto('/teams/demo-team/apps/new/service');
+  const dialog = page.getByRole('dialog', { name: '팀이 승인되면 앱을 만들 수 있습니다' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
+
+test('공용 선택 필드와 날짜 필드를 키보드로 조작한다', async ({ page }) => {
+  await page.goto('/__design-system');
+  const service = page.getByRole('combobox', { name: '서비스 선택' });
+  await service.press('ArrowDown');
+  await expect(service).toHaveValue('db');
+  const search = page.getByRole('combobox', { name: '서비스 검색' });
+  await search.fill('데이터베이스');
+  await search.press('Tab');
+  await expect(search).toHaveValue('데이터베이스');
+  const date = page.getByRole('button', { name: '날짜', exact: true });
+  await date.press('Enter');
+  const calendar = page.getByRole('dialog', { name: '날짜 선택 달력' });
+  await expect(calendar.getByRole('columnheader')).toHaveCount(7);
+  await calendar.getByRole('button', { name: '2026.11.12' }).press('Enter');
+  await expect(date).toBeFocused();
+  const owner = page.getByRole('radiogroup', { name: '소유 범위' });
+  await owner.getByRole('radio', { name: '개인' }).press('ArrowRight');
+  await expect(owner.getByRole('radio', { name: '팀' })).toBeChecked();
+});

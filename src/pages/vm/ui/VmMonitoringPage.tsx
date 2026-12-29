@@ -222,7 +222,7 @@ export function VmMonitoringPage() {
         <span>VM이 정지되기 전까지의 Monitoring 기록을 계속 확인할 수 있습니다.</span>
         <span>· CPU·메모리·Network·디스크 I/O의 지난 기록은 유지됩니다.<br />· 기록 조회 실패 시: 사용 기록을 불러오지 못했습니다. 다시 시도해 주세요.</span>
       </BannerCopy><Button variant="secondary" icon={<Octicon name="sync" />} onClick={reloadHistory}>기록 다시 불러오기</Button><Button variant="primary" disabled={!canStart} title={!canStart ? '팀장 또는 DevOps만, 만료되지 않은 VM을 시작할 수 있습니다.' : undefined} icon={<Octicon name="play" />} onClick={startVm}>VM 시작</Button></Banner>}
-      {notice && <Hint role="status">{notice}</Hint>}
+      {notice && <Hint as="output">{notice}</Hint>}
       {vm.status === 'queued' ? <Banner><Octicon name="clock" size={20} /><BannerCopy><strong>아직 사용 기록이 없습니다</strong><span>VM이 실행된 뒤 사용 기록을 확인할 수 있습니다.</span></BannerCopy></Banner> : <Grid2>
         <MetricCardWide><SectionTitle>CPU 사용률</SectionTitle><ValueRow><Value>{sample.cpu + (refresh % 3)}</Value><Percent>%</Percent></ValueRow><ChartGraph range={range} variant="cpu" /><DataGrid><Hint>{sample.interval} · 최대 {sample.cpuMaximum}% · 할당 {vm.cpu} vCPU</Hint></DataGrid></MetricCardWide>
         <MetricCardWide><SectionTitle>메모리 사용률</SectionTitle><ValueRow><Value>{sample.memory}</Value><Percent>%</Percent></ValueRow><ChartGraph range={range} variant="memory" /><DataGrid><Hint>현재 {sample.memoryGb.toFixed(2)} GB / {vm.memory} GB · 최대 {sample.memoryMaximum}%</Hint></DataGrid></MetricCardWide>
@@ -240,7 +240,7 @@ function BannerWarning() {
 }
 
 function ChartGraph({ range, variant }: { range: MonitoringRange; variant: MonitoringMetric }) {
-  return <Chart viewBox="0 0 512 140" preserveAspectRatio="none" role="img" aria-label={`${variant} 사용 기록 차트`}>
+  return <Chart viewBox="0 0 512 140" preserveAspectRatio="none" aria-label={`${variant} 사용 기록 차트`}>
     {[0, 46, 92, 138].map(y => <GraphGrid key={y} x1="0" x2="512" y1={y} y2={y} />)}
     <GraphLine points={monitoringSamples[range].points[variant]} />
   </Chart>;

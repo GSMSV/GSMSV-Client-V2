@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Button } from '../../../shared/ui/controls';
 import { ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
@@ -8,7 +9,7 @@ import { loadResourceSearch, type SearchableResource } from '../api/loadResource
 import { font } from '../../../shared/theme';
 import { Description } from '../../../shared/ui/typography';
 
-const Panel = styled.aside`
+const Panel = styled.dialog`
   position: absolute;
   z-index: ${({ theme }) => theme.zIndex.popover};
   top: calc(100% + 8px);
@@ -169,41 +170,40 @@ interface Props {
   onOpenResource: (path: string) => void;
 }
 
-export function ResourceSearchPanel({ open, onClose, onOpenResource }: Props) {
+export function ResourceSearchPanel({ open, ...props }: Props) {
+  return open ? <SearchResults {...props} /> : null;
+}
+
+function SearchResults({ onClose, onOpenResource }: Omit<Props, 'open'>) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [resources, setResources] = useState<SearchableResource[] | null>(null);
   const [hadError, setHadError] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [retryKey, setRetryKey] = useState(0);
 
-  useEffect(() => {
-    if (!open) return;
-    setQuery('');
-    const controller = new AbortController();
+  const loadSearch = useCallback((signal: AbortSignal) => {
     setResources(null);
     setLoadFailed(false);
-    void loadResourceSearch(controller.signal).then(result => {
-      if (controller.signal.aborted) return;
+    void loadResourceSearch(signal).then(result => {
+      if (signal.aborted) return;
       setResources(result.resources);
       setHadError(result.hadError);
     }).catch(() => {
-      if (controller.signal.aborted) return;
+      if (signal.aborted) return;
       // 검색 목록을 전혀 만들지 못하면 로딩 카드 대신 다시 시도할 수 있는 오류 카드를 보여 준다.
       setLoadFailed(true);
     });
-    return () => controller.abort();
-  }, [open, retryKey]);
+  }, []);
+  const reloadSearch = useRequest(loadSearch);
 
   useEffect(() => {
-    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKeyDown);
     inputRef.current?.focus();
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [onClose]);
 
   const filteredResources = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -222,14 +222,13 @@ export function ResourceSearchPanel({ open, onClose, onOpenResource }: Props) {
     return [...groups.entries()];
   }, [filteredResources]);
 
-  if (!open) return null;
 
   const isEmpty = resources !== null && !hadError && filteredResources.length === 0;
 
   return (
     <Panel
       id="resource-search-panel"
-      role="dialog"
+      open
       aria-label="검색"
       aria-modal="false"
       tabIndex={-1}
@@ -264,9 +263,9 @@ export function ResourceSearchPanel({ open, onClose, onOpenResource }: Props) {
         </>
       )}
 
-      {loadFailed ? <ErrorCard size="compact" onRetry={() => setRetryKey(value => value + 1)} /> : resources === null ? <LoadingCard height={132} /> : hadError ? (
+      {loadFailed ? <ErrorCard size="compact" onRetry={reloadSearch} /> : resources === null ? <LoadingCard height={132} /> : hadError ? (
         <>
-          <PartialError role="status">일부 Resource를 불러오지 못했습니다.<Button variant="ghost" onClick={() => setRetryKey(value => value + 1)}>다시 시도</Button></PartialError>
+          <PartialError aria-live="polite" aria-atomic="true">일부 Resource를 불러오지 못했습니다.<Button variant="ghost" onClick={reloadSearch}>다시 시도</Button></PartialError>
           {filteredResources.length > 0 && (
             <Results aria-live="polite">
               {groupedResources.map(([scopeId, group]) => (

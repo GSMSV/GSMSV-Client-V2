@@ -1,3 +1,4 @@
+import { useRequest } from '../../../../shared/lib';
 import { useCallback, useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router';
 import {
@@ -17,9 +18,10 @@ import {
   type FirewallDirection,
   type FirewallProtocol,
   type NetworkProtocol,
+  canManageDemoVm,
+  useDemoVmResourceState,
 } from '../../../../entities/vm';
 import { getDemoTeam } from '../../../../entities/team';
-import { canManageDemoVm, useDemoVmResourceState } from '../../../../entities/vm';
 import { getSessionUser } from '../../../../entities/session';
 import { consumeDemoFailure, DemoSimulatedError, isDemoMode, simulateDemoRequest } from '../../../../shared/demo';
 import { Octicon } from '../../../../shared/ui/icons';
@@ -91,7 +93,6 @@ export default function VMNetworkPage() {
   const [ports, setPorts] = useState<Loadable<Awaited<ReturnType<typeof listPortForwards>>>>(initial);
   const [rules, setRules] = useState<Loadable<Awaited<ReturnType<typeof listFirewallRules>>>>(initial);
   const [domains, setDomains] = useState<Loadable<Awaited<ReturnType<typeof listDomains>>>>(initial);
-  const [reloadKey, setReloadKey] = useState(0);
   const [action, setAction] = useState<ActionKind>(null);
   const [domainDetailsId, setDomainDetailsId] = useState<string>();
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);
@@ -135,13 +136,8 @@ export default function VMNetworkPage() {
     setDomains(domainResult.status === 'fulfilled' ? { value: domainResult.value, loading: false, error: false } : { value: null, loading: false, error: true });
   }, [demoMode, networkGrn]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load, reloadKey]);
+  const reload = useRequest(load);
 
-  const reload = () => setReloadKey(value => value + 1);
   const hasPendingDomain = domains.value?.items.some(domain => domain.sync_status === 'pending');
   useEffect(() => {
     if (!demoMode || !networkGrn || !hasPendingDomain) return;
@@ -417,7 +413,7 @@ export default function VMNetworkPage() {
             <BannerCaption>외부 접속 포트와 HTTPS Domain은 들어오는 길을 만들고, 방화벽은 들어온 트래픽을 거릅니다.</BannerCaption>
           </BannerText>
         </Banner>}
-        {notice && <Banner role="status"><Octicon name="check-circle" size={20} /><BannerText>{notice}</BannerText></Banner>}
+        {notice && <Banner aria-live="polite" aria-atomic="true"><Octicon name="check-circle" size={20} /><BannerText>{notice}</BannerText></Banner>}
 
         <PortForwardSection
           ports={ports}

@@ -1,3 +1,4 @@
+import { useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
@@ -214,7 +215,6 @@ export default function ServerlessListPage() {
   const demoMode = isDemoMode();
   const [functions, setFunctions] = useState<FunctionCardContent[]>([]);
   const [quota, setQuota] = useState<{ value: MyQuota['fn'] | null; loading: boolean; error: boolean }>({ value: null, loading: true, error: false });
-  const [retryKey, setRetryKey] = useState(0);
   const [limitDialogOpen, setLimitDialogOpen] = useState(false);
   const loadedOnce = useRef(false);
 
@@ -257,22 +257,17 @@ export default function ServerlessListPage() {
     }
   }, [demoMode]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadQuota(controller.signal);
-    return () => controller.abort();
-  }, [loadQuota, retryKey]);
+  const reloadData = useRequest(loadQuota);
 
   useEffect(() => {
     if (!demoMode) return;
-    const refresh = () => setRetryKey(value => value + 1);
-    window.addEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, refresh);
-    return () => window.removeEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, refresh);
-  }, [demoMode]);
+    window.addEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, reloadData);
+    return () => window.removeEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, reloadData);
+  }, [reloadData, demoMode]);
 
   const retry = () => {
     loadedOnce.current = false;
-    setRetryKey(value => value + 1);
+    reloadData();
   };
   const count = quota.value?.count;
   const executions = quota.value?.daily_executions;
@@ -374,8 +369,8 @@ export default function ServerlessListPage() {
             <Cards>
               {quota.loading ? <><FunctionLoading height={252} /><FunctionLoading height={252} /></>
                 : quota.error ? <><FunctionError onRetry={retry} /><FunctionError onRetry={retry} /></>
-                : functions.map((fn, index) => (
-                  <FunctionCard key={`${fn.id}-${index}`}>
+                : functions.map(fn => (
+                  <FunctionCard key={fn.id}>
                     <CardActions>
                       <FunctionIcon aria-hidden="true"><Octicon name={fn.icon} size={20} /></FunctionIcon>
                       <Button

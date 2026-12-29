@@ -307,7 +307,7 @@ export function VmSnapshotsPage() {
           <tbody>{vm.snapshots.length === 0 ? <tr><td colSpan={4}>저장된 Snapshot이 없습니다.</td></tr> : vm.snapshots.map(snapshot => <tr key={snapshot.id}>
             <td>{snapshot.name}</td><td>{snapshot.kind === 'automatic' ? <AutoKind>자동</AutoKind> : '수동'}</td><td>{snapshot.createdAt}</td>
             <td>{deletingSnapshotId === snapshot.id
-              ? <ProgressText role="status" aria-live="polite">삭제 중</ProgressText>
+              ? <ProgressText as="output">삭제 중</ProgressText>
               : <RowActions>
                 <IconButton type="button" aria-label={`${snapshot.name} 복원`} title="복원" disabled={memberReadOnly || operation !== null} onClick={() => openRestoreSnapshot(snapshot)}><Octicon name="history" /></IconButton>
                 <IconButton type="button" aria-label={`${snapshot.name} 삭제`} title="삭제" disabled={memberReadOnly || operation !== null} onClick={() => openDeleteSnapshot(snapshot)}><Octicon name="trashcan" /></IconButton>
@@ -317,7 +317,7 @@ export function VmSnapshotsPage() {
         </Table></TableWrap>
       </Surface>
       <Banner><Octicon name="info" size={20} /><BannerCopy><strong>Snapshot은 디스크 데이터만 저장합니다</strong><span>메모리 상태와 실행 중인 작업은 저장되지 않습니다. 복원하면 해당 시점 이후 디스크 변경 사항이 사라지고, VM은 정지 상태가 됩니다.</span></BannerCopy></Banner>
-      {notice && <Hint role="status">{notice}</Hint>}
+      {notice && <Hint as="output">{notice}</Hint>}
       </>}
     </DemoPage>
     {dialog && <Overlay layout="viewport" backdrop="strong" labelledBy={dialogTitleId} onDismiss={dismissDialog} dismissOnBackdrop initialFocus="field">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   DemoPagePlaceholder,
   useDemoPageLoad,
@@ -74,22 +74,21 @@ export default function AdminDatabaseApprovalsDemoPage() {
   const [requests, setRequests] = useState(() => getDemoDbRequests());
   const [selectedId, setSelectedId] = useState(() => getDemoDbRequests().find(isPending)?.id ?? '');
   const [filter, setFilter] = useState<'pending' | 'done'>('pending');
-  const [rejectReason, setRejectReason] = useState('');
   const [notice, setNotice] = useState('');
   const visible = useMemo(() => requests.filter((item) => filter === 'pending' ? isPending(item) : !isPending(item)), [requests, filter]);
   const current = visible.find((item) => item.id === selectedId) ?? visible[0];
+  const [draft, setDraft] = useState<{ id: string; reason: string }>();
+  const rejectReason = draft?.id === current?.id ? draft?.reason ?? '' : current?.rejectReason ?? '';
+  const setRejectReason = (reason: string) => setDraft(current ? { id: current.id, reason } : undefined);
   const currentTeamId = current ? current.teamId ?? listDemoTeams().find(item => item.name === current.team)?.id : undefined;
   const teamDatabaseCount = currentTeamId ? listDemoDatabases(currentTeamId).length : 0;
-
-  useEffect(() => {
-    setRejectReason(current?.rejectReason ?? '');
-  }, [current?.id, current?.rejectReason]);
 
   function update(next: DedicatedDatabaseRequest) {
     const updated = getDemoDbRequests().map((item) => item.id === next.id ? next : item);
     if (!saveDemoDbRequests(updated)) return false;
     setRequests(updated);
     setSelectedId(next.id);
+    setDraft(undefined);
     setFilter('done');
     return true;
   }
@@ -175,7 +174,7 @@ export default function AdminDatabaseApprovalsDemoPage() {
   return <DemoOnlyGate admin><WorkflowLayout admin activeAdminItem="승인"><PageStack>
     <Hint style={{ margin: 0 }}>관리자 / 승인</Hint>
     <Heading><TitleGroup><Title>승인</Title><Muted>공유형으로 할 수 없는 이유인지 확인하고 승인하세요.</Muted></TitleGroup></Heading>
-    {notice && <Alert $tone={notice.includes('습니다.') && /승인했습니다|사유를 기록했습니다|새로고침했습니다/.test(notice) ? 'success' : 'warning'} role="status"><Octicon name="info" size={16} />{notice}</Alert>}
+    {notice && <Alert $tone={notice.includes('습니다.') && /승인했습니다|사유를 기록했습니다|새로고침했습니다/.test(notice) ? 'success' : 'warning'} aria-live="polite" aria-atomic="true"><Octicon name="info" size={16} />{notice}</Alert>}
     <AdminTabsRow>
       <AdminTabs aria-label="승인 종류">
         <AdminTab type="button" onClick={() => navigate('/admin/team-approvals')}>팀 <AdminCount>{getDemoTeamRequests().filter(item => item.status === '대기 중' || item.status === '검토 중').length}</AdminCount></AdminTab>
@@ -185,8 +184,8 @@ export default function AdminDatabaseApprovalsDemoPage() {
     </AdminTabsRow>
     {pageLoad.status !== 'ready' ? <DemoPagePlaceholder status={pageLoad.status} onRetry={pageLoad.retry} rows={[254, 378, 298, [150, 150, 150]]} label="전용형 Database 신청을 불러오는 중" /> : <>
     <Card>
-      <CardHeader><SectionTitle>승인 대기 신청</SectionTitle><AdminSegmented role="group" aria-label="신청 상태"><AdminSegment type="button" $active={filter === 'pending'} aria-pressed={filter === 'pending'} onClick={() => setFilter('pending')}>대기 중 {requests.filter((item) => item.status === '대기 중' || item.status === '검토 중').length}</AdminSegment><AdminSegment type="button" $active={filter === 'done'} aria-pressed={filter === 'done'} onClick={() => setFilter('done')}>처리 완료</AdminSegment></AdminSegmented></CardHeader>
-      <TableWrap><ApprovalTable><thead><tr><th>팀</th><th>신청자</th><th>엔진</th><th>이유</th><th>신청일</th><th>상태</th></tr></thead><tbody>{visible.length ? visible.map((item) => <tr key={item.id} aria-selected={item.id === current?.id} onClick={() => { setSelectedId(item.id); setRejectReason(item.rejectReason); }}><td>{item.team}</td><td>{item.applicant}</td><td>{item.engine}</td><td>{item.reason}</td><td>{item.requestedAt}</td><td><AdminStatusText $tone={item.status === '승인 완료' ? 'success' : item.status === '거절' ? 'danger' : item.status === '검토 중' ? 'warning' : 'muted'}>{item.status}</AdminStatusText></td></tr>) : <tr><td colSpan={6}>표시할 신청이 없습니다.</td></tr>}</tbody></ApprovalTable></TableWrap>
+      <CardHeader><SectionTitle>승인 대기 신청</SectionTitle><AdminSegmented aria-label="신청 상태"><AdminSegment type="button" $active={filter === 'pending'} aria-pressed={filter === 'pending'} onClick={() => setFilter('pending')}>대기 중 {requests.filter((item) => item.status === '대기 중' || item.status === '검토 중').length}</AdminSegment><AdminSegment type="button" $active={filter === 'done'} aria-pressed={filter === 'done'} onClick={() => setFilter('done')}>처리 완료</AdminSegment></AdminSegmented></CardHeader>
+      <TableWrap><ApprovalTable><thead><tr><th>팀</th><th>신청자</th><th>엔진</th><th>이유</th><th>신청일</th><th>상태</th></tr></thead><tbody>{visible.length ? visible.map((item) => <tr key={item.id} aria-selected={item.id === current?.id} onClick={() => { setSelectedId(item.id); setDraft(undefined); }}><td>{item.team}</td><td>{item.applicant}</td><td>{item.engine}</td><td>{item.reason}</td><td>{item.requestedAt}</td><td><AdminStatusText $tone={item.status === '승인 완료' ? 'success' : item.status === '거절' ? 'danger' : item.status === '검토 중' ? 'warning' : 'muted'}>{item.status}</AdminStatusText></td></tr>) : <tr><td colSpan={6}>표시할 신청이 없습니다.</td></tr>}</tbody></ApprovalTable></TableWrap>
       {visible.length > 0 && <div style={{ marginTop: 16 }}><Pagination page={1} pageCount={1} summary={`${visible.length}개 중 1–${visible.length}`} onPageChange={() => undefined} /></div>}
     </Card>
     {current && <>

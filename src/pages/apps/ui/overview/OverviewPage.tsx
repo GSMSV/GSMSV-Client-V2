@@ -153,7 +153,7 @@ export function DemoAppOverviewPage() {
           />
         </>}
         {cronService && <CronScheduleDialog appId={appId} cronService={cronService} setCronService={setCronService} navigate={navigate} />}
-        {notice && <Notice role="status">{notice}</Notice>}
+        {notice && <Notice as="output">{notice}</Notice>}
       </Page>
     </StudentShell>
   );

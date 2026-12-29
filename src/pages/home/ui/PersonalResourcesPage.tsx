@@ -1,3 +1,4 @@
+import { useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { listPersonalApps, type AppSummary } from '../../../entities/app';
@@ -56,8 +57,6 @@ export default function PersonalResourcesPage() {
   const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [teamsLoading, setTeamsLoading] = useState(true);
   const [teamsError, setTeamsError] = useState(false);
-  const [teamsRetryKey, setTeamsRetryKey] = useState(0);
-  const [retryKey, setRetryKey] = useState(0);
   const [demoLoad, setDemoLoad] = useState<DemoLoadState>('loading');
   const [firstVisitGuess, setFirstVisitGuess] = useState(false);
   const [graduationNotice, setGraduationNotice] = useState<GraduationNotice | null>(null);
@@ -148,52 +147,45 @@ export default function PersonalResourcesPage() {
     await Promise.all(jobs);
   }, [demoMode]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load, retryKey]);
+  const retry = useRequest(load);
 
   useEffect(() => {
     if (!demoMode) return;
-    const refresh = () => setRetryKey(value => value + 1);
-    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
-    window.addEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, refresh);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, retry);
+    window.addEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, retry);
     return () => {
-      window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
-      window.removeEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, refresh);
+      window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, retry);
+      window.removeEventListener(DEMO_SERVERLESS_STATE_CHANGE_EVENT, retry);
     };
-  }, [demoMode]);
+  }, [retry, demoMode]);
 
-  useEffect(() => {
+  const loadTeams = useCallback((signal: AbortSignal) => {
     if (demoMode) {
-      let cancelled = false;
       void import('../../../entities/team').then(repository => {
-        if (cancelled) return;
+        if (signal.aborted) return;
         setTeams(repository.listDemoTeams());
         setTeamsError(false);
         setTeamsLoading(false);
       });
-      return () => { cancelled = true; };
+      return;
     }
-    const controller = new AbortController();
     setTeamsLoading(true);
-    void listMyTeams(controller.signal)
+    void listMyTeams(signal)
       .then(value => {
-        if (controller.signal.aborted) return;
+        if (signal.aborted) return;
         setTeams(value);
         setTeamsError(false);
       })
       .catch(() => {
-        if (controller.signal.aborted) return;
+        if (signal.aborted) return;
         setTeams([]);
         setTeamsError(true);
       })
       .finally(() => {
-        if (!controller.signal.aborted) setTeamsLoading(false);
+        if (!signal.aborted) setTeamsLoading(false);
       });
-    return () => controller.abort();
-  }, [demoMode, teamsRetryKey]);
+  }, [demoMode]);
+  const reloadTeams = useRequest(loadTeams);
 
   const scopeOptions = useMemo(() => [
     {
@@ -296,7 +288,7 @@ export default function PersonalResourcesPage() {
       return;
     }
     await dismissVmCreateFailure();
-    setRetryKey(value => value + 1);
+    retry();
   }
 
   async function closeGraduationNotice(openDocs: boolean) {
@@ -308,7 +300,6 @@ export default function PersonalResourcesPage() {
     if (openDocs) void navigate('/help');
   }
 
-  const retry = () => setRetryKey(value => value + 1);
   const demoLoading = demoMode && demoLoad !== 'ready';
   const showFirstVisit = demoMode && (demoLoading ? firstVisitGuess : Boolean(demoHome?.firstVisit));
 
@@ -330,7 +321,7 @@ export default function PersonalResourcesPage() {
         {!demoMode && <Notice role="note">
           <Octicon name="info" size={16} aria-hidden="true" />
           <span>VM과 Serverless의 개인 자원 목록 API가 없어 실제 자원 카드는 표시되지 않습니다. 할당량은 계약된 API에서 불러오며 Database와 Apps 목록도 실제 데이터를 사용합니다.</span>
-          <Button variant="ghost" onClick={() => setRetryKey(value => value + 1)}>새로고침</Button>
+          <Button variant="ghost" onClick={retry}>새로고침</Button>
         </Notice>}
         {teamsError && <div role="alert">
           <Banner
@@ -338,7 +329,7 @@ export default function PersonalResourcesPage() {
             description="팀이 없는 상태와 구분할 수 있도록 팀 범위는 표시하지 않습니다. 개인 Resources는 계속 이용할 수 있습니다."
             tone="danger"
             icon={<Octicon name="alert" size={20} />}
-            action={<Button variant="secondary" disabled={teamsLoading} onClick={() => setTeamsRetryKey(value => value + 1)}>{teamsLoading ? '불러오는 중…' : '팀 다시 불러오기'}</Button>}
+            action={<Button variant="secondary" disabled={teamsLoading} onClick={reloadTeams}>{teamsLoading ? '불러오는 중…' : '팀 다시 불러오기'}</Button>}
           />
         </div>}
 

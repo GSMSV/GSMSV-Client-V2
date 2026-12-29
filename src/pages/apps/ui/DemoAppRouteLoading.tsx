@@ -1,3 +1,4 @@
+import { keyByOccurrence } from '../../../shared/lib';
 import { useParams } from 'react-router';
 import styled from 'styled-components';
 import { getSessionUser } from '../../../entities/session';
@@ -26,7 +27,7 @@ function ServiceLoadingCards() {
   const heights = Object.hasOwn(demoServiceStateHeights, tab)
     ? demoServiceStateHeights[tab as keyof typeof demoServiceStateHeights]
     : demoServiceStateHeights.deployments;
-  const cards = heights.map((height, index) => <LoadingCard key={index} height={height} />);
+  const cards = keyByOccurrence<number>(heights).map(({ item: height, key }) => <LoadingCard key={key} height={height} />);
   return tab === 'metrics' ? <ResourceListSummary>{cards}</ResourceListSummary> : cards;
 }
 
@@ -56,7 +57,7 @@ export function DemoAppRouteLoading({ page }: { page: 'overview' | 'app-settings
             <LoadingCard width="calc((100% - 32px) / 3)" height={254} />
           </ResourceListCards>
         </>}
-        {page === 'app-settings' && [316, 320, 172, 172].map((height, index) => <LoadingCard key={index} height={height} />)}
+        {page === 'app-settings' && keyByOccurrence<number>([316, 320, 172, 172]).map(({ item: height, key }) => <LoadingCard key={key} height={height} />)}
         {page === 'add-service' && <DemoCreateFormState step="service" />}
         {page === 'service' && <ServiceLoadingCards />}
       </ResourceListPage>

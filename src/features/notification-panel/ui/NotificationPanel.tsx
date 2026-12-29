@@ -1,3 +1,4 @@
+import { useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import {
@@ -16,7 +17,7 @@ import { Octicon, type OcticonName } from '../../../shared/ui/icons';
 import { font } from '../../../shared/theme';
 import { Caption, Description, SectionTitle } from '../../../shared/ui/typography';
 
-const Panel = styled.aside<{ $anchorToTrigger: boolean }>`
+const Panel = styled.dialog<{ $anchorToTrigger: boolean }>`
   position: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'absolute' : 'fixed'};
   z-index: ${({ theme }) => theme.zIndex.popover};
   top: ${({ $anchorToTrigger }) => $anchorToTrigger ? 'calc(100% + 8px)' : '66px'};
@@ -233,12 +234,11 @@ function iconFor(notification: NotificationItem): OcticonName {
 }
 
 export function NotificationPanel({ open, onClose, anchorToTrigger = false, onUnreadCountChange, onOpenResource }: NotificationPanelProps) {
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<LoadState>(initialState);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<ActionError | null>(null);
-  const [retryKey, setRetryKey] = useState(0);
 
   const load = useCallback(async (signal: AbortSignal) => {
     setState(current => ({ ...current, loading: true, error: null }));
@@ -262,12 +262,7 @@ export function NotificationPanel({ open, onClose, anchorToTrigger = false, onUn
     }
   }, [onUnreadCountChange]);
 
-  useEffect(() => {
-    if (!open) return;
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [open, load, retryKey]);
+  const reloadData = useRequest(load, open);
 
   useEffect(() => {
     if (!open) return;
@@ -368,7 +363,7 @@ export function NotificationPanel({ open, onClose, anchorToTrigger = false, onUn
       id="notification-panel"
       ref={panelRef}
       $anchorToTrigger={anchorToTrigger}
-      role="dialog"
+      open
       aria-label="알림"
       aria-modal="false"
       tabIndex={-1}
@@ -385,7 +380,7 @@ export function NotificationPanel({ open, onClose, anchorToTrigger = false, onUn
         <LoadError role="alert">
           <span>{loadErrorMessage}</span>
           {state.error === 'unauthenticated' && <Button variant="secondary" onClick={() => window.location.assign('/login')}>로그인</Button>}
-          {state.error === 'retryable' && <Button variant="secondary" icon={<Octicon name="sync" size={16} />} onClick={() => setRetryKey(value => value + 1)}>다시 시도</Button>}
+          {state.error === 'retryable' && <Button variant="secondary" icon={<Octicon name="sync" size={16} />} onClick={reloadData}>다시 시도</Button>}
         </LoadError>
       ) : state.items.length === 0 ? (
         <Empty><Octicon name="check-circle" size={24} /><span>새로운 알림이 없습니다.</span></Empty>
@@ -440,7 +435,7 @@ export function NotificationPanel({ open, onClose, anchorToTrigger = false, onUn
         <InlineError role="alert">
           <span>{actionError.message}</span>
           {actionError.action === 'login' && <Button variant="secondary" onClick={() => window.location.assign('/login')}>로그인</Button>}
-          {actionError.action === 'refresh' && <Button variant="secondary" icon={<Octicon name="sync" size={16} />} onClick={() => setRetryKey(value => value + 1)}>목록 새로고침</Button>}
+          {actionError.action === 'refresh' && <Button variant="secondary" icon={<Octicon name="sync" size={16} />} onClick={reloadData}>목록 새로고침</Button>}
         </InlineError>
       )}
       {!state.loading && !state.error && state.items.length > 0 && (
@@ -454,7 +449,7 @@ export function NotificationPanel({ open, onClose, anchorToTrigger = false, onUn
         </Actions>
       )}
       {state.loaded && !state.loading && !state.error && state.items.length > 0 && state.unreadCount === 0 && (
-        <Caption role="status">읽지 않은 알림이 없습니다.</Caption>
+        <Caption as="output">읽지 않은 알림이 없습니다.</Caption>
       )}
     </Panel>
   );

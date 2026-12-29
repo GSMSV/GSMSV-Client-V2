@@ -28,7 +28,6 @@ function TeamDatabaseCard({ teamId }: { teamId: string }) {
   useEffect(() => {
     if (isDemoMode()) {
       let cancelled = false;
-      setUsage(undefined);
       void import('../../../entities/database').then(({ listDemoDatabases }) => {
         if (!cancelled) setUsage(summarizeDatabaseUsage(listDemoDatabases(teamId)));
       });
@@ -53,7 +52,7 @@ function TeamDatabaseCard({ teamId }: { teamId: string }) {
       label="Database"
       icon={<Octicon name="database" size={16} />}
       value={<span aria-busy={loading}>{usage?.count ?? '—'} / —</span>}
-      caption={<span role="status">{caption}</span>}
+      caption={<output>{caption}</output>}
     />
   );
 }
@@ -64,14 +63,12 @@ function TeamAppsCard({ teamId, teamName }: { teamId: string; teamName: string }
   useEffect(() => {
     if (isDemoMode()) {
       let cancelled = false;
-      setCount(undefined);
       void import('../../../entities/app').then(({ getDemoAppSummaries }) => {
         if (!cancelled) setCount(getDemoAppSummaries({ type: 'team', id: teamId, name: teamName }).length);
       });
       return () => { cancelled = true; };
     }
     const controller = new AbortController();
-    setCount(undefined);
     void listTeamApps({ teamId, signal: controller.signal }).then(apps => {
       if (!controller.signal.aborted) setCount(apps.length);
     }).catch(() => {
@@ -85,7 +82,7 @@ function TeamAppsCard({ teamId, teamName }: { teamId: string; teamName: string }
     <ServiceCard>
       <ServiceCardLabel><Octicon name="code" size={16} />Apps</ServiceCardLabel>
       <ServiceCount aria-busy={loading}>{count ?? '—'} / —</ServiceCount>
-      <Caption role="status">{loading ? '사용량을 불러오는 중…' : count === null ? '사용량 정보 없음' : '등록된 Apps · 전체 한도 정보 없음'}</Caption>
+      <Caption as="output">{loading ? '사용량을 불러오는 중…' : count === null ? '사용량 정보 없음' : '등록된 Apps · 전체 한도 정보 없음'}</Caption>
     </ServiceCard>
   );
 }

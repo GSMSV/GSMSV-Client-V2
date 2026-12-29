@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { AppResourceCard, listTeamApps, type AppListItem } from '../../../entities/app';
@@ -84,7 +85,6 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
   const [team, setTeam] = useState<Loadable<TeamDetail>>(initialLoadable);
   const [apps, setApps] = useState<Loadable<AppListItem[]>>(initialLoadable);
   const [teams, setTeams] = useState<Loadable<TeamSummary[]>>(initialLoadable);
-  const [retryKey, setRetryKey] = useState(0);
 
   const load = useCallback(async (signal: AbortSignal) => {
     setTeam(current => ({ ...current, loading: true, error: false }));
@@ -130,11 +130,7 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
       : { value: null, loading: false, error: true });
   }, [demoMode, teamId]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load, retryKey]);
+  const retry = useRequest(load);
 
   const scopeOptions = useMemo(() => {
     const availableTeams = (teams.value ?? []).map(option => ({
@@ -163,7 +159,6 @@ export default function TeamAppsListPage({ teamId }: { teamId: string }) {
   const scopeLabel = teamScope
     ? `${teamScope.name} · ${teamScope.my_role ? roleLabel[teamScope.my_role] : '관리자'}`
     : '팀 Resources';
-  const retry = () => setRetryKey(value => value + 1);
   const appCount = apps.value?.length ?? 0;
 
   return (

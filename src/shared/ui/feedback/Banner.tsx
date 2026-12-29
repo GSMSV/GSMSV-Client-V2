@@ -91,7 +91,7 @@ export interface BannerProps {
 
 export function Banner({ title, description, tone, icon, action, secondaryAction, className }: BannerProps) {
   return (
-    <Surface $tone={tone} className={className} role="status">
+    <Surface $tone={tone} className={className} aria-live="polite" aria-atomic="true">
       <IconSlot $tone={tone} aria-hidden="true">
         {icon ?? <Octicon name="clock" size={20} />}
       </IconSlot>

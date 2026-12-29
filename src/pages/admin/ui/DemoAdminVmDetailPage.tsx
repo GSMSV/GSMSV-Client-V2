@@ -274,7 +274,7 @@ export default function DemoAdminVmDetailPage() {
 
   return <DemoOnlyGate admin><WorkflowLayout admin activeAdminItem="전체 VM"><PageStack>
     <p style={{ margin: 0, color: '#a8a2af', fontSize: 12 }}>관리자 / {vm.name}</p>
-    {notice && <Alert $tone={notice.includes('못했습니다') ? 'warning' : 'success'} role="status"><Octicon name="info" size={16} />{notice}</Alert>}
+    {notice && <Alert $tone={notice.includes('못했습니다') ? 'warning' : 'success'} aria-live="polite" aria-atomic="true"><Octicon name="info" size={16} />{notice}</Alert>}
     <Heading>
       <TitleGroup><Title>{vm.name}</Title><Muted>{details.ownerName}의 {vm.name} · 관리자 조회</Muted></TitleGroup>
       <Actions>

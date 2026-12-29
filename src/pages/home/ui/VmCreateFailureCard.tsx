@@ -19,7 +19,7 @@ export function VmCreateFailureCard({ vmCreateFailure, vmCreateFailureError, dis
     <CardDescription>사용 가능한 자원이 부족합니다. 잠시 후 다시 시도하거나 설정을 바꿔 주세요.</CardDescription>
     <CardDescription>· {vmCreateFailure.name} · {vmCreateFailure.cpu} vCPU · RAM {vmCreateFailure.memory} GB · SSD {vmCreateFailure.disk} GB</CardDescription>
     <CardDescription>· 이름과 사용 목적은 그대로 보관했습니다.</CardDescription>
-    {vmCreateFailureError && <CardDescription role="status">{vmCreateFailureError}</CardDescription>}
+    {vmCreateFailureError && <CardDescription as="output">{vmCreateFailureError}</CardDescription>}
     <FailureActions>
       <Button variant="ghost" icon={<Octicon name="x" size={16} />} onClick={() => void dismissVmCreateFailure()}>닫기</Button>
       <Button variant="secondary" icon={<Octicon name="pencil" size={16} />} onClick={() => void editFailedVmCreate(vmCreateFailure)}>설정 수정</Button>

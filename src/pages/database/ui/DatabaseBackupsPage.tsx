@@ -1,8 +1,16 @@
+import { useRequest, createId } from '../../../shared/lib';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { downloadDatabaseBackup, getDatabase, listDatabaseBackups, restoreDatabaseBackup } from '../../../entities/database';
-import type { DatabaseBackup, DatabaseDetail, RestoreDatabaseBackupResponse } from '../../../entities/database';
+import {
+  downloadDatabaseBackup,
+  getDatabase,
+  listDatabaseBackups,
+  restoreDatabaseBackup,
+  type DatabaseBackup,
+  type DatabaseDetail,
+  type RestoreDatabaseBackupResponse,
+} from '../../../entities/database';
 import { getSessionUser } from '../../../entities/session';
 import { DEMO_DATABASE_STATE_CHANGE_EVENT, isDemoMode, simulateDemoRequest } from '../../../shared/demo';
 import { Button } from '../../../shared/ui/controls';
@@ -12,7 +20,6 @@ import { StudentShell, useResourceScope } from '../../../widgets/student-shell';
 import { databaseListPath } from '../model/databaseListPath';
 import { DatabaseTab as Tab, DatabaseTabs as Tabs } from './DatabaseTabs';
 import { font } from '../../../shared/theme';
-import { createId } from '../../../shared/lib';
 import { Description, Lead, PageTitle, SectionTitle, TitleGroup } from '../../../shared/ui/typography';
 
 const Page = styled.div`
@@ -94,7 +101,6 @@ export default function DatabaseBackupsPage() {
   const user = getSessionUser();
   const [detail, setDetail] = useState<Loadable<DatabaseDetail>>(initial);
   const [backups, setBackups] = useState<Loadable<DatabaseBackup[]>>(initial);
-  const [retryKey, setRetryKey] = useState(0);
   const [selectedBackup, setSelectedBackup] = useState<DatabaseBackup | null>(null);
   const [confirmName, setConfirmName] = useState('');
   const [restoreError, setRestoreError] = useState(false);
@@ -132,18 +138,13 @@ export default function DatabaseBackupsPage() {
     await Promise.all([detailRequest, backupsRequest]);
   }, [databaseGrn]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load, retryKey]);
+  const reloadData = useRequest(load);
 
   useEffect(() => {
     if (!isDemoMode()) return;
-    const refresh = () => setRetryKey(value => value + 1);
-    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
-    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
-  }, []);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, reloadData);
+    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, reloadData);
+  }, [reloadData]);
 
 
   const sortedBackups = useMemo(() => [...(backups.value ?? [])].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()), [backups.value]);
@@ -225,7 +226,7 @@ export default function DatabaseBackupsPage() {
       <Page>
         <Breadcrumb type="button" onClick={() => navigate(detail.value ? databaseListPath(detail.value) : '/databases')}>Database</Breadcrumb>
         {detail.loading && !detail.value ? <LoadingCard width="100%" height={416} /> : detail.error || !detail.value ? (
-          <BackupError onRetry={() => setRetryKey(value => value + 1)} />
+          <BackupError onRetry={reloadData} />
         ) : <>
           <HeadingGroup><HeadingRow><TitleGroup><PageTitle>{detail.value.name}</PageTitle><Lead>{detail.value.engine === 'mysql' ? 'MySQL' : 'PostgreSQL'} · {detail.value.isolation === 'shared' ? '공유형' : '전용형'}</Lead></TitleGroup></HeadingRow></HeadingGroup>
           <Tabs aria-label="Database 상세 메뉴">
@@ -243,7 +244,7 @@ export default function DatabaseBackupsPage() {
           </Tabs>
           <Banner title="매일 한 번 백업하고 7일 동안 보관합니다" description="복원하면 지금 데이터를 덮어씁니다. 덮어쓰기 전 상태는 「복원 직전」 백업으로 먼저 남깁니다." tone="neutral" icon={<Octicon name="history" size={20} />} />
           <Section>
-            {backups.loading ? <LoadingCard width="100%" height={416} /> : backups.error || !backups.value ? <BackupError onRetry={() => setRetryKey(value => value + 1)} /> : (
+            {backups.loading ? <LoadingCard width="100%" height={416} /> : backups.error || !backups.value ? <BackupError onRetry={reloadData} /> : (
               <BackupCard>
                 <SectionTitle>백업 · <Accent>{backups.value.length}개</Accent></SectionTitle>
                 {failedDownloadBackup && <ErrorCard size="compact" onRetry={() => void download(failedDownloadBackup)} />}
@@ -259,7 +260,7 @@ export default function DatabaseBackupsPage() {
               </BackupCard>
             )}
           </Section>
-          {restoreOperation && <OperationDetails role="status"><strong>복원을 시작했습니다</strong><span>상태: {restoreOperation.operation.status} · 작업 ID: {restoreOperation.operation.id}</span><span>복원 전 백업: {restoreOperation.pre_restore_backup.id}</span><span>완료 여부는 서버 작업 상태에서 확인할 수 있습니다.</span></OperationDetails>}
+          {restoreOperation && <OperationDetails aria-live="polite" aria-atomic="true"><strong>복원을 시작했습니다</strong><span>상태: {restoreOperation.operation.status} · 작업 ID: {restoreOperation.operation.id}</span><span>복원 전 백업: {restoreOperation.pre_restore_backup.id}</span><span>완료 여부는 서버 작업 상태에서 확인할 수 있습니다.</span></OperationDetails>}
           <NoticeCopy><NoticeTitle>삭제한 Database의 백업도 7일 동안 남습니다</NoticeTitle><Description>그 안에 문의를 남기면 관리자가 되살려 드립니다. 7일이 지나면 백업도 지워집니다.</Description></NoticeCopy>
         </>}
       </Page>

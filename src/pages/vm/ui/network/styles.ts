@@ -274,7 +274,7 @@ export const Input = styled.input`
   &:focus { border-color: ${({ theme }) => theme.colors.primary}; }
 `;
 
-export const Segmented = styled.div`
+export const Segmented = styled.fieldset`
   display: flex;
   gap: 4px;
   padding: 4px;

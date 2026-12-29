@@ -1,8 +1,16 @@
+import { useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { extendDatabase, getDatabase, getDatabaseCredentials, listDatabaseBackups } from '../../../entities/database';
-import type { DatabaseBackup, DatabaseCredentials, DatabaseDetail } from '../../../entities/database';
+import {
+  extendDatabase,
+  getDatabase,
+  getDatabaseCredentials,
+  listDatabaseBackups,
+  type DatabaseBackup,
+  type DatabaseCredentials,
+  type DatabaseDetail,
+} from '../../../entities/database';
 import { getSessionUser } from '../../../entities/session';
 import { DEMO_DATABASE_STATE_CHANGE_EVENT, DemoSimulatedError, isDemoMode, simulateDemoRequest } from '../../../shared/demo';
 import { Button } from '../../../shared/ui/controls';
@@ -148,7 +156,6 @@ export default function DatabaseDetailPage() {
   const user = getSessionUser();
   const [detail, setDetail] = useState<Loadable<DatabaseDetail>>(initial);
   const [backups, setBackups] = useState<Loadable<DatabaseBackup[]>>(initial);
-  const [retry, setRetry] = useState(0);
   const [credential, setCredential] = useState<DatabaseCredentials | null>(null);
   const [credentialVisible, setCredentialVisible] = useState(false);
   const [credentialLoading, setCredentialLoading] = useState(false);
@@ -195,22 +202,17 @@ export default function DatabaseDetailPage() {
     await Promise.all([detailRequest, backupRequest]);
   }, [databaseGrn]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load, retry]);
+  const reloadData = useRequest(load);
 
   useEffect(() => {
     if (!isDemoMode()) return;
-    const refresh = () => setRetry(value => value + 1);
-    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
-    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
-  }, []);
+    window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, reloadData);
+    return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, reloadData);
+  }, [reloadData]);
 
   useEffect(() => {
     const current = detail.value;
-    if (!isDemoMode() || !current) { setDemoMetrics(emptyDemoMetrics); return; }
+    if (!isDemoMode() || !current) return;
     let active = true;
     void Promise.all([import('../../../entities/database'), import('../../../entities/team')]).then(([demo, teamDemo]) => {
       if (!active) return;
@@ -325,13 +327,13 @@ export default function DatabaseDetailPage() {
         {detail.loading && !detail.value ? <LoadingCard height={300} /> : loadFailed && !detail.value ? (
           <>
             <Summary aria-label="Database 요약">
-              <ErrorCard onRetry={() => setRetry(value => value + 1)} />
-              <ErrorCard onRetry={() => setRetry(value => value + 1)} />
-              <ErrorCard onRetry={() => setRetry(value => value + 1)} />
+              <ErrorCard onRetry={reloadData} />
+              <ErrorCard onRetry={reloadData} />
+              <ErrorCard onRetry={reloadData} />
             </Summary>
-            <TallErrorCard onRetry={() => setRetry(value => value + 1)} />
-            <ErrorCard onRetry={() => setRetry(value => value + 1)} />
-            <ErrorCard onRetry={() => setRetry(value => value + 1)} />
+            <TallErrorCard onRetry={reloadData} />
+            <ErrorCard onRetry={reloadData} />
+            <ErrorCard onRetry={reloadData} />
           </>
         ) : detail.error && !detail.value ? (
           <Card>

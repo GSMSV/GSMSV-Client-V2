@@ -1,3 +1,4 @@
+import { keyByOccurrence } from '../../../shared/lib';
 import { useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { Button, NavigationItem } from '../../../shared/ui/controls';
@@ -428,8 +429,8 @@ export function ServerlessTestPage({
         <PanelHeader>
           <PanelTitle><Octicon name="code" size={16} />출력 Log</PanelTitle>
         </PanelHeader>
-        {outputLines.length > 0 ? outputLines.map((line, index) => (
-          <LogLine key={`${index}-${line}`}><LineNumbers>{index + 1}</LineNumbers><span>{line}</span></LogLine>
+        {outputLines.length > 0 ? keyByOccurrence(outputLines).map(({ item: line, key }, index) => (
+          <LogLine key={key}><LineNumbers>{index + 1}</LineNumbers><span>{line}</span></LogLine>
         )) : <EmptyLog aria-label="실행 Log 없음" />}
         <Caption>{result?.timestampLabel ? `${result.timestampLabel} · console.log` : <Placeholder />}</Caption>
       </LogsPanel>

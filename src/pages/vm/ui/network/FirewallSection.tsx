@@ -62,7 +62,7 @@ export function FirewallSection({
   setConfirmTarget,
 }: FirewallSectionProps) {
   return <>
-    {demoMode && firewallEnabled && firewallAllowRuleCount === 0 && <Banner role="status">
+    {demoMode && firewallEnabled && firewallAllowRuleCount === 0 && <Banner aria-live="polite" aria-atomic="true">
       <Octicon name="alert" size={20} />
       <BannerText><strong>모든 수신 접속이 막혀 있습니다</strong><BannerCaption>방화벽이 켜져 있지만 허용 규칙이 없습니다. SSH로도 접속할 수 없습니다.</BannerCaption></BannerText>
       <SectionActions>

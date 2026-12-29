@@ -1,3 +1,4 @@
+import { VisuallyHidden } from '../a11y';
 import { useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import styled from 'styled-components';
 import { getNextEnabledIndex } from '../../lib';
@@ -121,7 +122,7 @@ const SegmentGroup = styled.div`
   background: ${({ theme }) => theme.colors.raised};
 `;
 
-const SegmentButton = styled.button<{ $selected: boolean }>`
+const SegmentButton = styled.label<{ $selected: boolean }>`
   display: inline-flex;
   min-width: 0;
   flex: 1 1 0;
@@ -136,20 +137,20 @@ const SegmentButton = styled.button<{ $selected: boolean }>`
   text-align: center;
   cursor: pointer;
 
-  &:hover:not(:disabled):not([aria-checked='true']) {
+  &:hover:not(:has(input:disabled, input:checked)) {
     background: ${({ theme }) => theme.colors.overlayHover};
   }
 
-  &:active:not(:disabled):not([aria-checked='true']) {
+  &:active:not(:has(input:disabled, input:checked)) {
     background: ${({ theme }) => theme.colors.overlayPressed};
   }
 
-  &:focus-visible {
+  &:has(input:focus-visible) {
     outline: 2px solid ${({ theme }) => theme.colors.primary};
     outline-offset: 1px;
   }
 
-  &:disabled {
+  &:has(input:disabled) {
     cursor: not-allowed;
     opacity: 0.65;
   }
@@ -164,7 +165,7 @@ export function SegmentedControl({
   onChange,
 }: SegmentedControlProps) {
   const id = useId();
-  const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const radioRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [internalValue, setInternalValue] = useState(defaultValue ?? options[0]?.value);
   const selectedValue = value ?? internalValue;
 
@@ -173,34 +174,32 @@ export function SegmentedControl({
     onChange?.(nextValue);
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, index: number) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const move = event.key === 'Home' ? 'first' : event.key === 'End' ? 'last' : event.key === 'ArrowRight' ? 1 : -1;
     const next = getNextEnabledIndex(options.map(option => Boolean(option.disabled || disabled)), index, move);
     if (next < 0) return;
     choose(options[next].value);
-    buttonRefs.current[next]?.focus();
+    radioRefs.current[next]?.focus();
   };
 
   return (
     <div>
       <SegmentGroup role="radiogroup" aria-label={label}>
         {options.map((option, index) => (
-          <SegmentButton
-            key={option.value}
-            ref={(element) => { buttonRefs.current[index] = element; }}
-            id={`segment-${id}-${index}`}
-            type="button"
-            role="radio"
-            aria-checked={selectedValue === option.value}
-            aria-label={option.label}
-            $selected={selectedValue === option.value}
-            disabled={disabled || option.disabled}
-            tabIndex={selectedValue === option.value ? 0 : -1}
-            onClick={() => choose(option.value)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-          >
+          <SegmentButton key={option.value} $selected={selectedValue === option.value}>
+            <VisuallyHidden
+              as="input"
+              type="radio"
+              name={id}
+              value={option.value}
+              ref={element => { radioRefs.current[index] = element; }}
+              checked={selectedValue === option.value}
+              disabled={disabled || option.disabled}
+              onChange={() => choose(option.value)}
+              onKeyDown={event => onKeyDown(event, index)}
+            />
             {option.label}
           </SegmentButton>
         ))}

@@ -1,10 +1,10 @@
+import { useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { getTeam, listMyTeams, type TeamDetail, type TeamSummary } from '../../../entities/team';
+import { getTeam, listMyTeams, type TeamDetail, type TeamSummary, type DemoTeamDetail } from '../../../entities/team';
 import type { DemoVm } from '../../../entities/vm';
 import { getSessionUser } from '../../../entities/session';
 import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
-import type { DemoTeamDetail } from '../../../entities/team';
 import { listTeamInvitations, type TeamInvitation } from '../api/teamInvitations';
 import { Button } from '../../../shared/ui/controls';
 import { Banner, ErrorCard } from '../../../shared/ui/feedback';
@@ -37,22 +37,20 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
   const [demoTeamVms, setDemoTeamVms] = useState<DemoVm[]>([]);
   const [demoVmQuota, setDemoVmQuota] = useState<TeamDetail['quota']>(null);
   const selectedTeamId = teamId ?? teams.value?.[0]?.id ?? null;
-  const [retryKey, setRetryKey] = useState(0);
   const [showQuotaRequest, setShowQuotaRequest] = useState(false);
   // null = 아직 확인 전. 확인 전에는 버튼을 눌러 중복 요청하지 못하게 막는다.
   const [quotaRequestSent, setQuotaRequestSent] = useState<boolean | null>(null);
   const [dismissedDecision, setDismissedDecision] = useState<string | null>(null);
   const demoMode = isDemoMode();
 
-  useEffect(() => {
+  const loadQuotaRequests = useCallback((signal: AbortSignal) => {
     if (!demoMode || !selectedTeamId) { setQuotaRequestSent(false); return; }
     setQuotaRequestSent(null);
-    let cancelled = false;
     void import('../../../entities/team').then(({ listDemoTeamQuotaRequests }) => {
-      if (!cancelled) setQuotaRequestSent(listDemoTeamQuotaRequests(selectedTeamId).length > 0);
+      if (!signal.aborted) setQuotaRequestSent(listDemoTeamQuotaRequests(selectedTeamId).length > 0);
     });
-    return () => { cancelled = true; };
-  }, [demoMode, retryKey, selectedTeamId]);
+  }, [demoMode, selectedTeamId]);
+  const reloadQuotaRequests = useRequest(loadQuotaRequests);
 
   const submitQuotaRequest = async (tier: '소형' | '중형' | '대형', reason: string) => {
     if (!demoMode || !selectedTeamId) return false;
@@ -68,15 +66,14 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     void import('../../../entities/team').then(({ dismissDemoTeamDecisionNotice }) => dismissDemoTeamDecisionNotice(teamIdToDismiss));
   };
 
-  useEffect(() => {
+  const loadTeamVms = useCallback((signal: AbortSignal) => {
     if (!(demoMode && selectedTeamId)) {
       setDemoTeamVms([]);
       setDemoVmQuota(null);
       return;
     }
-    let cancelled = false;
     void import('../../../entities/vm').then(({ getDemoVmQuota, getDemoVmState, listDemoTeamVms }) => {
-      if (cancelled) return;
+      if (signal.aborted) return;
       const state = getDemoVmState();
       const quota = getDemoVmQuota(state, selectedTeamId);
       setDemoTeamVms(listDemoTeamVms(state, selectedTeamId));
@@ -86,8 +83,8 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
         ssd_gb: { used: quota.disk, limit: quota.diskLimit },
       } });
     });
-    return () => { cancelled = true; };
-  }, [demoMode, retryKey, selectedTeamId]);
+  }, [demoMode, selectedTeamId]);
+  const reloadTeamVms = useRequest(loadTeamVms);
 
   const hasPendingVmRequests = demoTeamVms.some(vm => vm.status === 'queued' && vm.requestedAtMs !== undefined);
   useEffect(() => {
@@ -99,57 +96,53 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     return () => window.clearInterval(timer);
   }, [demoMode, hasPendingVmRequests, selectedTeamId]);
 
-  useEffect(() => {
+  const loadTeams = useCallback((signal: AbortSignal) => {
     if (demoMode) {
-      let cancelled = false;
       setTeams(current => ({ ...current, loading: true, error: false }));
       void import('../../../entities/team').then(({ listDemoTeams }) => {
-        if (cancelled) return;
+        if (signal.aborted) return;
         const value = listDemoTeams();
         setTeams({ value, loading: false, error: false });
       });
-      return () => { cancelled = true; };
+      return;
     }
-    const controller = new AbortController();
     setTeams(current => ({ ...current, loading: true, error: false }));
-    void listMyTeams(controller.signal).then(value => {
-      if (controller.signal.aborted) return;
+    void listMyTeams(signal).then(value => {
+      if (signal.aborted) return;
       setTeams({ value, loading: false, error: false });
     }).catch(() => {
-      if (!controller.signal.aborted) setTeams({ value: null, loading: false, error: true });
+      if (!signal.aborted) setTeams({ value: null, loading: false, error: true });
     });
-    return () => controller.abort();
-  }, [demoMode, retryKey]);
+  }, [demoMode]);
+  const reloadTeams = useRequest(loadTeams);
 
-  useEffect(() => {
+  const loadDetail = useCallback((signal: AbortSignal) => {
     if (!selectedTeamId) {
       setDetail({ value: null, loading: false, error: false });
       return;
     }
     if (demoMode) {
-      const controller = new AbortController();
       setDetail(current => ({ ...current, loading: true, error: false }));
       // 목데이터에서도 Figma 25-03/32-05 로딩과 25-04/32-06 오류(?demoError=team)를 볼 수 있게 한다.
-      void Promise.all([import('../../../entities/team'), simulateDemoRequest('team', controller.signal)]).then(([{ getDemoTeam }]) => {
-        if (controller.signal.aborted) return;
+      void Promise.all([import('../../../entities/team'), simulateDemoRequest('team', signal)]).then(([{ getDemoTeam }]) => {
+        if (signal.aborted) return;
         const value = getDemoTeam(selectedTeamId);
         setDetail(value ? { value, loading: false, error: false } : { value: null, loading: false, error: true });
       }, () => {
-        if (!controller.signal.aborted) setDetail({ value: null, loading: false, error: true });
+        if (!signal.aborted) setDetail({ value: null, loading: false, error: true });
       });
-      return () => controller.abort();
+      return;
     }
-    const controller = new AbortController();
     setDetail(current => ({ ...current, loading: true, error: false }));
-    void getTeam(selectedTeamId, controller.signal).then(value => {
-      if (!controller.signal.aborted) setDetail({ value, loading: false, error: false });
+    void getTeam(selectedTeamId, signal).then(value => {
+      if (!signal.aborted) setDetail({ value, loading: false, error: false });
     }).catch(() => {
-      if (!controller.signal.aborted) setDetail({ value: null, loading: false, error: true });
+      if (!signal.aborted) setDetail({ value: null, loading: false, error: true });
     });
-    return () => controller.abort();
-  }, [demoMode, selectedTeamId, retryKey]);
+  }, [demoMode, selectedTeamId]);
+  const reloadDetail = useRequest(loadDetail);
 
-  useEffect(() => {
+  const loadInvitations = useCallback((signal: AbortSignal) => {
     const team = detail.value;
     if (!selectedTeamId || team?.id !== selectedTeamId || team.status !== 'pending' || !team.permissions.invite_member) {
       setPendingInvitations({ value: [], loading: false, error: false });
@@ -157,22 +150,20 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     }
 
     if (demoMode) {
-      let cancelled = false;
       setPendingInvitations(current => ({ ...current, loading: true, error: false }));
       void import('../../../entities/team').then(({ listDemoTeamInvitations }) => {
-        if (!cancelled) setPendingInvitations({ value: listDemoTeamInvitations(selectedTeamId), loading: false, error: false });
+        if (!signal.aborted) setPendingInvitations({ value: listDemoTeamInvitations(selectedTeamId), loading: false, error: false });
       });
-      return () => { cancelled = true; };
+      return;
     }
-    const controller = new AbortController();
     setPendingInvitations(current => ({ ...current, loading: true, error: false }));
-    void listTeamInvitations(selectedTeamId, controller.signal).then(value => {
-      if (!controller.signal.aborted) setPendingInvitations({ value, loading: false, error: false });
+    void listTeamInvitations(selectedTeamId, signal).then(value => {
+      if (!signal.aborted) setPendingInvitations({ value, loading: false, error: false });
     }).catch(() => {
-      if (!controller.signal.aborted) setPendingInvitations({ value: null, loading: false, error: true });
+      if (!signal.aborted) setPendingInvitations({ value: null, loading: false, error: true });
     });
-    return () => controller.abort();
-  }, [demoMode, detail.value, retryKey, selectedTeamId]);
+  }, [demoMode, detail.value, selectedTeamId]);
+  const reloadInvitations = useRequest(loadInvitations);
 
   const selectedSummary = useMemo(
     () => teams.value?.find(team => team.id === selectedTeamId),
@@ -198,7 +189,13 @@ export default function TeamsHomePage({ teamId }: TeamsHomePageProps) {
     })),
   ], [currentTeam, navigate, selectedTeamId, teams.value]);
 
-  const retry = useCallback(() => setRetryKey(value => value + 1), []);
+  const retry = () => {
+    reloadTeams();
+    reloadDetail();
+    reloadQuotaRequests();
+    reloadTeamVms();
+    reloadInvitations();
+  };
 
   const empty = !teamId && !teams.loading && !teams.error && teams.value?.length === 0;
   const loading = teams.loading || (!selectedTeamId && !empty && !teams.error) || detail.loading;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
   canManageDemoApp,
@@ -35,8 +35,12 @@ import {
 } from "./styles";
 
 export function DemoAppSettingsPage() {
-  const navigate = useNavigate();
   const { appId = "demo-portfolio-web" } = useParams<{ appId: string }>();
+  return <AppSettings key={appId} appId={appId} />;
+}
+
+function AppSettings({ appId }: { appId: string }) {
+  const navigate = useNavigate();
   const app = getDemoApp(appId);
   const user = getSessionUser();
   const [draft, setDraft] = useState(() => app ? structuredClone(app) : undefined);
@@ -49,13 +53,6 @@ export function DemoAppSettingsPage() {
   const [editingEnvironmentSnapshot, setEditingEnvironmentSnapshot] = useState<DemoEnvironment>();
   const [branchDraft, setBranchDraft] = useState("");
   const request = useDemoAppRequest("apps-app-settings", appId);
-  useEffect(() => {
-    const current = getDemoApp(appId);
-    setDraft(current ? structuredClone(current) : undefined);
-    setEditingEnvironment(undefined);
-    setEditingEnvironmentSnapshot(undefined);
-    setNotice("");
-  }, [appId]);
   const teamPath = app?.owner?.type === "team" ? `/teams/${encodeURIComponent(app.owner.id)}` : "";
   const listPath = `${teamPath}/apps`;
   const scopeOptions = demoAppScopeOptions(app?.owner, navigate);
@@ -213,7 +210,7 @@ export function DemoAppSettingsPage() {
           addEnvironment={addEnvironment}
         />}
         {deleteName !== undefined && <DeleteAppDialog app={app} deleteName={deleteName} setDeleteName={setDeleteName} deleteApp={deleteApp} />}
-        {notice && <Notice role="status">{notice}</Notice>}
+        {notice && <Notice as="output">{notice}</Notice>}
       </Page>
     </StudentShell>
   );

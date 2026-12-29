@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useRequest, createId } from '../../../shared/lib';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import styled from 'styled-components';
 import {
@@ -19,7 +20,6 @@ import { Banner, ErrorCard, LoadingCard, ModalSurface } from '../../../shared/ui
 import { Octicon } from '../../../shared/ui/icons';
 import { StudentShell, useScopeTeams } from '../../../widgets/student-shell';
 import { font } from '../../../shared/theme';
-import { createId } from '../../../shared/lib';
 import { Caption, Description as DialogCopy, DialogTitle, Lead, PageTitle, SectionTitle, TitleGroup } from '../../../shared/ui/typography';
 
 const Page = styled.div`
@@ -91,7 +91,7 @@ const Label = styled.label`
   ${font('label')}
 `;
 
-const EngineChoices = styled.div`
+const EngineChoices = styled.fieldset`
   display: flex;
   width: 100%;
   height: ${({ theme }) => theme.size.control}px;
@@ -103,6 +103,7 @@ const EngineChoices = styled.div`
 
 const EngineButton = styled.button<{ $selected: boolean }>`
   display: inline-flex;
+  min-height: ${({ theme }) => theme.size.control - 8}px;
   min-width: 0;
   flex: 1 1 0;
   align-items: center;
@@ -224,7 +225,6 @@ export default function DatabaseCreatePage() {
   const [databases, setDatabases] = useState<Loadable<DatabaseSummary[]>>(initialLoadable);
   const [team, setTeam] = useState<Loadable<TeamDetail>>(initialLoadable);
   const teams = useScopeTeams();
-  const [retryKey, setRetryKey] = useState(0);
   const [name, setName] = useState('');
   const [engine, setEngine] = useState<DatabaseEngine>('mysql');
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -233,20 +233,18 @@ export default function DatabaseCreatePage() {
   const [nameError, setNameError] = useState('');
   const requestKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const loadPrerequisites = useCallback((signal: AbortSignal) => {
     if (invalidOwner) {
       setQuota({ value: null, loading: false, error: false });
       setDatabases({ value: null, loading: false, error: false });
       setTeam({ value: null, loading: false, error: false });
-      return () => controller.abort();
+      return;
     }
     if (isDemoMode()) {
-      let cancelled = false;
       setDatabases(current => ({ ...current, loading: true, error: false }));
       setQuota(current => ({ ...current, loading: true, error: false }));
-      void simulateDemoRequest('database-new').then(() => Promise.all([import('../../../entities/database'), import('../../../entities/team')])).then(([demo, teams]) => {
-        if (cancelled) return;
+      void simulateDemoRequest('database-new', signal).then(() => Promise.all([import('../../../entities/database'), import('../../../entities/team')])).then(([demo, teams]) => {
+        if (signal.aborted) return;
         setDatabases({ value: demo.listDemoDatabases(teamId ?? 'me'), loading: false, error: false });
         if (teamId) {
           const value = teams.getDemoTeam(teamId);
@@ -257,38 +255,38 @@ export default function DatabaseCreatePage() {
           setQuota({ value: demo.getDemoDatabaseQuota(), loading: false, error: false });
         }
       }).catch(() => {
-        if (cancelled) return;
+        if (signal.aborted) return;
         setDatabases({ value: null, loading: false, error: true });
         setTeam({ value: null, loading: false, error: true });
         setQuota({ value: null, loading: false, error: true });
       });
-      return () => { cancelled = true; };
+      return;
     }
     setDatabases(current => ({ ...current, loading: true, error: false }));
     if (teamId) {
       setQuota({ value: null, loading: false, error: false });
       setTeam(current => ({ ...current, loading: true, error: false }));
-      void getTeam(teamId, controller.signal).then(value => {
-        if (!controller.signal.aborted) setTeam({ value, loading: false, error: false });
+      void getTeam(teamId, signal).then(value => {
+        if (!signal.aborted) setTeam({ value, loading: false, error: false });
       }).catch(() => {
-        if (!controller.signal.aborted) setTeam({ value: null, loading: false, error: true });
+        if (!signal.aborted) setTeam({ value: null, loading: false, error: true });
       });
     } else {
       setTeam({ value: null, loading: false, error: false });
       setQuota(current => ({ ...current, loading: true, error: false }));
-      void getMyDatabaseQuota(controller.signal).then(value => {
-        if (!controller.signal.aborted) setQuota({ value, loading: false, error: false });
+      void getMyDatabaseQuota(signal).then(value => {
+        if (!signal.aborted) setQuota({ value, loading: false, error: false });
       }).catch(() => {
-        if (!controller.signal.aborted) setQuota({ value: null, loading: false, error: true });
+        if (!signal.aborted) setQuota({ value: null, loading: false, error: true });
       });
     }
-    void listDatabases({ owner: teamId ?? 'me', signal: controller.signal }).then(value => {
-      if (!controller.signal.aborted) setDatabases({ value, loading: false, error: false });
+    void listDatabases({ owner: teamId ?? 'me', signal }).then(value => {
+      if (!signal.aborted) setDatabases({ value, loading: false, error: false });
     }).catch(() => {
-      if (!controller.signal.aborted) setDatabases({ value: null, loading: false, error: true });
+      if (!signal.aborted) setDatabases({ value: null, loading: false, error: true });
     });
-    return () => controller.abort();
-  }, [invalidOwner, retryKey, teamId]);
+  }, [invalidOwner, teamId]);
+  const reloadPrerequisites = useRequest(loadPrerequisites);
 
   const count = quota.value?.db.count;
   const storage = quota.value?.db.shared_storage_gb;
@@ -457,8 +455,8 @@ export default function DatabaseCreatePage() {
         )}
 
         {invalidOwner && <Notice role="alert">유효하지 않은 Database 소유 범위입니다. Database 목록으로 돌아가 주세요.</Notice>}
-        {teamId && team.error && <ErrorCard onRetry={() => setRetryKey(value => value + 1)} />}
-        {teamId && team.value && team.value.status !== 'approved' && <Notice role="status">팀이 승인된 뒤 Database를 발급할 수 있습니다.</Notice>}
+        {teamId && team.error && <ErrorCard onRetry={reloadPrerequisites} />}
+        {teamId && team.value && team.value.status !== 'approved' && <Notice as="output">팀이 승인된 뒤 Database를 발급할 수 있습니다.</Notice>}
 
         {!teamId && <Summary aria-label="Database 사용량">
           {quota.loading ? <><LoadingCard height={152} /><LoadingCard height={152} /></> : (
@@ -468,26 +466,26 @@ export default function DatabaseCreatePage() {
                 icon={<Octicon name="database" size={16} />}
                 value={count ? `${formatNumber(count.used)} / ${formatNumber(count.limit)}` : <Quiet>— / —</Quiet>}
                 meter={count && count.limit > 0 ? { value: Math.min(100, count.used / count.limit * 100), tone: count.used >= count.limit ? 'danger' : 'primary', label: 'Database 개수 사용량' } : undefined}
-                caption={quota.error ? <>사용량을 불러오지 못했습니다<Retry type="button" onClick={() => setRetryKey(value => value + 1)}>다시 시도</Retry></> : count ? `발급하면 ${formatNumber(count.used + 1)} / ${formatNumber(count.limit)}가 됩니다` : '개인 Database 발급 한도'}
+                caption={quota.error ? <>사용량을 불러오지 못했습니다<Retry type="button" onClick={reloadPrerequisites}>다시 시도</Retry></> : count ? `발급하면 ${formatNumber(count.used + 1)} / ${formatNumber(count.limit)}가 됩니다` : '개인 Database 발급 한도'}
               />
               <FlexibleUsageCard
                 label="사용 용량"
                 icon={<Octicon name="graph" size={16} />}
                 value={storage ? `${formatNumber(storage.used)} / ${formatNumber(storage.limit)} GB` : <Quiet>— / — GB</Quiet>}
                 meter={storage && storage.limit > 0 ? { value: Math.min(100, storage.used / storage.limit * 100), tone: storage.used > storage.limit ? 'danger' : 'primary', label: 'Database 용량 사용량' } : undefined}
-                caption={quota.error ? <>사용량을 불러오지 못했습니다<Retry type="button" onClick={() => setRetryKey(value => value + 1)}>다시 시도</Retry></> : '새 Database는 0 GB에서 시작합니다'}
+                caption={quota.error ? <>사용량을 불러오지 못했습니다<Retry type="button" onClick={reloadPrerequisites}>다시 시도</Retry></> : '새 Database는 0 GB에서 시작합니다'}
               />
             </>
           )}
         </Summary>}
 
-        {databases.error && <ErrorCard onRetry={() => setRetryKey(value => value + 1)} />}
+        {databases.error && <ErrorCard onRetry={reloadPrerequisites} />}
 
         <FormCard>
           <SectionTitle>Database 정보</SectionTitle>
           <FormSection>
             <Label>엔진</Label>
-            <EngineChoices role="group" aria-label="Database 엔진">
+            <EngineChoices aria-label="Database 엔진">
               <EngineButton type="button" $selected={engine === 'mysql'} aria-pressed={engine === 'mysql'} onClick={() => setEngine('mysql')}>MySQL</EngineButton>
               <EngineButton
                 type="button"
@@ -524,7 +522,7 @@ export default function DatabaseCreatePage() {
           {dialog === 'postgres' ? (
             <FormSection>
               <Label as="span">엔진</Label>
-              <EngineChoices role="group" aria-label="Database 엔진">
+              <EngineChoices aria-label="Database 엔진">
                 <EngineButton type="button" $selected aria-pressed="true" onClick={() => { setEngine('mysql'); setDialog(null); }}>MySQL</EngineButton>
                 <EngineButton type="button" $selected={false} disabled aria-disabled="true">PostgreSQL · 준비 중</EngineButton>
               </EngineChoices>

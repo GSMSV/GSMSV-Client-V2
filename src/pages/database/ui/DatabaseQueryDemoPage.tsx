@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRequest, keyByOccurrence } from '../../../shared/lib';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DemoOnlyGate,
   Breadcrumb,
@@ -200,8 +201,11 @@ function DatabaseQuery({ databaseId }: { databaseId: string }) {
   const [database, setDatabase] = useState<{ name: string; engine: 'mysql' | 'postgresql'; isolation: 'shared' | 'dedicated'; status: string; write_locked: boolean; owner?: { type: 'user' | 'team'; id: string; name: string } } | null>(null);
   const [databaseResolved, setDatabaseResolved] = useState(false);
   const [loadError, setLoadError] = useState(false);
-  const [retryKey, setRetryKey] = useState(0);
-  useEffect(() => {
+  useEffect(() => () => {
+    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+  }, []);
+
+  const loadDatabase = useCallback((signal: AbortSignal) => {
     setDatabaseResolved(false);
     setDatabase(null);
     setLoadError(false);
@@ -211,9 +215,8 @@ function DatabaseQuery({ databaseId }: { databaseId: string }) {
       setDatabaseResolved(true);
       return;
     }
-    let cancelled = false;
-    void simulateDemoRequest('database-query').then(() => import('../../../entities/database')).then(demo => {
-      if (cancelled) return;
+    void simulateDemoRequest('database-query', signal).then(() => import('../../../entities/database')).then(demo => {
+      if (signal.aborted) return;
       const value = demo.getDemoDatabase(databaseId);
       const ownerId = value?.owner.id;
       setDatabaseRows(demo.getDemoDatabaseState().databases.filter(item => item.owner.id === ownerId).map(item => ({
@@ -229,19 +232,13 @@ function DatabaseQuery({ databaseId }: { databaseId: string }) {
       setDatabase(databaseValue);
       setDatabaseResolved(true);
     }).catch(() => {
-      if (cancelled) return;
+      if (signal.aborted) return;
       setDatabase(null);
       setDatabaseResolved(true);
       setLoadError(true);
     });
-    return () => {
-      cancelled = true;
-      if (timeoutRef.current !== null) {
-        window.clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-      }
-    };
-  }, [databaseId, retryKey]);
+  }, [databaseId]);
+  const reloadDatabase = useRequest(loadDatabase);
   useEffect(() => () => {
     if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
   }, []);
@@ -381,7 +378,7 @@ function DatabaseQuery({ databaseId }: { databaseId: string }) {
     {outcome === 'timeout' && <Banner title="쿼리가 45초를 넘어 멈췄습니다" description="조건을 좁히거나 LIMIT을 넣어 다시 실행해 주세요." tone="danger" icon={<Octicon name="alert" size={20} />} />}
     {outcome === 'row-cap' && <Banner title="결과를 1,000행까지만 보여 줍니다" description="전체 결과가 더 많습니다. LIMIT으로 범위를 줄이거나 백업을 내려받아 확인하세요." tone="neutral" icon={<Octicon name="info" size={20} />} />}
     {outcome === 'byte-cap' && <Banner title="결과는 1,000행 또는 1 MB까지 보입니다" description="전체 결과가 더 많습니다. LIMIT으로 범위를 줄이거나 백업을 내려받아 확인하세요." tone="neutral" icon={<Octicon name="info" size={20} />} />}
-    {!databaseResolved ? <><LoadingCard height={178} /><LoadingCard height={178} /></> : loadError ? <><ErrorCard onRetry={() => setRetryKey(value => value + 1)} /><ErrorCard onRetry={() => setRetryKey(value => value + 1)} /></> : <>
+    {!databaseResolved ? <><LoadingCard height={178} /><LoadingCard height={178} /></> : loadError ? <><ErrorCard onRetry={reloadDatabase} /><ErrorCard onRetry={reloadDatabase} /></> : <>
     <Card>
       <EditorHeader><Octicon name="code" size={16} /><SectionTitle>쿼리</SectionTitle></EditorHeader>
       <EditorFrame>
@@ -394,7 +391,7 @@ function DatabaseQuery({ databaseId }: { databaseId: string }) {
     </Card>
     <Card>
       <CardHeader><ResultHeading>결과 · {database ? resultCount : 0}행{ran || isDemoFixtureMode() ? ' · 0.04초' : ''}</ResultHeading></CardHeader>
-      <TableWrap><ResultsTable>{resultColumns.join(',') === userColumns.join(',') && <colgroup>{userColumnWidths.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>}<thead><tr>{resultColumns.map(column => <th key={column}>{column}</th>)}</tr></thead><tbody>{(database ? rows : []).map((row, index) => <tr key={`${String(row.id ?? index)}-${index}`}>{resultColumns.map(column => <td key={column}>{row[column] ?? ''}</td>)}</tr>)}</tbody></ResultsTable></TableWrap>
+      <TableWrap><ResultsTable>{resultColumns.join(',') === userColumns.join(',') && <colgroup>{userColumnWidths.map((width, index) => <col key={resultColumns[index]} style={{ width }} />)}</colgroup>}<thead><tr>{resultColumns.map(column => <th key={column}>{column}</th>)}</tr></thead><tbody>{keyByOccurrence(database ? rows : []).map(({ item: row, key }) => <tr key={key}>{resultColumns.map(column => <td key={column}>{row[column] ?? ''}</td>)}</tr>)}</tbody></ResultsTable></TableWrap>
     </Card>
     </>}
     <FooterNote><FooterTitle>SQL과 결과는 저장하지 않습니다</FooterTitle><span>누가 언제 실행했는지와 성공 여부만 기록합니다. 쓰기 금지·정지 상태도 콘솔에 그대로 적용됩니다.</span></FooterNote>

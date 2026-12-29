@@ -434,7 +434,7 @@ function ServiceDetail({ appId, serviceId }: { appId: string; serviceId: string 
         confirmLabel="다른 이름 쓰기" onConfirm={() => { setDialog(undefined); document.getElementById("demo-service-domain")?.focus(); }}>
         {`· ${(domainDraft ?? service.subdomain).trim()}은 이미 다른 앱이 쓰고 있습니다.\n· GSMSV가 쓰려고 남겨 둔 이름도 쓸 수 없습니다.`}
       </DemoAppDialog>}
-      {notice && <Alert role="status">{notice}</Alert>}
+      {notice && <Alert aria-live="polite" aria-atomic="true">{notice}</Alert>}
     </Page>,
   );
 }

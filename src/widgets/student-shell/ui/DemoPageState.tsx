@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useRequest, keyByOccurrence } from '../../../shared/lib';
+import { useCallback, useState } from 'react';
 import styled from 'styled-components';
 import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
 import { ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
@@ -10,25 +11,22 @@ export type DemoPageStatus = 'loading' | 'error' | 'ready';
  * `?demoError=<scope>`이면 첫 조회만 실패시켜 Figma의 로딩·오류 프레임을 볼 수 있게 한다.
  * 목데이터 모드가 아니면 곧바로 ready다.
  */
-export function useDemoPageLoad(scope: string) {
-  const [status, setStatus] = useState<DemoPageStatus>(() => isDemoMode() ? 'loading' : 'ready');
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!isDemoMode()) return;
-    const controller = new AbortController();
-    simulateDemoRequest(scope, controller.signal).then(
-      () => { if (!controller.signal.aborted) setStatus('ready'); },
-      () => { if (!controller.signal.aborted) setStatus('error'); },
+export function useDemoPageLoad(scope: string, resource?: string) {
+  const key = JSON.stringify([scope, resource]);
+  const [result, setResult] = useState<{ key: string; status: DemoPageStatus }>();
+  const load = useCallback((signal: AbortSignal) => {
+    void simulateDemoRequest(scope, signal).then(
+      () => { if (!signal.aborted) setResult({ key, status: 'ready' }); },
+      () => { if (!signal.aborted) setResult({ key, status: 'error' }); },
     );
-    return () => controller.abort();
-  }, [scope, attempt]);
-
+  }, [key, scope]);
+  const demo = isDemoMode();
+  const reload = useRequest(load, demo);
   const retry = useCallback(() => {
-    setStatus('loading');
-    setAttempt(value => value + 1);
-  }, []);
-
+    setResult(undefined);
+    reload();
+  }, [reload]);
+  const status: DemoPageStatus = !demo ? 'ready' : result?.key === key ? result.status : 'loading';
   return { status, retry };
 }
 
@@ -71,14 +69,14 @@ export function DemoPagePlaceholder({ status, onRetry, rows, label }: {
 }) {
   return (
     <Stack aria-busy={status === 'loading'} aria-label={status === 'loading' ? (label ?? '불러오는 중') : undefined}>
-      {rows.map((row, index) => {
-        if (typeof row === 'object' && !Array.isArray(row)) return <RowTitle key={index}>{row.title}</RowTitle>;
+      {keyByOccurrence(rows).map(({ item: row, key: rowKey }) => {
+        if (typeof row === 'object' && !Array.isArray(row)) return <RowTitle key={rowKey}>{row.title}</RowTitle>;
         const heights = Array.isArray(row) ? row : [row];
         return (
-          <Row key={index} $columns={heights.length}>
-            {heights.map((height, cell) => status === 'loading'
-              ? <LoadingCard key={cell} height={height} />
-              : <SizedError key={cell} $height={height} size={height <= 110 ? 'compact' : 'default'} onRetry={onRetry} />)}
+          <Row key={rowKey} $columns={heights.length}>
+            {keyByOccurrence<number>(heights).map(({ item: height, key }) => status === 'loading'
+              ? <LoadingCard key={key} height={height} />
+              : <SizedError key={key} $height={height} size={height <= 110 ? 'compact' : 'default'} onRetry={onRetry} />)}
           </Row>
         );
       })}

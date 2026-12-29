@@ -1,11 +1,11 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { useAppSourceDraft, type AppSourceType } from '../../../features/app/create-app';
 import { getTeam, listMyTeams, type TeamDetail, type TeamRole, type TeamSummary } from '../../../entities/team';
 import { getSessionUser } from '../../../entities/session';
-import { Button } from '../../../shared/ui/controls';
-import { Combobox, SelectField, StepIndicator, TextField } from '../../../shared/ui/controls';
+import { Button, Combobox, SelectField, StepIndicator, TextField } from '../../../shared/ui/controls';
 import { ModalSurface } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { StudentShell } from '../../../widgets/student-shell';
@@ -63,7 +63,7 @@ const StepLine = styled.span`
   background: ${({ theme }) => theme.colors.border};
 `;
 
-const Segmented = styled.div`
+const Segmented = styled.fieldset`
   display: flex;
   width: 100%;
   height: 42px;
@@ -75,6 +75,7 @@ const Segmented = styled.div`
 
 const Segment = styled.button<{ $selected: boolean }>`
   display: inline-flex;
+  min-height: ${({ theme }) => theme.size.control - 8}px;
   min-width: 0;
   flex: 1 1 0;
   align-items: center;
@@ -202,11 +203,6 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
   const location = useLocation();
   const { draft, update, hasUnsavedInput } = useAppSourceDraft();
   const [demoLoadError, setDemoLoadError] = useState(false);
-  const [demoLoadAttempt, setDemoLoadAttempt] = useState(0);
-  const retryDemoLoad = () => {
-    setDemoLoadError(false);
-    setDemoLoadAttempt(value => value + 1);
-  };
   const [dialog, setDialog] = useState<DialogKind>(null);
   const dialogId = useId();
   const [demoModules, setDemoModules] = useState<DemoCreateModules | null>(null);
@@ -226,27 +222,24 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
   const [saveError, setSaveError] = useState('');
   const demoReady = Boolean(demoModules && demoDraft);
 
-  useEffect(() => {
-    if (!demoMode) { setDemoModules(null); setDemoDraft(null); return; }
-    let active = true;
-    const controller = new AbortController();
-    void simulateDemoRequest('apps-create', controller.signal).then(() => Promise.all([
+  const loadDemo = useCallback((signal: AbortSignal) => {
+    void simulateDemoRequest('apps-create', signal).then(() => Promise.all([
       import('../../../entities/profile'),
       import('../../../entities/team'),
       import('../../../entities/app'),
       import('../../../features/app/create-app'),
     ])).then(([profile, team, app, draftModule]) => {
-      if (!active) return;
+      if (signal.aborted) return;
       const modules = { profile, team, app, draft: draftModule };
       setDemoModules(modules);
       setDemoDraft(draftModule.readDemoAppDraft(teamId) ?? draftModule.getDefaultDemoAppSourceDraft());
       setTeams(team.listDemoTeams());
       setCurrentTeam(teamId ? team.getDemoTeam(teamId) ?? null : null);
     }).catch(() => {
-      if (active) setDemoLoadError(true);
+      if (!signal.aborted) setDemoLoadError(true);
     });
-    return () => { active = false; controller.abort(); };
-  }, [demoMode, demoLoadAttempt, teamId]);
+  }, [teamId]);
+  const reloadDemo = useRequest(loadDemo, demoMode);
 
   useEffect(() => {
     if (demoMode) return;
@@ -257,19 +250,21 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
     return () => controller.abort();
   }, [demoMode]);
 
-  useEffect(() => {
-    if (demoMode) return;
+  const loadTeam = useCallback((signal: AbortSignal) => {
     if (!teamId) {
       setCurrentTeam(null);
       return;
     }
-    const controller = new AbortController();
     setCurrentTeam(null);
-    void getTeam(teamId, controller.signal)
-      .then(value => { if (!controller.signal.aborted) setCurrentTeam(value); })
-      .catch(() => { if (!controller.signal.aborted) setCurrentTeam(null); });
-    return () => controller.abort();
-  }, [demoMode, teamId]);
+    void getTeam(teamId, signal)
+      .then(value => { if (!signal.aborted) setCurrentTeam(value); })
+      .catch(() => { if (!signal.aborted) setCurrentTeam(null); });
+  }, [teamId]);
+  useRequest(loadTeam, !demoMode);
+  const retryDemoLoad = () => {
+    setDemoLoadError(false);
+    reloadDemo();
+  };
   const sourceTypeLabels: Record<AppSourceType, string> = {
     github: 'GitHub 저장소',
     container: '컨테이너 이미지',
@@ -352,7 +347,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
         ) : <>
           <Card>
             <SectionTitle>소스</SectionTitle>
-            <Segmented role="group" aria-label="코드 소스 선택">
+            <Segmented aria-label="코드 소스 선택">
               {(Object.keys(sourceTypeLabels) as AppSourceType[]).map(type => (
                 <Segment key={type} type="button" $selected={form.sourceType === type} aria-pressed={form.sourceType === type} disabled={demoMode && !demoReady} onClick={() => {
                   if (type !== 'github') {
@@ -388,7 +383,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
                   설치 저장소 바꾸기
                 </Button>
               </AccountRow>
-              {!demoMode && <SourceUnavailable role="status">
+              {!demoMode && <SourceUnavailable aria-live="polite" aria-atomic="true">
                 <Octicon name="info" size={18} />
                 GitHub 연결 API가 없어 저장소는 연결되지 않습니다. 다음 단계에서 앱 이름만 저장하는 앱을 만들 수 있고, 소스 설정은 전송하지 않습니다.
               </SourceUnavailable>}
@@ -449,7 +444,7 @@ export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
                 setArchiveError('');
                 setField('repository', file.name);
               }} />
-            </> : <SourceUnavailable role="status">
+            </> : <SourceUnavailable aria-live="polite" aria-atomic="true">
               <Octicon name="info" size={18} />
               이 소스 방식은 현재 앱 API 계약에 정의되어 있지 않습니다.
             </SourceUnavailable>}

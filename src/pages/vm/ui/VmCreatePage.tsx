@@ -482,7 +482,7 @@ export function VmCreatePage({ owner, step }: { owner: VmOwner; step: VmCreateSt
       </>}
 
       {error && <Banner role="alert"><Octicon name="alert" size={20} /><BannerCopy>{error}</BannerCopy></Banner>}
-      {notice && <Hint role="status">{notice}</Hint>}
+      {notice && <Hint as="output">{notice}</Hint>}
     </DemoPage>
     {reauthenticate && <ModalSurface labelledBy="vm-create-reauth-title" onDismiss={() => void navigate('/')}>
       <RequestDialog>

@@ -1,43 +1,37 @@
-import { loadRoleSelection } from '../pages/auth';
-import { loadVmRoutes } from '../pages/vm';
-import { loadAppRoutes } from '../pages/apps';
-import { loadServerlessRoutes } from '../pages/serverless';
 import { Suspense, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet, useParams, type RouteObject } from 'react-router';
-import { loginCallbackLoader } from '../pages/auth';
-import NotFoundPage, { RouteErrorBoundary } from '../pages/not-found';
 import { getSessionUser } from '../entities/session';
 import { applyDemoMode, isDemoMode } from '../shared/demo';
-import { ensureWorkspaceSession } from './session/ensureWorkspaceSession';
-import { GlobalStateDialogs } from '../widgets/student-shell';
 import { useRouteFocus } from '../shared/lib';
-
-import { DesignSystemPage } from '../pages/design-system';
-import { PersonalResourcesPage } from '../pages/home';
-import { LoginPage } from '../pages/auth';
-import { DatabaseListPage } from '../pages/database';
-import { DatabaseCreatePage } from '../pages/database';
-import { DatabaseDetailPage } from '../pages/database';
-import { DatabaseBackupsPage } from '../pages/database';
-import { DatabaseSettingsPage } from '../pages/database';
-import { AppsListPage } from '../pages/apps';
-import { TeamAppsListPage } from '../pages/apps';
-import { AppCreateSourcePage } from '../pages/apps';
-import { AppCreateServicePage } from '../pages/apps';
-import { AppSettingsPage } from '../pages/apps';
-import { AppOverviewPage } from '../pages/apps';
-import { TeamsHomePage } from '../pages/teams';
-import { TeamCreatePage } from '../pages/teams';
-import { TeamSettingsPage } from '../pages/teams';
-import { TeamInvitationAcceptPage } from '../pages/teams';
-import { VMNetworkPage } from '../pages/vm';
-import { AccountSettingsPage } from '../pages/settings';
-import { NotificationSettingsPage } from '../pages/settings';
-import { PublicStatusPage } from '../pages/status';
-import { PublicDocsPage } from '../pages/docs';
-import { AuthenticatedDocsPage } from '../pages/docs';
+import { GlobalStateDialogs } from '../widgets/student-shell';
+import { ensureWorkspaceSession } from './session/ensureWorkspaceSession';
 import { AdminInfrastructurePage } from '../pages/admin';
-import { ServerlessListPage } from '../pages/serverless';
+import {
+  loadAppRoutes,
+  AppsListPage,
+  TeamAppsListPage,
+  AppCreateSourcePage,
+  AppCreateServicePage,
+  AppSettingsPage,
+  AppOverviewPage,
+} from '../pages/apps';
+import { loadRoleSelection, loginCallbackLoader, LoginPage } from '../pages/auth';
+import {
+  DatabaseListPage,
+  DatabaseCreatePage,
+  DatabaseDetailPage,
+  DatabaseBackupsPage,
+  DatabaseSettingsPage,
+} from '../pages/database';
+import { DesignSystemPage } from '../pages/design-system';
+import { PublicDocsPage, AuthenticatedDocsPage } from '../pages/docs';
+import { PersonalResourcesPage } from '../pages/home';
+import NotFoundPage, { RouteErrorBoundary } from '../pages/not-found';
+import { loadServerlessRoutes, ServerlessListPage } from '../pages/serverless';
+import { AccountSettingsPage, NotificationSettingsPage } from '../pages/settings';
+import { PublicStatusPage } from '../pages/status';
+import { TeamsHomePage, TeamCreatePage, TeamSettingsPage, TeamInvitationAcceptPage } from '../pages/teams';
+import { loadVmRoutes, VMNetworkPage } from '../pages/vm';
 
 /** 화면 코드를 받는 동안은 비워 둔다(각 화면이 자체 로딩 상태를 그린다). */
 function page(Page: ComponentType) {

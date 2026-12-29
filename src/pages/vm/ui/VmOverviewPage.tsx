@@ -1,8 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
-import { canExtendDemoTeamVm, canManageDemoVm, canRecoverDemoVm, cancelDemoVmCreateRequest, demoTeamReferenceTime, formatDemoVmDate, getDemoVmDaysRemaining, getDemoVmExpiryTime, getDemoVmGraceEnd, getDemoVmState, isDemoVmExpired, isDemoVmInitializing, requestDemoVmPower, saveDemoVmState, startDemoVm, useDemoVmResourceState } from '../../../entities/vm';
-import { getDemoNetworkState, restoreDefaultPortForwards } from '../../../entities/vm';
+import {
+  canExtendDemoTeamVm,
+  canManageDemoVm,
+  canRecoverDemoVm,
+  cancelDemoVmCreateRequest,
+  demoTeamReferenceTime,
+  formatDemoVmDate,
+  getDemoVmDaysRemaining,
+  getDemoVmExpiryTime,
+  getDemoVmGraceEnd,
+  getDemoVmState,
+  isDemoVmExpired,
+  isDemoVmInitializing,
+  requestDemoVmPower,
+  saveDemoVmState,
+  startDemoVm,
+  useDemoVmResourceState,
+  getDemoNetworkState,
+  restoreDefaultPortForwards,
+} from '../../../entities/vm';
 import { DemoVmExtensionDialog, useDemoVmExtension } from '../../../features/vm-extension';
 import { getDemoTeam } from '../../../entities/team';
 import { isDemoFixtureMode, isDemoMode } from '../../../shared/demo';
@@ -413,8 +431,8 @@ export function VmOverviewPage() {
       </Surface>
       </>}
       {vm.owner === 'team' && <Surface><SurfaceTitle>팀 정보</SurfaceTitle><KVPairs><InlineFact icon="people" label="소유" value={`팀 ${vm.teamName} · 만든 사람 ${vm.creator}`} /><InlineFact icon="person" label="내 역할" value="일반 팀원 · 팀장이 DevOps 역할을 주면 전원과 설정을 관리할 수 있습니다" /></KVPairs></Surface>}
-      {notice && <Hint role="status">{notice}</Hint>}
-      {powerOperation === 'normal' && !powerDialog && <Banner role="status"><Octicon name="clock" size={20} /><BannerCopy><strong>종료 요청 후 응답을 기다리고 있습니다</strong><span>아직 VM이 정지되지 않았습니다. 운영체제가 응답하지 않으면 강제로 정지할 수 있습니다.</span></BannerCopy><Button variant="secondary" onClick={() => setPowerDialog('force-confirm')}>강제 정지 확인</Button></Banner>}
+      {notice && <Hint as="output">{notice}</Hint>}
+      {powerOperation === 'normal' && !powerDialog && <Banner aria-live="polite" aria-atomic="true"><Octicon name="clock" size={20} /><BannerCopy><strong>종료 요청 후 응답을 기다리고 있습니다</strong><span>아직 VM이 정지되지 않았습니다. 운영체제가 응답하지 않으면 강제로 정지할 수 있습니다.</span></BannerCopy><Button variant="secondary" onClick={() => setPowerDialog('force-confirm')}>강제 정지 확인</Button></Banner>}
       </>}
     </DemoPage>
     {retryAt > 0 && <ModalSurface labelledBy="vm-power-retry-title" onDismiss={() => setRetryAt(0)}>

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { useCallback, useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
 import { AppResourceCard, listPersonalApps, type AppListItem } from '../../../entities/app';
@@ -154,7 +155,6 @@ export default function AppsListPage() {
   const [apps, setApps] = useState<LoadableApps>({ value: null, loading: true, error: false });
   const [quota, setQuota] = useState<LoadableQuota>(initialQuota);
   const [teams, setTeams] = useState<LoadableTeams>(initialTeams);
-  const [retryKey, setRetryKey] = useState(0);
   const [quotaOpen, setQuotaOpen] = useState(false);
   const quotaTitleId = useId();
 
@@ -210,16 +210,13 @@ export default function AppsListPage() {
     }
   }, [demoMode]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    // 목데이터 모드: 로딩 화면을 보여 주고 `?demoError=apps`면 첫 요청을 실패시킨다.
-    const demoRequest = demoMode ? simulateDemoRequest('apps', controller.signal) : undefined;
-    demoRequest?.catch(() => undefined);
-    void loadApps(controller.signal, demoRequest);
-    void loadQuota(controller.signal, demoRequest);
-    void loadTeams(controller.signal);
-    return () => controller.abort();
-  }, [demoMode, loadApps, loadQuota, loadTeams, retryKey]);
+  const load = useCallback((signal: AbortSignal) => {
+    const demoRequest = demoMode ? simulateDemoRequest('apps', signal) : undefined;
+    void loadApps(signal, demoRequest);
+    void loadQuota(signal, demoRequest);
+    void loadTeams(signal);
+  }, [demoMode, loadApps, loadQuota, loadTeams]);
+  const reloadData = useRequest(load);
 
 
   const scopeOptions = useMemo(() => [
@@ -268,9 +265,9 @@ export default function AppsListPage() {
             <><SummaryLoading height={174} /><SummaryLoading height={174} /><SummaryLoading height={174} /></>
           ) : quota.error ? (
             <>
-              <SummaryError onRetry={() => setRetryKey(value => value + 1)} />
-              <SummaryError onRetry={() => setRetryKey(value => value + 1)} />
-              <SummaryError onRetry={() => setRetryKey(value => value + 1)} />
+              <SummaryError onRetry={reloadData} />
+              <SummaryError onRetry={reloadData} />
+              <SummaryError onRetry={reloadData} />
             </>
           ) : (
             <>
@@ -303,7 +300,7 @@ export default function AppsListPage() {
           {apps.loading ? (
             <ResourceListCards><LoadingCard width="calc((100% - 32px) / 3)" height={180} /></ResourceListCards>
           ) : apps.error ? (
-            <ResourceListCards><AppsError onRetry={() => setRetryKey(value => value + 1)} /></ResourceListCards>
+            <ResourceListCards><AppsError onRetry={reloadData} /></ResourceListCards>
           ) : apps.value?.length ? (
             <ResourceListCards>
               {apps.value.map(app => <AppResourceCard key={app.grn} app={app} onOpen={() => openApp(app)} />)}

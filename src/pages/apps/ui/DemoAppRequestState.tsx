@@ -1,3 +1,4 @@
+import { keyByOccurrence } from '../../../shared/lib';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { simulateDemoRequest } from '../../../shared/demo';
@@ -108,12 +109,12 @@ export function DemoAppStateCards(props: DemoAppStateCardsProps) {
   }
 
   if (props.page === 'app-settings') {
-    return [316, 320, 172, 172].map((height, index) => <StateCard key={index} {...card(height)} />);
+    return keyByOccurrence<number>([316, 320, 172, 172]).map(({ item: height, key }) => <StateCard key={key} {...card(height)} />);
   }
 
   const tab = Object.hasOwn(demoServiceStateHeights, props.tab) ? props.tab as DemoServiceStateTab : 'deployments';
-  const cards = demoServiceStateHeights[tab].map((height, index) => (
-    <StateCard key={index} {...card(height)} />
+  const cards = keyByOccurrence<number>(demoServiceStateHeights[tab]).map(({ item: height, key }) => (
+    <StateCard key={key} {...card(height)} />
   ));
   return tab === 'metrics' ? <Row $columns={2}>{cards}</Row> : cards;
 }

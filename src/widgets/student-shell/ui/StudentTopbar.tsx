@@ -156,7 +156,7 @@ const ScopeText = styled.span`
   white-space: nowrap;
 `;
 
-const ScopeMenu = styled.div`
+const ScopeMenu = styled.fieldset`
   position: absolute;
   z-index: ${({ theme }) => theme.zIndex.menu};
   top: calc(100% + 4px);
@@ -319,12 +319,8 @@ export function StudentTopbar({
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
-    if (!scopeOpen || !scopeOptions?.length) return;
-    const selectedIndex = scopeOptions.findIndex(option => option.selected);
-    const nextIndex = selectedIndex >= 0 ? selectedIndex : 0;
-    setActiveScopeIndex(nextIndex);
-    optionRefs.current[nextIndex]?.focus();
-  }, [scopeOpen, scopeOptions]);
+    if (scopeOpen) optionRefs.current[activeScopeIndex]?.focus();
+  }, [scopeOpen, activeScopeIndex]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -361,6 +357,7 @@ export function StudentTopbar({
     if (!optionCount) return;
     if (!scopeOpen && event.target === triggerRef.current && event.key === 'ArrowDown') {
       event.preventDefault();
+      setActiveScopeIndex(Math.max(0, scopeOptions?.findIndex(option => option.selected) ?? 0));
       setScopeOpen(true);
       return;
     }
@@ -374,7 +371,6 @@ export function StudentTopbar({
     else return;
     event.preventDefault();
     setActiveScopeIndex(nextIndex);
-    optionRefs.current[nextIndex]?.focus();
   };
 
   const onScopeBlur = (event: FocusEvent<HTMLDivElement>) => {
@@ -403,7 +399,6 @@ export function StudentTopbar({
               $disabled={scopeDisabled}
               aria-describedby={scopeDisabled && scopeDisabledReason ? 'scope-disabled-reason' : undefined}
               title={scopeDisabledReason}
-              aria-haspopup={!scopeDisabled && scopeOptions?.length ? 'listbox' : undefined}
               aria-expanded={!scopeDisabled && scopeOptions?.length ? scopeOpen : undefined}
               aria-controls={!scopeDisabled && scopeOptions?.length ? 'scope-menu' : undefined}
               onClick={() => {
@@ -421,15 +416,14 @@ export function StudentTopbar({
             </ScopeTrigger>
             {scopeDisabled && scopeDisabledReason && <VisuallyHidden id="scope-disabled-reason">{scopeDisabledReason}</VisuallyHidden>}
             {!scopeDisabled && scopeOpen && scopeOptions && scopeOptions.length > 0 && (
-              <ScopeMenu id="scope-menu" role="listbox" aria-label="작업 범위 선택" aria-activedescendant={`scope-option-${activeScopeIndex}`}>
+              <ScopeMenu id="scope-menu" aria-label="작업 범위 선택">
                 {scopeOptions.map((option, index) => (
                   <ScopeOption
                     key={option.id}
                     id={`scope-option-${index}`}
                     ref={element => { optionRefs.current[index] = element; }}
                     type="button"
-                    role="option"
-                    aria-selected={option.selected}
+                    aria-pressed={option.selected}
                     tabIndex={index === activeScopeIndex ? 0 : -1}
                     $selected={option.selected}
                     onClick={() => onRequestNavigation(() => {

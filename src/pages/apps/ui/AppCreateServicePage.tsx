@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
@@ -208,11 +209,6 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
   const listPath = teamId ? `/teams/${encodeURIComponent(teamId)}/apps` : '/apps';
   const sourcePath = `${listPath}/new`;
   const [demoLoadError, setDemoLoadError] = useState(false);
-  const [demoLoadAttempt, setDemoLoadAttempt] = useState(0);
-  const retryDemoLoad = () => {
-    setDemoLoadError(false);
-    setDemoLoadAttempt(value => value + 1);
-  };
   const [dialog, setDialog] = useState<DialogKind>(null);
   const dialogId = useId();
   const [availability, setAvailability] = useState<AvailabilityState>('idle');
@@ -220,13 +216,11 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<{ message: string; login?: boolean } | null>(null);
   const [teamStatus, setTeamStatus] = useState<TeamStatus | 'loading' | 'error'>(teamId ? 'loading' : 'approved');
-  const [teamStatusRetry, setTeamStatusRetry] = useState(0);
   const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [currentTeam, setCurrentTeam] = useState<TeamDetail | null>(null);
   const requestController = useRef<AbortController | null>(null);
   const subdomainInputId = 'app-service-subdomain';
   const subdomainValue = draft.subdomain;
-  const retryTeamStatus = () => setTeamStatusRetry(value => value + 1);
 
   const update = <K extends keyof Omit<AppServiceDraft, 'appName'>>(key: K, value: AppServiceDraft[K]) => {
     if (!demoMode) { updateLiveDraft(key, value); return; }
@@ -237,17 +231,14 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
       ? null : { message: '서비스 입력을 저장하지 못했습니다. 다시 시도해 주세요.' });
   };
 
-  useEffect(() => {
-    if (!demoMode) { setDemoModules(null); setSource(null); setDemoServiceDraft(null); return; }
-    let active = true;
-    const controller = new AbortController();
-    void simulateDemoRequest('apps-create', controller.signal).then(() => Promise.all([
+  const loadDemo = useCallback((signal: AbortSignal) => {
+    void simulateDemoRequest('apps-create', signal).then(() => Promise.all([
       import('../../../entities/team'),
       import('../../../entities/profile'),
       import('../../../entities/app'),
       import('../../../features/app/create-app'),
     ])).then(([team, profile, app, draftModule]) => {
-      if (!active) return;
+      if (signal.aborted) return;
       const modules = { team, profile, app, draft: draftModule };
       const loadedSource = draftModule.readDemoAppDraft(teamId) ?? null;
       const current = teamId ? team.getDemoTeam(teamId) : undefined;
@@ -266,10 +257,10 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
       setDialog(current?.status === 'pending' ? 'team-pending' : null);
       if (!loadedSource && (!teamId || current?.status === 'approved')) navigate(sourcePath, { replace: true });
     }).catch(() => {
-      if (active) setDemoLoadError(true);
+      if (!signal.aborted) setDemoLoadError(true);
     });
-    return () => { active = false; controller.abort(); };
-  }, [demoMode, demoLoadAttempt, navigate, sourcePath, teamId, teamStatusRetry]);
+  }, [navigate, sourcePath, teamId, setDialog]);
+  const reloadDemo = useRequest(loadDemo, demoMode);
 
   useEffect(() => () => requestController.current?.abort(), []);
 
@@ -282,29 +273,30 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
     return () => controller.abort();
   }, [demoMode]);
 
-  useEffect(() => {
-    if (demoMode) {
-      return;
-    }
+  const loadTeam = useCallback((signal: AbortSignal) => {
     if (!teamId) {
       setTeamStatus('approved');
       setCurrentTeam(null);
       return;
     }
 
-    const controller = new AbortController();
     setCurrentTeam(null);
     setTeamStatus('loading');
-    void getTeam(teamId, controller.signal).then(team => {
-      if (!controller.signal.aborted) {
+    void getTeam(teamId, signal).then(team => {
+      if (!signal.aborted) {
         setCurrentTeam(team);
         setTeamStatus(team.status);
       }
     }).catch(() => {
-      if (!controller.signal.aborted) setTeamStatus('error');
+      if (!signal.aborted) setTeamStatus('error');
     });
-    return () => controller.abort();
-  }, [demoMode, teamId, teamStatusRetry]);
+  }, [teamId]);
+  const reloadTeam = useRequest(loadTeam, !demoMode);
+  const retryDemoLoad = () => {
+    setDemoLoadError(false);
+    reloadDemo();
+  };
+  const retryTeamStatus = () => demoMode ? retryDemoLoad() : reloadTeam();
 
   const scopeOptions = useMemo(() => {
     const options = [
@@ -528,8 +520,8 @@ export default function AppCreateServicePage({ teamId }: { teamId?: string }) {
               hint={demoMode ? `production 주소는 https://${subdomainValue}.{앱 도메인}입니다. staging·PR 환경에는 이름이 자동으로 붙습니다.` : 'production 주소의 이름입니다. 실제 도메인 주소는 계약에 정의되어 있지 않습니다.'}
               error={availability === 'unavailable' ? availabilityError : undefined}
             />
-            {availability === 'loading' && <Hint role="status">주소를 확인하고 있습니다…</Hint>}
-            {availability === 'available' && <Hint $tone="success" role="status">현재 사용할 수 있는 이름입니다.</Hint>}
+            {availability === 'loading' && <Hint as="output">주소를 확인하고 있습니다…</Hint>}
+            {availability === 'available' && <Hint $tone="success" as="output">현재 사용할 수 있는 이름입니다.</Hint>}
             {availability === 'error' && <Hint $tone="error" role="alert">{availabilityError}</Hint>}
           </Card>}
 

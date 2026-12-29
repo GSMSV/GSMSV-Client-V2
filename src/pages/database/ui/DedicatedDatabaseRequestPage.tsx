@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRequest, createId } from '../../../shared/lib';
+import { useCallback, useRef, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -31,7 +32,6 @@ import { Button } from '../../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { font } from '../../../shared/theme';
-import { createId } from '../../../shared/lib';
 
 const Columns = styled.div`
   display: grid;
@@ -62,7 +62,7 @@ const FormFields = styled.div`
   gap: 16px;
   margin-top: 16px;
 `;
-const EngineChoices = styled.div`
+const EngineChoices = styled.fieldset`
   display: flex;
   height: ${({ theme }) => theme.size.control}px;
   gap: 4px;
@@ -71,6 +71,7 @@ const EngineChoices = styled.div`
   background: ${({ theme }) => theme.colors.field};
 `;
 const EngineButton = styled.button<{ $selected: boolean }>`
+  min-height: ${({ theme }) => theme.size.control - 8}px;
   min-width: 0;
   flex: 1 1 0;
   padding: 0 12px;
@@ -130,20 +131,18 @@ export default function DedicatedDatabaseRequestPage() {
   const [notice, setNotice] = useState('');
   const [requests, setRequests] = useState<DedicatedDatabaseRequest[]>([]);
   const [loadState, setLoadState] = useState<'loading' | 'error' | 'ready'>('loading');
-  const [retryKey, setRetryKey] = useState(0);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const controller = new AbortController();
+  const loadRequests = useCallback((signal: AbortSignal) => {
     setLoadState('loading');
-    simulateDemoRequest('database-dedicated', controller.signal).then(() => {
-      if (controller.signal.aborted) return;
+    simulateDemoRequest('database-dedicated', signal).then(() => {
+      if (signal.aborted) return;
       setRequests(getDemoDbRequests());
       setLoadState('ready');
     }).catch(() => {
-      if (!controller.signal.aborted) setLoadState('error');
+      if (!signal.aborted) setLoadState('error');
     });
-    return () => controller.abort();
-  }, [retryKey]);
+  }, []);
+  const reloadRequests = useRequest(loadRequests);
   const isTeamRequest = (request: DedicatedDatabaseRequest) => request.teamId
     ? request.teamId === teamScopeId
     : request.team === teamName;
@@ -190,16 +189,16 @@ export default function DedicatedDatabaseRequestPage() {
     <PageBreadcrumb>{teamName} / Database / 전용형 신청</PageBreadcrumb>
     <Heading><TitleGroup><Title>전용형 Database 신청</Title><Subtitle>DB 서버 하나를 팀 전용으로 받습니다. 관리자가 승인하면 만들어집니다.</Subtitle></TitleGroup></Heading>
     {loadState === 'loading' ? <><LoadingCard height={574} /><Columns><LoadingCard height={338} /><LoadingCard height={338} /></Columns></>
-      : loadState === 'error' ? <><ErrorCard onRetry={() => setRetryKey(value => value + 1)} /><Columns><ErrorCard onRetry={() => setRetryKey(value => value + 1)} /><ErrorCard onRetry={() => setRetryKey(value => value + 1)} /></Columns></>
+      : loadState === 'error' ? <><ErrorCard onRetry={reloadRequests} /><Columns><ErrorCard onRetry={reloadRequests} /><ErrorCard onRetry={reloadRequests} /></Columns></>
       : <>
-    {notice && <Alert $tone="warning" role="status"><Octicon name="info" size={16} /><span>{notice}</span></Alert>}
+    {notice && <Alert $tone="warning" aria-live="polite" aria-atomic="true"><Octicon name="info" size={16} /><span>{notice}</span></Alert>}
     {!pending && latestRequest?.status === '거절' && <Banner tone="danger" icon={<Octicon name="x" size={20} />} title="전용형 신청이 거절됐습니다" description={`사유: ${latestRequest.rejectReason || '관리자가 사유를 남기지 않았습니다.'} 고쳐서 다시 신청해 주세요.`} action={<Button variant="secondary" icon={<Octicon name="pencil" size={16} />} onClick={() => { descriptionRef.current?.focus(); descriptionRef.current?.scrollIntoView({ block: 'center' }); }}>고쳐서 다시 신청</Button>} />}
     {pending && <Banner tone="primary" icon={<Octicon name="clock" size={20} />} title="전용형 신청을 보냈습니다" description="관리자가 확인하면 알림으로 알려 드립니다. 결과가 나오기 전에는 다시 신청할 수 없습니다." />}
     <Card>
       <CardHeader><SectionTitle>신청 정보</SectionTitle><Button disabled={latestRequest?.status === '승인 완료'} icon={<Octicon name="people" size={16} />} onClick={submitRequest}>{latestRequest?.status === '거절' ? '고쳐서 다시 신청' : '신청'}</Button></CardHeader>
       <Muted>팀당 1개까지이고, 팀 Database 4개 안에 들어갑니다. 팀장과 DevOps만 신청할 수 있습니다.</Muted>
       <FormFields>
-        <Field as="div" role="group" aria-label="엔진">엔진<EngineChoices>{(['MySQL', 'PostgreSQL'] as const).map((item) => <EngineButton key={item} type="button" $selected={engine === item} aria-pressed={engine === item} onClick={() => setEngine(item)}>{item}</EngineButton>)}</EngineChoices></Field>
+        <Field as="div">엔진<EngineChoices aria-label="엔진">{(['MySQL', 'PostgreSQL'] as const).map((item) => <EngineButton key={item} type="button" $selected={engine === item} aria-pressed={engine === item} onClick={() => setEngine(item)}>{item}</EngineButton>)}</EngineChoices></Field>
         <Field>이유<SelectWrap><ReasonSelect value={reason} onChange={(event) => setReason(event.target.value)}><option>다른 학생의 부하와 성능을 떼어 놓아야 합니다</option><option>팀 서비스의 DB 관리자 권한이 필요합니다</option><option>운영 중인 서비스에 전용 서버가 필요합니다</option></ReasonSelect><Octicon name="chevron-down" size={16} aria-hidden="true" /></SelectWrap></Field>
         <Field>설명<Textarea ref={descriptionRef} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} /><FieldHint>꼭 적어야 합니다. 관리자가 승인할 때 참고합니다.</FieldHint></Field>
         <Field>사양<FixedSpec value="vCPU 2 · RAM 4 GB · SSD 20 GB" disabled /><FieldHint>팀이 고를 수 없는 고정 사양입니다.</FieldHint></Field>

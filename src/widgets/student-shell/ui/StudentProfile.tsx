@@ -28,7 +28,7 @@ const ProfileName = styled.span`
   }
 `;
 
-const Panel = styled.aside`
+const Panel = styled.dialog`
   position: absolute;
   z-index: ${({ theme }) => theme.zIndex.popover};
   top: calc(100% + 8px);
@@ -138,15 +138,13 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
   const { key: locationKey } = useLocation();
   const panelId = useId();
   const profileRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDialogElement>(null);
+  const [openLocation, setOpenLocation] = useState<string>();
+  const open = openLocation === locationKey;
+  const setOpen = (next: boolean) => setOpenLocation(next ? locationKey : undefined);
   const [teamsState, setTeamsState] = useState<TeamsState>({ status: 'loading' });
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [locationKey]);
 
   useEffect(() => {
     if (!open) return;
@@ -159,7 +157,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
         if (!cancelled) setTeamsState({ status: 'error' });
       });
       const dismissOutside = (event: PointerEvent) => {
-        if (event.target instanceof Node && !profileRef.current?.contains(event.target)) setOpen(false);
+        if (event.target instanceof Node && !profileRef.current?.contains(event.target)) setOpenLocation(undefined);
       };
       document.addEventListener('pointerdown', dismissOutside);
       panelRef.current?.focus();
@@ -172,7 +170,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
     });
 
     const dismissOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !profileRef.current?.contains(event.target)) setOpen(false);
+      if (event.target instanceof Node && !profileRef.current?.contains(event.target)) setOpenLocation(undefined);
     };
     document.addEventListener('pointerdown', dismissOutside);
     panelRef.current?.focus();
@@ -207,16 +205,16 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
   const dismissOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Escape' || !open) return;
     event.preventDefault();
-    setOpen(false);
+    setOpenLocation(undefined);
     profileRef.current?.querySelector('button')?.focus();
   };
 
   const dismissOnBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpenLocation(undefined);
   };
 
   const openAdmin = () => {
-    setOpen(false);
+    setOpenLocation(undefined);
     onRequestNavigation(() => {
       // 목데이터 모드에서는 역할을 실제로 관리자로 바꿔야 관리자 콘솔에서 홈으로 되돌려지지 않는다.
       if (isDemoMode()) {
@@ -232,7 +230,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
   const handleLogout = () => {
     if (loggingOut) return;
     if (onLogoutRequest) {
-      setOpen(false);
+      setOpenLocation(undefined);
       onLogoutRequest();
       return;
     }
@@ -249,7 +247,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
         signOutDemoProfile();
       } else await logout();
       clearSessionUser();
-      setOpen(false);
+      setOpenLocation(undefined);
       void navigate('/login', { replace: true });
     } catch {
       setLogoutError(true);
@@ -275,7 +273,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
         <ProfileName>{userName}</ProfileName>
       </Button>
       {open && (
-        <Panel id={panelId} ref={panelRef} role="dialog" aria-labelledby={`${panelId}-title`} tabIndex={-1}>
+        <Panel id={panelId} ref={panelRef} open aria-labelledby={`${panelId}-title`} tabIndex={-1}>
           <Heading>
             <Octicon name="person" size={24} aria-hidden="true" />
             <Title id={`${panelId}-title`}>{user?.name ?? userName}</Title>
@@ -308,7 +306,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
               disabled={!teamSettingsPath || loggingOut}
               onClick={() => {
                 if (!teamSettingsPath) return;
-                setOpen(false);
+                setOpenLocation(undefined);
                 onRequestNavigation(() => { void navigate(teamSettingsPath); });
               }}
             >
@@ -329,7 +327,7 @@ export function StudentProfile({ userName, profilePhotoUrl, activeTeamId, onRequ
               icon={<Octicon name="gear" size={16} />}
               disabled={loggingOut}
               onClick={() => {
-                setOpen(false);
+                setOpenLocation(undefined);
                 onRequestNavigation(() => { void navigate('/settings'); });
               }}
             >

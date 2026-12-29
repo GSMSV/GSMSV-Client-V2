@@ -1,4 +1,3 @@
-import type {} from 'styled-components';
 import type { Theme } from '.';
 
 declare module 'styled-components' {

@@ -43,7 +43,7 @@ const DateTrigger = styled.button<{ $open: boolean; $disabled: boolean }>`
   }
 `;
 
-const Calendar = styled.div`
+const Calendar = styled.dialog`
   position: absolute;
   z-index: ${({ theme }) => theme.zIndex.dropdown};
   top: calc(100% + 4px);
@@ -96,14 +96,14 @@ const MonthButton = styled.button`
   }
 `;
 
-const WeekGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, 36px);
-  justify-content: center;
-  gap: 0;
+const WeekGrid = styled.table`
+  margin-inline: auto;
+  border-spacing: 0;
+  th, td { padding: 0; width: 36px; }
+  th { display: table-cell; font-weight: inherit; }
 `;
 
-const Weekday = styled.span`
+const Weekday = styled.th`
   display: flex;
   height: 32px;
   align-items: center;
@@ -138,7 +138,7 @@ const DayButton = styled.button<{ $selected: boolean }>`
   }
 `;
 
-const EmptyDay = styled.span`
+const EmptyDay = styled.td`
   width: 36px;
   height: 36px;
 `;
@@ -219,41 +219,46 @@ export function DateField({
         <span aria-hidden="true">{calendarIcon}</span>
       </DateTrigger>
       {open && (
-        <Calendar role="dialog" aria-label="날짜 선택 달력">
+        <Calendar open aria-label="날짜 선택 달력">
           <CalendarHeader>
             <MonthButton type="button" aria-label="이전 달" onClick={() => shiftMonth(-1)}>{previousIcon}</MonthButton>
             <MonthLabel>{view.getFullYear()}년 {view.getMonth() + 1}월</MonthLabel>
             <MonthButton type="button" aria-label="다음 달" onClick={() => shiftMonth(1)}>{nextIcon}</MonthButton>
           </CalendarHeader>
-          <WeekGrid role="grid" aria-label={`${view.getFullYear()}년 ${view.getMonth() + 1}월`}>
-            {weekdays.map((weekday) => <Weekday role="columnheader" key={weekday}>{weekday}</Weekday>)}
-            {Array.from({ length: firstWeekday }, (_, index) => <EmptyDay role="gridcell" key={`empty-${index}`} />)}
-            {Array.from({ length: daysInMonth }, (_, index) => {
-              const day = index + 1;
-              const date = new Date(view.getFullYear(), view.getMonth(), day);
-              const isSelected = selected?.getFullYear() === date.getFullYear()
-                && selected.getMonth() === date.getMonth()
-                && selected.getDate() === day;
-              return (
-                <div role="gridcell" key={day}>
-                  <DayButton
-                    type="button"
-                    $selected={Boolean(isSelected)}
-                    aria-pressed={Boolean(isSelected)}
-                    aria-label={formatDate(date)}
-                    onClick={() => {
-                      const nextValue = formatDate(date);
-                      if (value === undefined) setInternalValue(nextValue);
-                      onChange?.(nextValue);
-                      setOpen(false);
-                      triggerRef.current?.focus();
-                    }}
-                  >
-                    {day}
-                  </DayButton>
-                </div>
-              );
-            })}
+          <WeekGrid aria-label={`${view.getFullYear()}년 ${view.getMonth() + 1}월`}>
+            <thead><tr>{weekdays.map(weekday => <Weekday scope="col" key={weekday}>{weekday}</Weekday>)}</tr></thead>
+            <tbody>
+              {Array.from({ length: Math.ceil((daysInMonth + firstWeekday) / 7) }, (_, week) => {
+                const firstDay = week * 7 - firstWeekday + 1;
+                return <tr key={firstDay}>{weekdays.map((weekday, offset) => {
+                  const day = firstDay + offset;
+                  if (day < 1 || day > daysInMonth) return <EmptyDay key={weekday} />;
+                  const date = new Date(view.getFullYear(), view.getMonth(), day);
+                  const isSelected = selected?.getFullYear() === date.getFullYear()
+                    && selected.getMonth() === date.getMonth()
+                    && selected.getDate() === day;
+                  return (
+                    <td key={weekday}>
+                      <DayButton
+                        type="button"
+                        $selected={Boolean(isSelected)}
+                        aria-pressed={Boolean(isSelected)}
+                        aria-label={formatDate(date)}
+                        onClick={() => {
+                          const nextValue = formatDate(date);
+                          if (value === undefined) setInternalValue(nextValue);
+                          onChange?.(nextValue);
+                          setOpen(false);
+                          triggerRef.current?.focus();
+                        }}
+                      >
+                        {day}
+                      </DayButton>
+                    </td>
+                  );
+                })}</tr>;
+              })}
+            </tbody>
           </WeekGrid>
         </Calendar>
       )}

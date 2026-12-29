@@ -37,9 +37,9 @@ export function RuleAddDialogBody({ ruleForm, setRuleForm, internalIp, error, su
   return <>
     <DialogCopy>추가하면 바로 적용됩니다. 목적지는 이 VM의 내부 IP로 고정됩니다.</DialogCopy>
     <Form noValidate onSubmit={event => void submitRule(event)}>
-      <FieldGroup>동작<Segmented role="group" aria-label="규칙 동작">{(['accept', 'drop', 'reject'] as const).map(value => <Segment key={value} type="button" $active={ruleForm.action === value} aria-pressed={ruleForm.action === value} onClick={() => setRuleForm(current => ({ ...current, action: value }))}>{ruleActionLabel(value)}</Segment>)}</Segmented></FieldGroup>
-      <FieldGroup>방향<Segmented role="group" aria-label="규칙 방향">{(['in', 'out'] as const).map(value => <Segment key={value} type="button" $active={ruleForm.direction === value} aria-pressed={ruleForm.direction === value} onClick={() => setRuleForm(current => ({ ...current, direction: value }))}>{value === 'in' ? '수신' : '송신'}</Segment>)}</Segmented></FieldGroup>
-      <FieldGroup>프로토콜<Segmented role="group" aria-label="프로토콜">{(['tcp', 'udp', 'icmp'] as const).map(value => <Segment key={value} type="button" $active={ruleForm.protocol === value} aria-pressed={ruleForm.protocol === value} onClick={() => setRuleForm(current => ({ ...current, protocol: value as FirewallProtocol }))}>{value.toUpperCase()}</Segment>)}</Segmented></FieldGroup>
+      <FieldGroup>동작<Segmented aria-label="규칙 동작">{(['accept', 'drop', 'reject'] as const).map(value => <Segment key={value} type="button" $active={ruleForm.action === value} aria-pressed={ruleForm.action === value} onClick={() => setRuleForm(current => ({ ...current, action: value }))}>{ruleActionLabel(value)}</Segment>)}</Segmented></FieldGroup>
+      <FieldGroup>방향<Segmented aria-label="규칙 방향">{(['in', 'out'] as const).map(value => <Segment key={value} type="button" $active={ruleForm.direction === value} aria-pressed={ruleForm.direction === value} onClick={() => setRuleForm(current => ({ ...current, direction: value }))}>{value === 'in' ? '수신' : '송신'}</Segment>)}</Segmented></FieldGroup>
+      <FieldGroup>프로토콜<Segmented aria-label="프로토콜">{(['tcp', 'udp', 'icmp'] as const).map(value => <Segment key={value} type="button" $active={ruleForm.protocol === value} aria-pressed={ruleForm.protocol === value} onClick={() => setRuleForm(current => ({ ...current, protocol: value as FirewallProtocol }))}>{value.toUpperCase()}</Segment>)}</Segmented></FieldGroup>
       {ruleForm.protocol !== 'icmp' && <FieldGroup>포트<Input value={ruleForm.dport} onChange={event => setRuleForm(current => ({ ...current, dport: event.target.value }))} placeholder="예: 80 또는 80:443" /><FieldHint>단일 포트 80 또는 범위 80:443</FieldHint></FieldGroup>}
       <FieldGroup>출발지<Input value={ruleForm.source} onChange={event => setRuleForm(current => ({ ...current, source: event.target.value }))} placeholder="IP 또는 CIDR" /><FieldHint>IP 또는 CIDR{internalIp ? ` · 목적지 ${internalIp}` : ''}</FieldHint></FieldGroup>
       {error && <InlineError role="alert">{error}</InlineError>}
@@ -74,7 +74,7 @@ export function FirewallConfirmDialogBody({
 }: FirewallConfirmDialogBodyProps) {
   return <>
     <DialogCopy>방화벽이 켜지면 허용하지 않은 수신 접속이 모두 막힙니다.</DialogCopy>
-    <FieldGroup as="div">동작<Segmented role="group" aria-label="규칙 동작">{(['accept', 'drop', 'reject'] as const).map(value => <Segment key={value} type="button" $active={ruleForm.action === value} aria-pressed={ruleForm.action === value} onClick={() => setRuleForm(current => ({ ...current, action: value }))}>{ruleActionLabel(value)}</Segment>)}</Segmented></FieldGroup>
+    <FieldGroup as="div">동작<Segmented aria-label="규칙 동작">{(['accept', 'drop', 'reject'] as const).map(value => <Segment key={value} type="button" $active={ruleForm.action === value} aria-pressed={ruleForm.action === value} onClick={() => setRuleForm(current => ({ ...current, action: value }))}>{ruleActionLabel(value)}</Segment>)}</Segmented></FieldGroup>
     {ruleForm.protocol !== 'icmp' && <FieldGroup>포트<Input value={ruleForm.dport} onChange={event => setRuleForm(current => ({ ...current, dport: event.target.value }))} placeholder="예: 80 또는 80:443" /></FieldGroup>}
     {demoMode && ports.value && ports.value.items.length > 0 && <FirewallFoot>
       <BannerText>

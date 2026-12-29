@@ -1,16 +1,16 @@
 import { Suspense } from 'react';
 import type { RouteObject } from 'react-router';
 
-import { DatabaseQueryDemoPage } from '../pages/database';
-import { DedicatedDatabaseRequestPage } from '../pages/database';
-import { AdminDatabaseApprovalsDemoPage } from '../pages/admin';
-import { AdminTeamApprovalsDemoPage } from '../pages/admin';
+import { DatabaseQueryDemoPage, DedicatedDatabaseRequestPage } from '../pages/database';
+import {
+  AdminDatabaseApprovalsDemoPage,
+  AdminTeamApprovalsDemoPage,
+  AdminInquiriesDemoPage,
+  DemoAdminAccountsPage,
+  DemoAdminVmDetailPage,
+} from '../pages/admin';
 import { InquiryDemoPage } from '../pages/support';
-import { AdminInquiriesDemoPage } from '../pages/admin';
-import { DemoAdminAccountsPage } from '../pages/admin';
-import { DemoAdminVmDetailPage } from '../pages/admin';
-import { CliLoginApprovalDemoPage } from '../pages/auth';
-import { CliLoginEntryDemoPage } from '../pages/auth';
+import { CliLoginApprovalDemoPage, CliLoginEntryDemoPage } from '../pages/auth';
 
 function screen(Element: typeof DatabaseQueryDemoPage) {
   return <Suspense fallback={null}><Element /></Suspense>;

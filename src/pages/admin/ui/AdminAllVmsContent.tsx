@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import styled from 'styled-components';
 import { GridTable } from '../../../shared/ui/layout';
-import type { AdminResource, InfraNode, NodeVm } from '../../../entities/infra-node';
-import type { DemoVmDetails } from '../../../entities/infra-node';
+import { type AdminResource, type InfraNode, type NodeVm, type DemoVmDetails } from '../../../entities/infra-node';
 import { Button, SelectField, TextField } from '../../../shared/ui/controls';
 import { Pagination } from '../../../shared/ui/data-display';
 import { StatusBadge } from '../../../shared/ui/feedback';
@@ -399,10 +398,6 @@ export function AdminAllVmsContent({ resources, nodes, nodeVmStates, expiringGrn
   const nodeListsLoading = nodeMode && scopedNodes.some(node => node.online && nodeVmStates[node.node]?.loading);
   const nodeListsWithErrors = nodeMode ? scopedNodes.filter(node => !node.online || nodeVmStates[node.node]?.error || nodeVmStates[node.node]?.unavailable) : [];
   const nodeListsUnavailable = nodeMode && scopedNodes.length > 0 && nodeListsWithErrors.length === scopedNodes.length;
-
-  useEffect(() => {
-    if (page !== safePage) setPage(safePage);
-  }, [page, safePage]);
 
   const applyFilters = () => {
     setSearch(searchDraft);

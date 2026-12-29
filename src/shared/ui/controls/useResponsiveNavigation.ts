@@ -17,17 +17,13 @@ export function useResponsiveNavigation() {
 
   const toggle = () => {
     if (open) close();
-    else setOpen(true);
+    else if (window.matchMedia(mobileNavigationMedia).matches) setOpen(true);
   };
 
   useEffect(() => {
     if (!open) return;
 
     const media = window.matchMedia(mobileNavigationMedia);
-    if (!media.matches) {
-      setOpen(false);
-      return;
-    }
 
     const onMediaChange = (event: MediaQueryListEvent) => {
       if (!event.matches) setOpen(false);

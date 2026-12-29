@@ -32,7 +32,7 @@ export function PortAddDialogBody({ ports, portForm, setPortForm, error, submitt
     {ports.value && <DialogCopy>· 현재 {ports.value.items.length}/{ports.value.limits.custom}개 사용 중</DialogCopy>}
     <Form noValidate onSubmit={event => void submitPort(event)}>
       <FieldGroup>내부 포트<Input type="number" min="1" max="65535" required value={portForm.internalPort} onChange={event => setPortForm(current => ({ ...current, internalPort: event.target.value }))} placeholder="예: 8080" /><FieldHint>1–65535</FieldHint></FieldGroup>
-      <FieldGroup>프로토콜<Segmented role="group" aria-label="프로토콜">{(['tcp', 'udp'] as const).map(value => <Segment key={value} type="button" $active={portForm.protocol === value} aria-pressed={portForm.protocol === value} onClick={() => setPortForm(current => ({ ...current, protocol: value as NetworkProtocol }))}>{value.toUpperCase()}</Segment>)}</Segmented></FieldGroup>
+      <FieldGroup>프로토콜<Segmented aria-label="프로토콜">{(['tcp', 'udp'] as const).map(value => <Segment key={value} type="button" $active={portForm.protocol === value} aria-pressed={portForm.protocol === value} onClick={() => setPortForm(current => ({ ...current, protocol: value as NetworkProtocol }))}>{value.toUpperCase()}</Segment>)}</Segmented></FieldGroup>
       <FieldGroup>출발지<Input value={portForm.allowedSource} onChange={event => setPortForm(current => ({ ...current, allowedSource: event.target.value }))} placeholder="IP 또는 CIDR" /><FieldHint>IP 또는 CIDR · 미입력 시 모든 출발지</FieldHint></FieldGroup>
       <FieldGroup>설명<Input value={portForm.description} onChange={event => setPortForm(current => ({ ...current, description: event.target.value }))} placeholder="접속 목적" /></FieldGroup>
       {error && <InlineError role="alert">{error}</InlineError>}

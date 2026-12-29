@@ -1,3 +1,4 @@
+import { useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { ApiRequestError } from '../../../shared/api';
@@ -112,7 +113,6 @@ export function NotificationSettingsPanel({ onUnsavedInputChange, showChannelBan
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [retryKey, setRetryKey] = useState(0);
 
   const load = useCallback(async (signal: AbortSignal) => {
     setLoading(true);
@@ -132,11 +132,7 @@ export function NotificationSettingsPanel({ onUnsavedInputChange, showChannelBan
     }
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load, retryKey]);
+  const reloadData = useRequest(load);
 
   const hasChanges = Boolean(settings && draft.some((item, index) => {
     const original = settings.items[index];
@@ -198,7 +194,7 @@ export function NotificationSettingsPanel({ onUnsavedInputChange, showChannelBan
           </Button>
         </PanelHeading>
 
-        {loadError ? <ErrorCard onRetry={() => setRetryKey(value => value + 1)} /> : loading ? <LoadingCard height={220} /> : settings && (
+        {loadError ? <ErrorCard onRetry={reloadData} /> : loading ? <LoadingCard height={220} /> : settings && (
           <>
             <Rows $single={singleToggle}>
               {!singleToggle && <Row aria-hidden="true">
@@ -221,7 +217,7 @@ export function NotificationSettingsPanel({ onUnsavedInputChange, showChannelBan
               {draft.length === 0 && <Caption>설정할 알림 그룹이 없습니다.</Caption>}
             </Rows>
             {saveError && <SaveError role="alert">{saveError}</SaveError>}
-            {saved && <StatusMessage role="status" $success>알림 설정을 저장했습니다.</StatusMessage>}
+            {saved && <StatusMessage aria-live="polite" aria-atomic="true" $success>알림 설정을 저장했습니다.</StatusMessage>}
             {demoDiscordConnected === undefined && <Caption>API에서 반환한 알림 그룹 이름을 그대로 표시합니다. 그룹과 알림 종류의 연결 정보는 공개 계약에 정의되어 있지 않습니다.</Caption>}
           </>
         )}

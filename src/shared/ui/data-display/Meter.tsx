@@ -1,3 +1,4 @@
+import { VisuallyHidden } from '../a11y';
 import styled from 'styled-components';
 
 export type MeterTone = 'primary' | 'warning' | 'danger';
@@ -34,13 +35,9 @@ export function Meter({ value, tone, label, className }: MeterProps) {
   return (
     <Track
       className={className}
-      role="meter"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={normalized}
-      aria-valuetext={value === 'over' ? '초과' : `${normalized}%`}
     >
+      <VisuallyHidden as="meter" min={0} max={100} value={normalized} aria-label={label}
+        aria-valuetext={value === 'over' ? '초과' : `${normalized}%`} />
       <Fill $value={normalized} $tone={resolvedTone} />
     </Track>
   );

@@ -44,7 +44,7 @@ export const AdminCount = styled.span`
   color: ${({ theme }) => theme.colors.primary};
 `;
 
-export const AdminSegmented = styled.div`
+export const AdminSegmented = styled.fieldset`
   display: inline-flex;
   min-width: 0;
   flex-wrap: wrap;

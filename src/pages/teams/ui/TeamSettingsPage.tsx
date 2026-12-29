@@ -1,20 +1,27 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { VisuallyHidden } from '../../../shared/ui/a11y';
+import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
-import { getTeam, listMyTeams, type TeamRole, type TeamSummary } from '../../../entities/team';
+import {
+  getTeam,
+  listMyTeams,
+  type TeamRole,
+  type TeamSummary,
+  type DemoStudentAccount,
+  type DemoTeamDetail,
+  type TeamMember,
+} from '../../../entities/team';
 import { getSessionUser } from '../../../entities/session';
 import { isCurrentUserMember } from '../model/teamsHomeModel';
 import { Button, TextField } from '../../../shared/ui/controls';
-import { Banner, ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
+import { Banner, ErrorCard, LoadingCard, MessageDialog, DialogCopy } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { StudentShell } from '../../../widgets/student-shell';
 import { cancelTeamInvitation, inviteTeamMember, listTeamInvitations, type TeamInvitation } from '../api/teamInvitations';
 import { ApiRequestError } from '../../../shared/api';
 import { TeamQuotaRequestDialog } from '../../../features/team/request-quota';
-import type { DemoStudentAccount, DemoTeamDetail } from '../../../entities/team';
-import type { TeamMember } from '../../../entities/team';
 import { isDemoFixtureMode, isDemoMode, simulateDemoRequest } from '../../../shared/demo';
-import { MessageDialog, DialogCopy } from '../../../shared/ui/feedback';
 import { getDemoDisbandResources } from '../../../features/settings/demo-account';
 import { font } from '../../../shared/theme';
 import { PageTitle, SectionTitle, TitleGroup } from '../../../shared/ui/typography';
@@ -260,7 +267,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
   const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [team, setTeam] = useState<DemoTeamDetail | null>(null);
   const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
-  const [userName, setUserName] = useState('사용자');
+  const userName = getSessionUser()?.name ?? '사용자';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [inviteLoadError, setInviteLoadError] = useState(false);
@@ -268,7 +275,6 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
   const [formError, setFormError] = useState('');
   const [inviteError, setInviteError] = useState('');
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [successor, setSuccessor] = useState<TeamMember | null>(null);
   const [showDisband, setShowDisband] = useState(false);
   const [showQuotaRequest, setShowQuotaRequest] = useState(false);
@@ -342,18 +348,8 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
     }
   }, [selectedTeamId]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load, refreshKey]);
+  const refresh = useRequest(load);
 
-  useEffect(() => {
-    const user = getSessionUser();
-    setUserName(user?.name ?? '사용자');
-  }, []);
-
-  const refresh = useCallback(() => setRefreshKey(value => value + 1), []);
   const canInvite = Boolean(team?.permissions.invite_member && team.status !== 'rejected');
 
   const handleInvite = async (event: FormEvent<HTMLFormElement>) => {
@@ -549,7 +545,7 @@ export default function TeamSettingsPage({ teamId: routeTeamId }: TeamSettingsPa
               const percent = quotaPercent(usage);
               // Figma 33: 한도를 모두 쓴 항목(4/4)만 경고색, 83%(50/60 GB)는 기본색이다.
               const warning = percent >= 100;
-              return <QuotaRow key={label}><QuotaLabel><span>{label}</span><span>{getQuotaLabel(usage)}{suffix}</span></QuotaLabel><Meter role="meter" aria-label={`${label} 할당량`} aria-valuemin={0} aria-valuemax={usage.limit} aria-valuenow={usage.used}><MeterFill $percent={percent} $warning={warning} /></Meter></QuotaRow>;
+              return <QuotaRow key={label}><QuotaLabel><span>{label}</span><span>{getQuotaLabel(usage)}{suffix}</span></QuotaLabel><Meter><VisuallyHidden as="meter" aria-label={`${label} 할당량`} min={0} max={Math.max(usage.limit, 1)} value={usage.used} aria-valuetext={getQuotaLabel(usage)} /><MeterFill $percent={percent} $warning={warning} /></Meter></QuotaRow>;
             })}
           </QuotaRows>}
           <QuotaFooter>

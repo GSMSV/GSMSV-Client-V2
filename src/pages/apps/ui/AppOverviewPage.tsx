@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { useCallback, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { isDemoMode } from '../../../shared/demo';
 import styled from 'styled-components';
 import { getAppStatusDisplay, type AppDetail, type AppEnvironment } from '../../../entities/app';
 import { getSessionUser } from '../../../entities/session';
 import { ApiRequestError } from '../../../shared/api';
-import { Button } from '../../../shared/ui/controls';
-import { SegmentedControl } from '../../../shared/ui/controls';
+import { Button, SegmentedControl } from '../../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
 import { StudentShell, useResourceScope } from '../../../widgets/student-shell';
@@ -275,7 +275,6 @@ function LiveAppOverviewPage() {
   const { appGrn } = useParams<{ appGrn: string }>();
   const user = getSessionUser();
   const [app, setApp] = useState<LoadableApp>(initialLoadable);
-  const [retryKey, setRetryKey] = useState(0);
   const [selectedEnvironmentId, setSelectedEnvironmentId] = useState<string>();
   const [extending, setExtending] = useState(false);
   const [extensionMessage, setExtensionMessage] = useState('');
@@ -300,11 +299,7 @@ function LiveAppOverviewPage() {
     }
   }, [appGrn]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadApp(controller.signal);
-    return () => controller.abort();
-  }, [loadApp, retryKey]);
+  const reloadData = useRequest(loadApp);
 
   const scopeOptions = useResourceScope('apps', app.value?.owner);
 
@@ -367,7 +362,7 @@ function LiveAppOverviewPage() {
   }
 
   if (app.error || !app.value) {
-    return shell(<Page><Breadcrumb>Apps</Breadcrumb><ErrorState onRetry={() => setRetryKey(value => value + 1)} /></Page>);
+    return shell(<Page><Breadcrumb>Apps</Breadcrumb><ErrorState onRetry={reloadData} /></Page>);
   }
 
   const value = app.value;
@@ -402,7 +397,7 @@ function LiveAppOverviewPage() {
         action={value.permissions.extend ? <Button variant="secondary" icon={<Octicon name="calendar" size={16} />} onClick={() => void handleExtend()} disabled={extending || !canExtendNow(value)}>{extending ? '연장 중…' : '사용 기간 연장'}</Button> : undefined}
       />}
       {value.status === 'deleting' && <Banner title="앱을 삭제하고 있습니다" description="삭제 요청이 접수되어 앱을 정리 중입니다." tone="danger" icon={<Octicon name="alert" size={20} />} />}
-      {extensionMessage && <InlineStatus role="status">{extensionMessage}</InlineStatus>}
+      {extensionMessage && <InlineStatus as="output">{extensionMessage}</InlineStatus>}
 
       <EnvironmentCard>
         <SectionTitle>환경</SectionTitle>

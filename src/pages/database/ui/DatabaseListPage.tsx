@@ -1,3 +1,4 @@
+import { useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import styled from 'styled-components';
@@ -224,11 +225,8 @@ export default function DatabaseListPage() {
   const demoMode = isDemoMode();
   const [databases, setDatabases] = useState<Loadable<DatabaseSummary[]>>(initialLoadable);
   const [quota, setQuota] = useState<Loadable<DatabaseQuota>>(initialLoadable);
-  const [retryKey, setRetryKey] = useState(0);
-  const [quotaRetryKey, setQuotaRetryKey] = useState(0);
   const [teams, setTeams] = useState<Loadable<TeamSummary[]>>(initialLoadable);
   const [currentTeam, setCurrentTeam] = useState<Loadable<TeamDetail>>(initialLoadable);
-  const [scopeRetryKey, setScopeRetryKey] = useState(0);
   // ?demoError=database-list: 목록과 사용량 카드가 함께 실패하는 42-02 상태를 만든다.
   const demoListFailedRef = useRef(false);
 
@@ -279,77 +277,60 @@ export default function DatabaseListPage() {
     }
   }, [demoMode]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadList(controller.signal);
-    return () => controller.abort();
-  }, [loadList, retryKey]);
+  const reloadData = useRequest(loadList);
+  const reloadQuota = useRequest(loadQuota, !isTeamScope);
 
   useEffect(() => {
     if (!demoMode) return;
     const refresh = () => {
-      setRetryKey(value => value + 1);
-      setQuotaRetryKey(value => value + 1);
+      reloadData();
+      reloadQuota();
     };
     window.addEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
     return () => window.removeEventListener(DEMO_DATABASE_STATE_CHANGE_EVENT, refresh);
-  }, [demoMode]);
+  }, [demoMode, reloadData, reloadQuota]);
 
-  useEffect(() => {
-    if (owner !== 'me') {
-      setQuota({ value: null, loading: false, error: false });
+  const loadTeams = useCallback((signal: AbortSignal) => {
+    if (demoMode) {
+      void import('../../../entities/team').then(({ listDemoTeams }) => {
+        if (!signal.aborted) setTeams({ value: listDemoTeams(), loading: false, error: false });
+      }).catch(() => {
+        if (!signal.aborted) setTeams({ value: null, loading: false, error: true });
+      });
       return;
     }
-    const controller = new AbortController();
-    void loadQuota(controller.signal);
-    return () => controller.abort();
-  }, [loadQuota, quotaRetryKey, owner]);
-
-  useEffect(() => {
-    if (demoMode) {
-      let cancelled = false;
-      void import('../../../entities/team').then(({ listDemoTeams }) => {
-        if (!cancelled) setTeams({ value: listDemoTeams(), loading: false, error: false });
-      }).catch(() => {
-        if (!cancelled) setTeams({ value: null, loading: false, error: true });
-      });
-      return () => { cancelled = true; };
-    }
-    const controller = new AbortController();
     setTeams(current => ({ ...current, loading: true, error: false }));
-    void listMyTeams(controller.signal).then(value => {
-      if (!controller.signal.aborted) setTeams({ value, loading: false, error: false });
+    void listMyTeams(signal).then(value => {
+      if (!signal.aborted) setTeams({ value, loading: false, error: false });
     }).catch(() => {
-      if (!controller.signal.aborted) setTeams({ value: null, loading: false, error: true });
+      if (!signal.aborted) setTeams({ value: null, loading: false, error: true });
     });
-    return () => controller.abort();
-  }, [demoMode, scopeRetryKey]);
+  }, [demoMode]);
+  const reloadTeams = useRequest(loadTeams);
 
-  useEffect(() => {
+  const loadCurrentTeam = useCallback((signal: AbortSignal) => {
     if (demoMode && teamId) {
-      let cancelled = false;
       void import('../../../entities/team').then(({ getDemoTeam }) => {
-        if (cancelled) return;
+        if (signal.aborted) return;
         const value = getDemoTeam(teamId);
         setCurrentTeam(value ? { value, loading: false, error: false } : { value: null, loading: false, error: true });
       }).catch(() => {
-        if (!cancelled) setCurrentTeam({ value: null, loading: false, error: true });
+        if (!signal.aborted) setCurrentTeam({ value: null, loading: false, error: true });
       });
-      return () => { cancelled = true; };
+      return;
     }
     if (!teamId) {
       setCurrentTeam({ value: null, loading: false, error: false });
       return;
     }
-    const controller = new AbortController();
     setCurrentTeam(current => ({ ...current, loading: true, error: false }));
-    void getTeam(teamId, controller.signal).then(value => {
-      if (!controller.signal.aborted) setCurrentTeam({ value, loading: false, error: false });
+    void getTeam(teamId, signal).then(value => {
+      if (!signal.aborted) setCurrentTeam({ value, loading: false, error: false });
     }).catch(() => {
-      if (!controller.signal.aborted) setCurrentTeam({ value: null, loading: false, error: true });
+      if (!signal.aborted) setCurrentTeam({ value: null, loading: false, error: true });
     });
-    return () => controller.abort();
   }, [demoMode, teamId]);
+  useRequest(loadCurrentTeam);
 
   const scopeOptions = useMemo(() => {
     const listedTeams = (teams.value ?? []).map(team => ({
@@ -423,7 +404,7 @@ export default function DatabaseListPage() {
           {quota.loading && !quota.value ? (
             <><SummaryLoading height={174} /><SummaryLoading height={174} /><SummaryLoading height={174} /></>
           ) : quota.error ? (
-            <><ErrorCard onRetry={() => setQuotaRetryKey(value => value + 1)} /><ErrorCard onRetry={() => setQuotaRetryKey(value => value + 1)} /><ErrorCard onRetry={() => setQuotaRetryKey(value => value + 1)} /></>
+            <><ErrorCard onRetry={reloadQuota} /><ErrorCard onRetry={reloadQuota} /><ErrorCard onRetry={reloadQuota} /></>
           ) : (
             <>
               <FlexibleUsageCard
@@ -431,14 +412,14 @@ export default function DatabaseListPage() {
                 icon={<Octicon name="database" size={16} />}
                 value={count ? `${formatNumber(count.used)} / ${formatNumber(count.limit)}` : <QuietValue>— / —</QuietValue>}
                 meter={count ? { value: countPercent, tone: countOver ? 'danger' : 'primary', label: 'Database 개수 사용량' } : undefined}
-                caption={count ? `Database ${formatNumber(Math.max(0, count.limit - count.used))}개를 더 발급할 수 있습니다` : quota.error ? <>사용량을 불러오지 못했습니다<InlineRetry type="button" onClick={() => setQuotaRetryKey(value => value + 1)}>다시 시도</InlineRetry></> : '사용량 정보 없음'}
+                caption={count ? `Database ${formatNumber(Math.max(0, count.limit - count.used))}개를 더 발급할 수 있습니다` : quota.error ? <>사용량을 불러오지 못했습니다<InlineRetry type="button" onClick={reloadQuota}>다시 시도</InlineRetry></> : '사용량 정보 없음'}
               />
               <FlexibleUsageCard
                 label="사용 용량"
                 icon={<Octicon name="graph" size={16} />}
                 value={storage ? `${formatNumber(storage.used)} / ${formatNumber(storage.limit)} GB` : <QuietValue>— / — GB</QuietValue>}
                 meter={storage ? { value: storagePercent, tone: storageOver ? 'danger' : 'primary', label: 'Database 용량 사용량' } : undefined}
-                caption={storage ? '내 Database 크기를 모두 합해 세요' : quota.error ? <>사용량을 불러오지 못했습니다<InlineRetry type="button" onClick={() => setQuotaRetryKey(value => value + 1)}>다시 시도</InlineRetry></> : '사용량 정보 없음'}
+                caption={storage ? '내 Database 크기를 모두 합해 세요' : quota.error ? <>사용량을 불러오지 못했습니다<InlineRetry type="button" onClick={reloadQuota}>다시 시도</InlineRetry></> : '사용량 정보 없음'}
               />
               <FlexibleUsageCard
                 label="동시 연결"
@@ -452,12 +433,12 @@ export default function DatabaseListPage() {
 
         <Section>
           <SectionTitle>{isTeamScope ? `${currentTeamName ?? '팀'} Database` : '내 Database'}</SectionTitle>
-          {teams.error && <ScopeError role="alert">팀 범위를 불러오지 못했습니다.<Button variant="ghost" onClick={() => setScopeRetryKey(value => value + 1)}>다시 시도</Button></ScopeError>}
+          {teams.error && <ScopeError role="alert">팀 범위를 불러오지 못했습니다.<Button variant="ghost" onClick={reloadTeams}>다시 시도</Button></ScopeError>}
           {currentTeam.error && <ScopeError role="alert">팀 정보를 불러오지 못했습니다. 팀 접근 권한을 확인해 주세요.</ScopeError>}
           {databases.loading && !databases.value ? (
             <ResourceListCards><LoadingCard width="calc((100% - 32px) / 3)" height={254} /></ResourceListCards>
           ) : databases.error ? (
-            <DatabaseListError onRetry={() => setRetryKey(value => value + 1)} />
+            <DatabaseListError onRetry={reloadData} />
           ) : (
             <ResourceListCards>
               {databases.value?.map(database => (

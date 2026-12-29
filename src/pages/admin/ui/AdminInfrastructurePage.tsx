@@ -1,15 +1,14 @@
+import { useRequest } from '../../../shared/lib';
 import { useCallback, useEffect, useState } from 'react';
 import { DemoPagePlaceholder } from '../../../widgets/student-shell';
 import { matchPath, Navigate, useLocation, useNavigate } from 'react-router';
-import { listAdminResources, listInfraNodes, listNodeVms } from '../../../entities/infra-node';
-import type { DemoInfraSnapshot } from '../../../entities/infra-node';
+import { listAdminResources, listInfraNodes, listNodeVms, type DemoInfraSnapshot } from '../../../entities/infra-node';
 import { listNotifications } from '../../../entities/notification';
 import { getSessionUser } from '../../../entities/session';
 import { AdminAllVmsContent } from './AdminAllVmsContent';
 import { ApiRequestError } from '../../../shared/api';
 import { isDemoMode, simulateDemoRequest } from '../../../shared/demo';
-import { Button } from '../../../shared/ui/controls';
-import { useResponsiveNavigation } from '../../../shared/ui/controls';
+import { Button, useResponsiveNavigation } from '../../../shared/ui/controls';
 import { Banner, ErrorCard, LoadingCard } from '../../../shared/ui/feedback';
 import { NotificationPanel } from '../../../features/notification-panel';
 import { Breadcrumb, Lead, PageTitle, TitleGroup } from '../../../shared/ui/typography';
@@ -35,7 +34,6 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
   const isAllVmsView = Boolean(matchPath('/admin/vms', location.pathname));
   const [state, setState] = useState<LoadState>(initialState);
   const [demoSnapshot, setDemoSnapshot] = useState<DemoInfraSnapshot | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [nodeVmStates, setNodeVmStates] = useState<Record<string, NodeVmState>>({});
   const [expandedNode, setExpandedNode] = useState<string | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -97,11 +95,7 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
     }
   }, [demoMode]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, [load, refreshKey]);
+  const refresh = useRequest(load);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -119,7 +113,6 @@ function AdminInfrastructure({ demoMode }: { demoMode: boolean }) {
   const runningVmCount = vmResources.filter(resource => resource.power_state === 'running').length;
   const stoppedVmCount = vmResources.filter(resource => resource.power_state === 'stopped').length;
   const unknownPowerStateCount = vmResources.length - runningVmCount - stoppedVmCount;
-  const refresh = () => setRefreshKey(value => value + 1);
 
   const loadNodeVms = async (node: string) => {
     if (demoMode) return;

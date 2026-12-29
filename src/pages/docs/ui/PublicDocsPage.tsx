@@ -293,7 +293,7 @@ export default function PublicDocsPage() {
           <SearchLabel htmlFor="docs-search">Docs 검색</SearchLabel>
           <SearchInput id="docs-search" type="search" placeholder="검색어를 입력하세요" value={search} onChange={event => setSearch(event.target.value)} />
           <NavGroups aria-label="Docs 탐색">
-            {visibleGroups.length === 0 && <GroupLabel role="status">검색 결과가 없습니다.</GroupLabel>}
+            {visibleGroups.length === 0 && <GroupLabel as="output">검색 결과가 없습니다.</GroupLabel>}
             {visibleGroups.map(group => <NavGroup key={group.label}>
               <GroupLabel>{group.label}</GroupLabel>
               {group.items.map(item => item.article
@@ -347,7 +347,7 @@ export default function PublicDocsPage() {
                   <NoticeTitle>내 VM 사용 기간</NoticeTitle>
                   <p>{vm ? `· ${vm.name} · 만료 ${vm.expiresAt}` : '사용 기간을 확인할 개인 VM이 없습니다.'}</p>
                   {canExtend && <p>· 지금 14일 연장할 수 있습니다</p>}
-                  {extensionMessage && <p role="status">{extensionMessage}</p>}
+                  {extensionMessage && <p aria-live="polite" aria-atomic="true">{extensionMessage}</p>}
                 </NoticeCopy>
                 {vm && <FeedbackButtons>
                   <Button variant="secondary" onClick={() => navigate(`/vms/${encodeURIComponent(vm.id)}`)}>VM 열기</Button>

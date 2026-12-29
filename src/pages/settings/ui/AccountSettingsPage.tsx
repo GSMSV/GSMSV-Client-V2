@@ -158,7 +158,7 @@ function TeamMemberships({ state }: { state: TeamsState }) {
   if (state.status === 'error') return '소속 팀을 불러오지 못했습니다.';
   if (state.teams.length === 0) return '소속된 팀이 없습니다.';
   return (
-    <TeamList role="list">
+    <TeamList>
       {state.teams.map(team => <li key={team.id}>{team.name} · {teamRoleLabels[team.my_role]}</li>)}
     </TeamList>
   );

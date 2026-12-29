@@ -9,7 +9,6 @@ export function MiniPlot({ kind, restart = false }: { kind: keyof typeof plotPoi
     <Plot
       viewBox="0 0 512 140"
       preserveAspectRatio="none"
-      role="img"
       aria-label="최근 24시간 사용량 그래프"
     >
       {[0, 47, 93, 139].map((y) => (

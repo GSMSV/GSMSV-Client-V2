@@ -1,3 +1,4 @@
+import { keyByOccurrence } from '../../../shared/lib';
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Button, NavigationItem } from '../../../shared/ui/controls';
@@ -105,11 +106,11 @@ const CardRow = styled.div<{ $columns: number }>`
 
 function PlaceholderCards({ rows, loadError, onRetry }: { rows: number[][]; loadError: boolean; onRetry: () => void }) {
   return <>
-    {rows.map((row, rowIndex) => (
-      <CardRow key={rowIndex} $columns={row.length}>
-        {row.map((height, index) => loadError
-          ? <ErrorCard key={index} onRetry={onRetry} />
-          : <LoadingCard key={index} height={height} />)}
+    {keyByOccurrence(rows).map(({ item: row, key: rowKey }) => (
+      <CardRow key={rowKey} $columns={row.length}>
+        {keyByOccurrence<number>(row).map(({ item: height, key }) => loadError
+          ? <ErrorCard key={key} onRetry={onRetry} />
+          : <LoadingCard key={key} height={height} />)}
       </CardRow>
     ))}
   </>;

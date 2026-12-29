@@ -159,7 +159,8 @@ const ComponentName = styled.strong`
   color: ${({ theme }) => theme.colors.text};
   ${font('bodySmall')}
 `;
-const UptimeTrack = styled.div`
+const UptimeTrack = styled.figure`
+  margin: 0;
   display: flex;
   width: 100%;
   height: 28px;
@@ -383,7 +384,7 @@ export default function PublicStatusPage() {
                         ? <StatusBadge $state="down">장애</StatusBadge>
                         : <UptimeBadge $state={componentStatus}>{demoScenario && scenario === 'maintenance' && component.name === 'VM 생성' ? '계획 점검' : currentLabel}</UptimeBadge>}
                   </ComponentHeader>
-                  <UptimeTrack role="img" aria-label={`${component.name}, 지난 90일 가용률 ${uptime}`}>
+                  <UptimeTrack aria-label={`${component.name}, 지난 90일 가용률 ${uptime}`}>
                     {Array.from({ length: 90 }, (_, day) => {
                       const segmentState = component.status === 'unknown' ? 'unknown' : component.exceptions[day] ?? 'normal';
                       const labels: Record<HistorySegmentState, string> = { normal: '정상', slow: '성능 저하', incident: '장애', maintenance: '계획 점검', unknown: '확인 불가' };

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { useCallback, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -173,7 +174,6 @@ export default function InquiryDemoPage() {
   const [searchParams] = useSearchParams();
   const [items, setItems] = useState(() => getDemoInquiries());
   const [loadState, setLoadState] = useState<'loading' | 'error' | 'ready'>('loading');
-  const [loadKey, setLoadKey] = useState(0);
   const [vmName, setVmName] = useState('portfolio-api');
   const article = searchParams.get('article')?.trim().slice(0, 120);
   const rawArticleUrl = searchParams.get('articleUrl');
@@ -186,21 +186,20 @@ export default function InquiryDemoPage() {
   const myItems = items.filter((item) => item.isMine);
   const answers = myItems.filter(item => item.status === '답변 완료' && item.reply);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const loadInquiries = useCallback((signal: AbortSignal) => {
     setLoadState('loading');
     // ?demoError=inquiries: 첫 조회만 실패하고 다시 시도하면 목록을 불러온다.
-    simulateDemoRequest('inquiries', controller.signal)
+    simulateDemoRequest('inquiries', signal)
       .then(() => {
-        if (controller.signal.aborted) return;
+        if (signal.aborted) return;
         setItems(getDemoInquiries());
         setLoadState('ready');
       })
       .catch(() => {
-        if (!controller.signal.aborted) setLoadState('error');
+        if (!signal.aborted) setLoadState('error');
       });
-    return () => controller.abort();
-  }, [loadKey]);
+  }, []);
+  const reloadInquiries = useRequest(loadInquiries);
 
   function submit() {
     if (!isDemoMode()) return;
@@ -230,15 +229,15 @@ export default function InquiryDemoPage() {
     <Breadcrumb>문의</Breadcrumb>
     <Heading><TitleGroup><Title>문의</Title><Subtitle>해결되지 않은 문제를 남겨주시면 관리자가 답변해 드립니다.</Subtitle></TitleGroup><Button variant="secondary" icon={<Octicon name="book" size={16} />} onClick={() => navigate('/help')}>Docs 먼저 보기</Button></Heading>
     {loadState === 'loading' && <><LoadingCard height={262} /><LoadingCard height={262} /></>}
-    {loadState === 'error' && <><InquiryStateError onRetry={() => setLoadKey(value => value + 1)} /><InquiryStateError onRetry={() => setLoadKey(value => value + 1)} /></>}
+    {loadState === 'error' && <><InquiryStateError onRetry={reloadInquiries} /><InquiryStateError onRetry={reloadInquiries} /></>}
     {loadState === 'ready' && <>
-    {notice && <Alert $tone={notice.startsWith('질문을 등록') || notice.startsWith('질문을 삭제') ? 'success' : 'warning'} role="status"><Octicon name="info" size={16} />{notice}</Alert>}
+    {notice && <Alert $tone={notice.startsWith('질문을 등록') || notice.startsWith('질문을 삭제') ? 'success' : 'warning'} aria-live="polite" aria-atomic="true"><Octicon name="info" size={16} />{notice}</Alert>}
     <InquiryCard><NewInquiryHeader><div><SectionTitle>새 문의</SectionTitle><Hint>문제가 발생한 상황과 시도한 방법을 함께 알려주세요.</Hint></div><Button icon={<Octicon name="plus" size={16} />} onClick={submit}>질문 등록</Button></NewInquiryHeader>
       <Field>관련 VM<Select value={vmName} onChange={(event) => setVmName(event.target.value)}><option value="">선택 안 함</option><option>portfolio-api</option><option>portfolio-worker</option><option>connect-api · GSM Connect</option><option>connect-db · GSM Connect</option></Select></Field>
       <Field style={{ marginTop: 16 }}>문의 내용<InquiryTextarea value={content} maxLength={500} onChange={(event) => setContent(event.target.value)} /><Hint>1~500자까지 입력할 수 있습니다.</Hint></Field>
     </InquiryCard>
     <InquiryCard><CardHeader><SectionTitle>내 질문 · <Badge $tone="success">{myItems.length}개</Badge></SectionTitle></CardHeader>
-      {myItems.length === 0 ? <EmptyInquiryState role="status">
+      {myItems.length === 0 ? <EmptyInquiryState aria-live="polite" aria-atomic="true">
         <strong>아직 등록한 질문이 없습니다</strong>
         <Muted>Docs를 확인해도 해결되지 않는 문제가 있다면 문의를 남겨주세요. 답변이 등록되면 알림으로 알려드립니다.</Muted>
         <Hint>· 관련 VM을 선택하면 상황을 설명하기 쉽습니다.<br />· 문의 내용은 1~500자까지 입력할 수 있습니다.</Hint>

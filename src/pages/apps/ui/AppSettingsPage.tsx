@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useRequest } from '../../../shared/lib';
+import { useCallback, useId, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { isDemoMode } from '../../../shared/demo';
 import styled from 'styled-components';
@@ -172,7 +173,9 @@ const SettingLabel = styled.strong`
   ${font('bodySmall')}
 `;
 
-const DisabledSwitch = styled.span`
+const DisabledSwitch = styled.button`
+  padding: 0;
+  border: 0;
   position: relative;
   display: inline-flex;
   width: 32px;
@@ -293,7 +296,6 @@ function LiveAppSettingsPage() {
   const { appGrn } = useParams<{ appGrn: string }>();
   const user = getSessionUser();
   const [app, setApp] = useState<Loadable<AppDetail>>(initialLoadable);
-  const [retryKey, setRetryKey] = useState(0);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [extending, setExtending] = useState(false);
@@ -321,11 +323,7 @@ function LiveAppSettingsPage() {
     }
   }, [appGrn]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadApp(controller.signal);
-    return () => controller.abort();
-  }, [loadApp, retryKey]);
+  const reloadData = useRequest(loadApp);
 
   const current = app.value;
   const scopeOptions = useResourceScope('apps', current?.owner);
@@ -396,7 +394,7 @@ function LiveAppSettingsPage() {
         {app.loading ? (
           <><LoadingCard height={156} /><LoadingCard height={225} /><LoadingCard height={220} /></>
         ) : app.error || !current ? (
-          <ErrorCard onRetry={() => setRetryKey(value => value + 1)} />
+          <ErrorCard onRetry={reloadData} />
         ) : <>
           <HeadingRow>
             <HeadingContent>
@@ -455,14 +453,14 @@ function LiveAppSettingsPage() {
                   <SettingLabel>PR마다 미리보기 환경 만들기</SettingLabel>
                   <Caption>Pull request를 열면 기존 환경 설정으로 미리보기를 만듭니다.</Caption>
                 </SettingText>
-                <DisabledSwitch role="img" aria-label="PR 미리보기 설정 정보를 제공하는 API가 없습니다." />
+                <DisabledSwitch type="button" disabled aria-pressed="false" aria-label="PR 미리보기 설정 정보를 제공하는 API가 없습니다." />
               </SettingRow>
               <SettingRow>
                 <SettingText>
                   <SettingLabel>봇이 연 PR은 미리보기</SettingLabel>
                   <Caption>봇이 연 PR은 기본으로 미리보기를 만들지 않습니다.</Caption>
                 </SettingText>
-                <DisabledSwitch role="img" aria-label="봇 PR 미리보기 설정 정보를 제공하는 API가 없습니다." />
+                <DisabledSwitch type="button" disabled aria-pressed="false" aria-label="봇 PR 미리보기 설정 정보를 제공하는 API가 없습니다." />
               </SettingRow>
             </PRSettings>
             <Caption>PR 미리보기 설정 API 계약이 제공되지 않습니다.</Caption>
