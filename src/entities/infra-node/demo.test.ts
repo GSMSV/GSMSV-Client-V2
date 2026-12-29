@@ -1,28 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { visitDemo } from '../../shared/testing';
 import { deleteDemoAdminVm, getDemoInfraSnapshot, updateDemoAdminVmDetails } from './demo';
 
-// 체험 공간(VM 저장소 기반) 경우는 shared/demo/model/workspaceEmpty.test.ts에서 확인한다.
+// 체험 공간(VM 저장소 기반) 경우는 app/session/workspaceEmpty.test.ts에서 확인한다.
 function visitFixture() {
-  const data = new Map<string, string>();
-  Object.defineProperty(globalThis, 'window', {
-    configurable: true,
-    value: {
-      location: { search: '?demo=fixture' },
-      addEventListener: () => undefined,
-      localStorage: {
-        getItem: (key: string) => data.get(key) ?? null,
-        setItem: (key: string, value: string) => { data.set(key, value); },
-        removeItem: (key: string) => { data.delete(key); },
-        key: (index: number) => [...data.keys()][index] ?? null,
-        get length() { return data.size; },
-      },
-      sessionStorage: { getItem: () => null, setItem: () => undefined, removeItem: () => undefined },
-      dispatchEvent: () => true,
-    },
-  });
+  visitDemo('?demo=fixture');
 }
 
-afterEach(() => { Reflect.deleteProperty(globalThis, 'window'); });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('admin VM edits in Figma fixture mode', () => {
   it('updates and deletes inside the stored infra snapshot', () => {

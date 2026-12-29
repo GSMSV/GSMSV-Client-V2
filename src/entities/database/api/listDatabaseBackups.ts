@@ -1,10 +1,6 @@
-import { requestJson } from '../../../shared/api';
-import type { DatabaseBackup } from '../model/types';
+import { callApi } from '../../../shared/api';
 
 export async function listDatabaseBackups(databaseGrn: string, signal?: AbortSignal) {
-  const response = await requestJson<{ items: DatabaseBackup[] }>(
-    `/api/v2/databases/${encodeURIComponent(databaseGrn)}/backups`,
-    { signal },
-  );
+  const response = await callApi('listDatabaseBackups', { path: { database_grn: databaseGrn }, signal });
   return response.items;
 }

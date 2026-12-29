@@ -2,8 +2,8 @@ import type { ComponentType } from 'react';
 import { prerender } from 'react-dom/static';
 import { MemoryRouter } from 'react-router';
 import { ServerStyleSheet, ThemeProvider } from 'styled-components';
-import PublicDocsPage from '../pages/docs/PublicDocsPage';
-import { startDemoSession } from '../shared/demo';
+import { loadPublicDocs } from '../pages/docs';
+import { ensureWorkspaceSession } from './session/ensureWorkspaceSession';
 import { theme } from '../shared/theme';
 import { GlobalStyle } from './styles/GlobalStyle';
 
@@ -18,7 +18,7 @@ import { GlobalStyle } from './styles/GlobalStyle';
  * 실시간 데이터에 기대는 화면은 넣지 않는다(/status는 정적 HTML의 가치가 작고, 데이터 없이 그리면 장애처럼 보인다).
  */
 export const prerenderPages: Record<string, ComponentType> = {
-  '/docs': PublicDocsPage,
+  '/docs': (await loadPublicDocs()).default,
 };
 
 export interface PrerenderedPage {
@@ -39,9 +39,7 @@ export async function prerenderPage(path: string): Promise<PrerenderedPage> {
   const Page = prerenderPages[path];
   if (!Page) throw new Error(`프리렌더 대상이 아닙니다: ${path}`);
 
-  // 라우터 루트 loader의 ensureWorkspaceSession과 같은 일: 저장소가 빈 첫 방문자는 학생 데모 세션으로 시작한다.
-  // (그 모듈은 shared/demo의 공개 API 밖이라 직접 가져오지 않는다. 첫 방문 + 공개 페이지 경로에서는 결과가 같다.)
-  startDemoSession('user');
+  ensureWorkspaceSession(path);
 
   const sheet = new ServerStyleSheet();
   try {

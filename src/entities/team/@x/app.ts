@@ -1,0 +1,1 @@
+export { getDemoTeam } from '../demo';

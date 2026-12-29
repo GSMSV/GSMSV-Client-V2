@@ -3,7 +3,7 @@
 // - 기준선에 있던 위반이 사라지면 알려 주고, `--update`로 기준선을 줄인다.
 // 기존 위반은 점진적으로 고치되, 새 위반은 들어오지 못하게 막는 것이 목적이다.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { relative, sep } from 'node:path';
 
 const baselinePath = new URL('../fsd-baseline.json', import.meta.url);
@@ -27,22 +27,22 @@ const keys = [...new Set(diagnostics.map(diagnostic => {
   return `${diagnostic.ruleName} | ${path} | ${message}`;
 }))].sort();
 
-if (update || !existsSync(baselinePath)) {
-  writeFileSync(baselinePath, `${JSON.stringify(keys, null, 2)}\n`);
-  console.log(`fsd-baseline.json을 ${keys.length}건으로 갱신했습니다.`);
-  process.exit(0);
-}
-
 const baseline = new Set(JSON.parse(readFileSync(baselinePath, 'utf8')));
 const added = keys.filter(key => !baseline.has(key));
 const fixed = [...baseline].filter(key => !keys.includes(key));
 
-if (fixed.length) {
-  console.log(`기준선보다 ${fixed.length}건 줄었습니다. \`npm run lint:fsd -- --update\`로 기준선을 갱신하세요.`);
-}
+// --update도 새 위반을 기존 위반으로 등록할 수 없다.
 if (added.length) {
   console.error(`새 FSD 위반 ${added.length}건:`);
   for (const key of added) console.error(`  ${key}`);
   process.exit(1);
+}
+if (update) {
+  writeFileSync(baselinePath, `${JSON.stringify(keys, null, 2)}\n`);
+  console.log(`fsd-baseline.json을 ${keys.length}건으로 갱신했습니다.`);
+  process.exit(0);
+}
+if (fixed.length) {
+  console.log(`기준선보다 ${fixed.length}건 줄었습니다. \`npm run lint:fsd -- --update\`로 기준선을 갱신하세요.`);
 }
 console.log(`FSD 검사 통과 (기존 위반 ${keys.length}건, 새 위반 없음)`);

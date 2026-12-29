@@ -1,5 +1,5 @@
-import { requestJson } from '../../../shared/api';
-import type { DatabaseEngine, DatabaseOperation } from '../model/types';
+import { callApi } from '../../../shared/api';
+import type { DatabaseEngine } from '../model/types';
 
 interface CreateTeamDatabaseOptions {
   idempotencyKey: string;
@@ -7,10 +7,10 @@ interface CreateTeamDatabaseOptions {
 }
 
 export function createTeamDatabase(teamId: string, name: string, engine: DatabaseEngine, { idempotencyKey, signal }: CreateTeamDatabaseOptions) {
-  return requestJson<DatabaseOperation>(`/api/v2/teams/${encodeURIComponent(teamId)}/databases`, {
-    method: 'POST',
-    body: JSON.stringify({ name, engine }),
-    headers: { 'Idempotency-Key': idempotencyKey },
+  return callApi('createTeamDatabase', {
+    path: { team_id: teamId },
+    body: { name, engine },
+    header: { 'Idempotency-Key': idempotencyKey },
     signal,
   });
 }

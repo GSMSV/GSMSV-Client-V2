@@ -135,6 +135,66 @@ describe('requestJson', () => {
     expect(calls('/api/v2/things')).toBe(1);
   });
 
+  it('stops waiting for a shared refresh without cancelling the other request', async () => {
+    let finish!: () => void;
+    let refreshed = false;
+    handler = url => {
+      if (url.endsWith('/auth/refresh')) {
+        return new Promise(resolve => {
+          finish = () => { refreshed = true; resolve(new Response(null, { status: 204 })); };
+        });
+      }
+      return refreshed ? json(200, { ok: true }) : json(401, {});
+    };
+    const controller = new AbortController();
+    const first = requestJson('/api/v2/a', { signal: controller.signal });
+    const second = requestJson('/api/v2/b');
+    await vi.waitFor(() => expect(calls('/auth/refresh')).toBe(1));
+    controller.abort();
+    await expect(first).rejects.toMatchObject({ name: 'AbortError' });
+    finish();
+    await expect(second).resolves.toEqual({ ok: true });
+    expect(calls('/api/v2/a')).toBe(1);
+    expect(calls('/api/v2/b')).toBe(2);
+    expect(calls('/auth/refresh')).toBe(1);
+  });
+
+  it('returns the second 401 without another refresh', async () => {
+    handler = url => url.endsWith('/auth/refresh') ? new Response(null, { status: 204 }) : json(401, { code: 'EXPIRED' });
+    await expect(requestJson('/api/v2/a')).rejects.toMatchObject({ status: 401, code: 'EXPIRED' });
+    expect(calls('/auth/refresh')).toBe(1);
+    expect(calls('/api/v2/a')).toBe(2);
+  });
+
+  it('times out while reading the body and releases the caller signal', async () => {
+    vi.useFakeTimers();
+    const caller = new AbortController();
+    const remove = vi.spyOn(caller.signal, 'removeEventListener');
+    handler = (_url, { signal }) => new Response(new ReadableStream({
+      start(controller) {
+        signal?.addEventListener('abort', () => controller.error(signal.reason));
+      },
+    }));
+    const pending = requestJson('/api/v2/slow', { signal: caller.signal, timeoutMs: 50 }).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(50);
+    await expect(pending).resolves.toMatchObject({ code: 'TIMEOUT' });
+    expect(remove).toHaveBeenCalledWith('abort', expect.any(Function));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not turn an abort during JSON decoding into an invalid response', async () => {
+    const caller = new AbortController();
+    handler = (_url, { signal }) => new Response(new ReadableStream({
+      start(controller) {
+        signal?.addEventListener('abort', () => controller.error(signal.reason));
+      },
+    }));
+    const pending = requestJson('/api/v2/data', { signal: caller.signal });
+    await Promise.resolve();
+    caller.abort();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   it('does not refresh for auth endpoints', async () => {
     handler = () => json(401, { code: 'UNAUTHORIZED' });
     await expect(requestNoContent('/api/v2/auth/logout', { method: 'POST' })).rejects.toMatchObject({ status: 401 });

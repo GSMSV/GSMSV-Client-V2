@@ -1,4 +1,5 @@
-import { lazy, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { useRequest } from '../../shared/lib';
+import { useCallback, lazy, useState, type Dispatch, type SetStateAction } from 'react';
 import { Navigate, useNavigate, useParams, type RouteObject } from 'react-router';
 import {
   addDemoServerlessTrigger,
@@ -38,25 +39,25 @@ import {
   subscribeDemoServerlessState,
   type DemoServerlessFunction,
 } from '../../entities/serverless';
-import { listDemoTeams } from '../../entities/team/demo';
-import type { ServerlessEnvironmentVariable } from './ServerlessEnvironmentPage';
-import type { ServerlessFunctionSettings, ServerlessFunctionTab } from './ServerlessFunctionPage';
-import type { ServerlessFunctionDraft } from './ServerlessCreatePage';
-import type { ServerlessTriggerTab } from './ServerlessTriggersPage';
-import type { ServerlessExecutionError, ServerlessTestTab } from './ServerlessTestPage';
-import type { ServerlessLogsTab } from './ServerlessLogsPage';
+import { listDemoTeams } from '../../entities/team';
+import type { ServerlessEnvironmentVariable } from './ui/ServerlessEnvironmentPage';
+import type { ServerlessFunctionSettings, ServerlessFunctionTab } from './ui/ServerlessFunctionPage';
+import type { ServerlessFunctionDraft } from './ui/ServerlessCreatePage';
+import type { ServerlessTriggerTab } from './ui/ServerlessTriggersPage';
+import type { ServerlessExecutionError, ServerlessTestTab } from './ui/ServerlessTestPage';
+import type { ServerlessLogsTab } from './ui/ServerlessLogsPage';
 import { isDemoMode, simulateDemoRequest } from '../../shared/demo';
-import { ServerlessShell } from '../../widgets/serverless-shell';
-import { ServerlessFunctionLimitDialog } from './ServerlessFunctionLimitDialog';
-import { ServerlessCreatePlaceholder, ServerlessFunctionPlaceholder, type ServerlessPlaceholderTab } from './ServerlessPagePlaceholder';
+import { ServerlessShell } from './ui/ServerlessShell';
+import { ServerlessFunctionLimitDialog } from './ui/ServerlessFunctionLimitDialog';
+import { ServerlessCreatePlaceholder, ServerlessFunctionPlaceholder, type ServerlessPlaceholderTab } from './ui/ServerlessPagePlaceholder';
 
-const CreatePage = lazy(() => import('./ServerlessCreatePage'));
-const FunctionPage = lazy(async () => ({ default: (await import('./ServerlessFunctionPage')).ServerlessFunctionPage }));
-const TriggersPage = lazy(async () => ({ default: (await import('./ServerlessTriggersPage')).ServerlessTriggersPage }));
-const EnvironmentPage = lazy(async () => ({ default: (await import('./ServerlessEnvironmentPage')).ServerlessEnvironmentPage }));
-const VersionsPage = lazy(async () => ({ default: (await import('./ServerlessVersionsPage')).ServerlessVersionsPage }));
-const TestPage = lazy(async () => ({ default: (await import('./ServerlessTestPage')).ServerlessTestPage }));
-const LogsPage = lazy(async () => ({ default: (await import('./ServerlessLogsPage')).ServerlessLogsPage }));
+const CreatePage = lazy(() => import('./ui/ServerlessCreatePage'));
+const FunctionPage = lazy(async () => ({ default: (await import('./ui/ServerlessFunctionPage')).ServerlessFunctionPage }));
+const TriggersPage = lazy(async () => ({ default: (await import('./ui/ServerlessTriggersPage')).ServerlessTriggersPage }));
+const EnvironmentPage = lazy(async () => ({ default: (await import('./ui/ServerlessEnvironmentPage')).ServerlessEnvironmentPage }));
+const VersionsPage = lazy(async () => ({ default: (await import('./ui/ServerlessVersionsPage')).ServerlessVersionsPage }));
+const TestPage = lazy(async () => ({ default: (await import('./ui/ServerlessTestPage')).ServerlessTestPage }));
+const LogsPage = lazy(async () => ({ default: (await import('./ui/ServerlessLogsPage')).ServerlessLogsPage }));
 export const serverlessDemoRoutes: RouteObject[] = [
   { path: '/serverless/new', element: <ServerlessCreateRoute /> },
   { path: '/serverless/:functionId/triggers', element: <ServerlessTriggersRoute /> },
@@ -88,29 +89,27 @@ function refresh(setRevision: Dispatch<SetStateAction<number>>) { setRevision(va
 function useServerlessStateRevision(functionId: string | undefined, demoMode: boolean) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{ id: string; error: boolean }>();
-  const [retryCount, setRetryCount] = useState(0);
-  useEffect(() => {
+  const loadFunction = useCallback((signal: AbortSignal) => {
     if (!demoMode || !functionId) return;
-    let active = true;
-    const controller = new AbortController();
     let firstLoad = true;
     const sync = () => {
       // 첫 요청만 지연·오류 시뮬레이션(`?demoError=serverless-fn`)을 거친다.
-      const request = firstLoad ? simulateDemoRequest('serverless-fn', controller.signal).then(loadDemoServerlessState) : loadDemoServerlessState();
+      const request = firstLoad ? simulateDemoRequest('serverless-fn', signal).then(loadDemoServerlessState) : loadDemoServerlessState();
       firstLoad = false;
       void request.then(() => {
-        if (!active) return;
+        if (signal.aborted) return;
         setResult({ id: functionId, error: false });
         refresh(setRevision);
       }).catch(() => {
         // 이미 불러온 화면은 백그라운드 동기화 실패로 덮어쓰지 않는다.
-        if (active) setResult(current => current?.id === functionId && !current.error ? current : { id: functionId, error: true });
+        if (!signal.aborted) setResult(current => current?.id === functionId && !current.error ? current : { id: functionId, error: true });
       });
     };
     const unsubscribe = subscribeDemoServerlessState(sync);
     sync();
-    return () => { active = false; controller.abort(); unsubscribe(); };
-  }, [demoMode, functionId, retryCount]);
+    signal.addEventListener("abort", unsubscribe, { once: true });
+  }, [demoMode, functionId]);
+  const reload = useRequest(loadFunction);
   return {
     revision,
     setRevision,
@@ -118,7 +117,7 @@ function useServerlessStateRevision(functionId: string | undefined, demoMode: bo
     loadError: result?.id === functionId && Boolean(result?.error),
     retry: () => {
       setResult(undefined);
-      setRetryCount(value => value + 1);
+      reload();
     },
   };
 }
@@ -135,22 +134,19 @@ export function ServerlessCreateRoute() {
   const navigate = useNavigate();
   const demoMode = isDemoMode();
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
-  const [retryCount, setRetryCount] = useState(0);
   const [limitDialogOpen, setLimitDialogOpen] = useState(false);
-  useEffect(() => {
-    if (!demoMode) return;
-    const controller = new AbortController();
-    void simulateDemoRequest('serverless-new', controller.signal)
+  const loadCreate = useCallback((signal: AbortSignal) => {
+    void simulateDemoRequest('serverless-new', signal)
       .then(loadDemoServerlessState)
       .then(() => {
-        if (controller.signal.aborted) return;
+        if (signal.aborted) return;
         const quota = getDemoServerlessQuota();
         setLimitDialogOpen(quota.count.used >= quota.count.limit);
         setStatus('ready');
       })
-      .catch(() => { if (!controller.signal.aborted) setStatus('error'); });
-    return () => controller.abort();
-  }, [demoMode, retryCount]);
+      .catch(() => { if (!signal.aborted) setStatus('error'); });
+  }, []);
+  const reload = useRequest(loadCreate, demoMode);
   if (!demoMode) return <Navigate to="/serverless" replace />;
   const backToList = () => void navigate('/serverless');
   if (status !== 'ready') {
@@ -158,7 +154,7 @@ export function ServerlessCreateRoute() {
       <ServerlessShell>
         <ServerlessCreatePlaceholder
           loadError={status === 'error'}
-          onRetry={() => { setStatus('loading'); setRetryCount(value => value + 1); }}
+          onRetry={() => { setStatus('loading'); reload(); }}
           onCancel={backToList}
         />
       </ServerlessShell>
@@ -317,10 +313,17 @@ export function ServerlessTabRoute() {
   const { functionId, tab = '' } = useParams<{ functionId: string; tab: string }>();
   const demoMode = isDemoMode();
   const { setRevision, loading, loadError, retry } = useServerlessStateRevision(functionId, demoMode);
+  const tabKey = JSON.stringify([functionId, tab]);
+  const [stateKey, setStateKey] = useState(tabKey);
   const [page, setPage] = useState(1);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [executionError, setExecutionError] = useState<ServerlessExecutionError | null>(null);
-  useEffect(() => { setPage(1); setSelectedRunId(null); setExecutionError(null); }, [functionId, tab]);
+  if (stateKey !== tabKey) {
+    setStateKey(tabKey);
+    setPage(1);
+    setSelectedRunId(null);
+    setExecutionError(null);
+  }
   const { fn, readOnly } = getFunctionAccess(functionId, demoMode);
   if (!demoMode) return <Navigate to="/serverless" replace />;
   const placeholderTab = (allTabs as readonly string[]).includes(tab) ? tab as ServerlessPlaceholderTab : 'code';

@@ -1,6 +1,5 @@
-import { requestJson } from '../../../shared/api';
-import type { DatabaseDetail } from '../model/types';
+import { callApi } from '../../../shared/api';
 
 export function getDatabase(databaseGrn: string, signal?: AbortSignal) {
-  return requestJson<DatabaseDetail>(`/api/v2/databases/${encodeURIComponent(databaseGrn)}`, { signal });
+  return callApi('getDatabase', { path: { database_grn: databaseGrn }, signal });
 }

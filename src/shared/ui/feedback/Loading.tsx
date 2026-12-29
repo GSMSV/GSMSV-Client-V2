@@ -60,7 +60,7 @@ export interface LoadingBarProps {
 
 export function LoadingBar({ className }: LoadingBarProps) {
   return (
-    <Track className={className} role="status" aria-label="Loading">
+    <Track className={className} aria-live="polite" aria-atomic="true" aria-label="Loading">
       <Bar />
     </Track>
   );
@@ -78,7 +78,7 @@ export function LoadingCard({ width, height, className }: LoadingCardProps) {
       $width={width}
       $height={height}
       className={className}
-      role="status"
+      aria-live="polite" aria-atomic="true"
       aria-label="Loading"
       aria-busy="true"
     >

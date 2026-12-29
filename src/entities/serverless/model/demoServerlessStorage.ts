@@ -1,12 +1,16 @@
-import { getDemoResetGeneration, isDemoFixtureMode, readDemoState, writeDemoState } from '../../../shared/demo';
-import { createId } from '../../../shared/lib';
+import { createDemoStore, DEMO_SERVERLESS_STATE_CHANGE_EVENT, getDemoStorageGeneration, isDemoFixtureMode, writeDemoState } from '../../../shared/demo';
 
 const databaseName = 'gsmsv-demo-serverless';
 const databaseVersion = 1;
 const storeName = 'state';
 const stateId = () => isDemoFixtureMode() ? 'current-fixture' : 'current-workspace';
-const invalidationKey = 'gsmsv.demo.serverless.revision';
-const channelName = 'gsmsv-demo-serverless-state';
+const mirrorSlice = 'serverless.functions';
+
+/**
+ * localStorage에 두는 동기 읽기용 사본. 함수 실행 기록이 커질 수 있어 원본은 IndexedDB에 두고,
+ * 바뀜 알림(같은 탭 이벤트·다른 탭 `storage` 이벤트)은 다른 목데이터와 같은 방식으로 이 사본을 통해 보낸다.
+ */
+const mirror = createDemoStore<unknown>({ slice: mirrorSlice, seed: undefined, event: DEMO_SERVERLESS_STATE_CHANGE_EVENT });
 
 export class DemoServerlessStorageError extends Error {
   constructor() {
@@ -19,9 +23,6 @@ type StoredRecord<T> = { id: string; generation: string; value: T };
 type Normalized<T> = { value: T; changed: boolean };
 
 let databasePromise: Promise<IDBDatabase> | undefined;
-let channel: BroadcastChannel | undefined;
-const subscribers = new Set<() => void>();
-let listening = false;
 
 function openDatabase(): Promise<IDBDatabase> {
   if (typeof window === 'undefined' || !window.indexedDB) return Promise.reject(new DemoServerlessStorageError());
@@ -49,38 +50,20 @@ function openDatabase(): Promise<IDBDatabase> {
   return pending;
 }
 
-function notifySubscribers() {
-  for (const subscriber of subscribers) subscriber();
-  window.dispatchEvent(new Event('gsmsv:demo-serverless-state-change'));
-}
-
-function ensureListeners() {
-  if (listening || typeof window === 'undefined') return;
-  listening = true;
-  if (typeof BroadcastChannel !== 'undefined') {
-    channel = new BroadcastChannel(channelName);
-    channel.addEventListener('message', notifySubscribers);
-  }
-  window.addEventListener('storage', event => {
-    if (event.key === invalidationKey || event.key === 'gsmsv.demo.reset.generation') notifySubscribers();
-  });
-  window.addEventListener('focus', notifySubscribers);
-}
-
-function publishChange() {
-  channel?.postMessage({ type: 'changed' });
-  try {
-    window.localStorage.setItem(invalidationKey, createId());
-  } catch {
-    // IndexedDB remains authoritative when the localStorage invalidation fallback is unavailable.
-  }
-  notifySubscribers();
-}
-
+/** Serverless 목데이터가 바뀌면(다른 탭 포함) `subscriber`를 부른다. 창으로 돌아올 때도 다시 읽게 한다. */
 export function subscribeDemoServerlessState(subscriber: () => void): () => void {
-  ensureListeners();
-  subscribers.add(subscriber);
-  return () => subscribers.delete(subscriber);
+  const unsubscribe = mirror.subscribe(subscriber);
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return unsubscribe;
+  window.addEventListener('focus', subscriber);
+  return () => {
+    unsubscribe();
+    window.removeEventListener('focus', subscriber);
+  };
+}
+
+/** 동기 읽기용 사본. 없으면 undefined. */
+export function readDemoServerlessMirror(): unknown {
+  return mirror.get();
 }
 
 /** Loads or changes the authoritative state in one cross-tab atomic IndexedDB transaction. */
@@ -90,7 +73,7 @@ export async function transactDemoServerlessState<T, R>(
   update?: (value: T) => R,
 ): Promise<{ state: T; result: R | undefined }> {
   const database = await openDatabase();
-  const generation = getDemoResetGeneration();
+  const generation = getDemoStorageGeneration();
 
   const snapshot = await new Promise<{ state: T; result: R | undefined; changed: boolean }>((resolve, reject) => {
     let transaction: IDBTransaction;
@@ -111,9 +94,7 @@ export async function transactDemoServerlessState<T, R>(
     request.onsuccess = () => {
       try {
         const stored = request.result;
-        const source = stored?.generation === generation
-          ? stored.value
-          : readDemoState<unknown>('serverless.functions', seed);
+        const source = stored?.generation === generation ? stored.value : mirror.get() ?? seed;
         const normalized = normalize(source);
         state = normalized.value;
         changed = !stored || stored.generation !== generation || normalized.changed;
@@ -136,10 +117,10 @@ export async function transactDemoServerlessState<T, R>(
     transaction.onerror = () => reject(new DemoServerlessStorageError());
     transaction.onabort = () => reject(new DemoServerlessStorageError());
   });
-  // localStorage is kept as a synchronous read mirror for existing callers and
-  // older demo features. IndexedDB is authoritative; mirror failures do not
-  // turn a committed transaction into a reported failure.
-  writeDemoState('serverless.functions', snapshot.state);
-  if (snapshot.changed) publishChange();
+  // localStorage is kept as a synchronous read mirror for existing callers.
+  // IndexedDB is authoritative; mirror failures do not turn a committed
+  // transaction into a reported failure. Only real changes notify subscribers.
+  if (snapshot.changed) mirror.save(snapshot.state);
+  else writeDemoState(mirrorSlice, snapshot.state);
   return { state: snapshot.state, result: snapshot.result };
 }

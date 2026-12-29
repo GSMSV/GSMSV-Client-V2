@@ -1,5 +1,4 @@
-import { requestJson } from '../../../shared/api';
-import type { DatabaseOperation } from '../model/types';
+import { callApi } from '../../../shared/api';
 
 interface DeleteDatabaseOptions {
   idempotencyKey: string;
@@ -7,15 +6,9 @@ interface DeleteDatabaseOptions {
 }
 
 export function deleteDatabase(databaseGrn: string, confirmationName: string, { idempotencyKey, signal }: DeleteDatabaseOptions) {
-  return requestJson<DatabaseOperation>(
-    `/api/v2/databases/${encodeURIComponent(databaseGrn)}`,
-    {
-      method: 'DELETE',
-      headers: {
-        'X-Confirm-Name': encodeURIComponent(confirmationName),
-        'Idempotency-Key': idempotencyKey,
-      },
-      signal,
-    },
-  );
+  return callApi('deleteDatabase', {
+    path: { database_grn: databaseGrn },
+    header: { 'Idempotency-Key': idempotencyKey, 'X-Confirm-Name': encodeURIComponent(confirmationName) },
+    signal,
+  });
 }

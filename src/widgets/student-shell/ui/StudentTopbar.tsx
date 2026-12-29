@@ -6,8 +6,8 @@ import { Button } from '../../../shared/ui/controls';
 import { mobileNavigationMedia } from '../../../shared/ui/controls';
 import { Octicon } from '../../../shared/ui/icons';
 import { VisuallyHidden } from '../../../shared/ui/a11y';
-import { ResourceSearchPanel } from '../../../features/global-resource-search';
-import { NotificationPanel } from '../../notification-panel';
+import { ResourceSearchPanel } from './ResourceSearchPanel';
+import { NotificationPanel } from '../../../features/notification-panel';
 import { StudentProfile } from './StudentProfile';
 import { font } from '../../../shared/theme';
 
@@ -156,9 +156,9 @@ const ScopeText = styled.span`
   white-space: nowrap;
 `;
 
-const ScopeMenu = styled.div`
+const ScopeMenu = styled.fieldset`
   position: absolute;
-  z-index: 30;
+  z-index: ${({ theme }) => theme.zIndex.menu};
   top: calc(100% + 4px);
   left: 0;
   display: flex;
@@ -247,6 +247,7 @@ const RightActions = styled.div`
   }
 
   @media ${mobileNavigationMedia} {
+    position: relative;
     grid-area: actions;
   }
 
@@ -257,6 +258,9 @@ const RightActions = styled.div`
 
 const NotificationAnchor = styled.div`
   position: relative;
+
+  /* 좁은 화면에서는 계정 버튼까지 포함한 영역 오른쪽에 알림 패널을 맞춘다. */
+  @media ${mobileNavigationMedia} { position: static; }
   display: flex;
   align-items: center;
 `;
@@ -287,9 +291,6 @@ export interface StudentTopbarProps {
   scopeOptions?: Array<{ id: string; label: string; selected: boolean; onSelect: () => void }>;
   scopeDisabled?: boolean;
   scopeDisabledReason?: string;
-  onSelectScope: () => void;
-  onSearch: () => void;
-  onOpenNotifications: () => void;
   onRequestNavigation: (action: () => void) => void;
   onLogoutPendingChange?: (pending: boolean) => void;
   onLogoutRequest?: () => void;
@@ -307,16 +308,12 @@ export function StudentTopbar({
   scopeOptions,
   scopeDisabled = false,
   scopeDisabledReason,
-  onSelectScope,
-  onSearch,
-  onOpenNotifications,
   onRequestNavigation,
   onLogoutPendingChange,
   onLogoutRequest,
 }: StudentTopbarProps) {
   const navigate = useNavigate();
   const { teamId: routeTeamId } = useParams<{ teamId: string }>();
-  const selectedTeamId = scopeOptions?.find(option => option.selected && option.id !== 'personal')?.id;
   const [scopeOpen, setScopeOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -326,12 +323,8 @@ export function StudentTopbar({
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
-    if (!scopeOpen || !scopeOptions?.length) return;
-    const selectedIndex = scopeOptions.findIndex(option => option.selected);
-    const nextIndex = selectedIndex >= 0 ? selectedIndex : 0;
-    setActiveScopeIndex(nextIndex);
-    optionRefs.current[nextIndex]?.focus();
-  }, [scopeOpen, scopeOptions]);
+    if (scopeOpen) optionRefs.current[activeScopeIndex]?.focus();
+  }, [scopeOpen, activeScopeIndex]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -368,6 +361,7 @@ export function StudentTopbar({
     if (!optionCount) return;
     if (!scopeOpen && event.target === triggerRef.current && event.key === 'ArrowDown') {
       event.preventDefault();
+      setActiveScopeIndex(Math.max(0, scopeOptions?.findIndex(option => option.selected) ?? 0));
       setScopeOpen(true);
       return;
     }
@@ -381,7 +375,6 @@ export function StudentTopbar({
     else return;
     event.preventDefault();
     setActiveScopeIndex(nextIndex);
-    optionRefs.current[nextIndex]?.focus();
   };
 
   const onScopeBlur = (event: FocusEvent<HTMLDivElement>) => {
@@ -410,12 +403,10 @@ export function StudentTopbar({
               $disabled={scopeDisabled}
               aria-describedby={scopeDisabled && scopeDisabledReason ? 'scope-disabled-reason' : undefined}
               title={scopeDisabledReason}
-              aria-haspopup={!scopeDisabled && scopeOptions?.length ? 'listbox' : undefined}
               aria-expanded={!scopeDisabled && scopeOptions?.length ? scopeOpen : undefined}
               aria-controls={!scopeDisabled && scopeOptions?.length ? 'scope-menu' : undefined}
               onClick={() => {
                 if (scopeDisabled) return;
-                onSelectScope();
                 setSearchOpen(false);
                 if (scopeOptions?.length) {
                   const selectedIndex = scopeOptions.findIndex(option => option.selected);
@@ -429,15 +420,14 @@ export function StudentTopbar({
             </ScopeTrigger>
             {scopeDisabled && scopeDisabledReason && <VisuallyHidden id="scope-disabled-reason">{scopeDisabledReason}</VisuallyHidden>}
             {!scopeDisabled && scopeOpen && scopeOptions && scopeOptions.length > 0 && (
-              <ScopeMenu id="scope-menu" role="listbox" aria-label="작업 범위 선택" aria-activedescendant={`scope-option-${activeScopeIndex}`}>
+              <ScopeMenu id="scope-menu" aria-label="작업 범위 선택">
                 {scopeOptions.map((option, index) => (
                   <ScopeOption
                     key={option.id}
                     id={`scope-option-${index}`}
                     ref={element => { optionRefs.current[index] = element; }}
                     type="button"
-                    role="option"
-                    aria-selected={option.selected}
+                    aria-pressed={option.selected}
                     tabIndex={index === activeScopeIndex ? 0 : -1}
                     $selected={option.selected}
                     onClick={() => onRequestNavigation(() => {
@@ -461,7 +451,6 @@ export function StudentTopbar({
               aria-controls="resource-search-panel"
               aria-haspopup="dialog"
               onClick={() => {
-                onSearch();
                 setNotificationsOpen(false);
                 setScopeOpen(false);
                 setSearchOpen(value => !value);
@@ -482,7 +471,6 @@ export function StudentTopbar({
               aria-controls="notification-panel"
               aria-label={`알림${unreadCount > 0 ? ` ${unreadCount}` : ''}`}
               onClick={() => {
-                onOpenNotifications();
                 setSearchOpen(false);
                 setNotificationsOpen(open => !open);
               }}
@@ -502,7 +490,7 @@ export function StudentTopbar({
           <StudentProfile
             userName={userName}
             profilePhotoUrl={profilePhotoUrl}
-            activeTeamId={routeTeamId ?? teamScopeId ?? selectedTeamId}
+            activeTeamId={routeTeamId ?? teamScopeId}
             onRequestNavigation={onRequestNavigation}
             onLogoutPendingChange={onLogoutPendingChange}
             onLogoutRequest={onLogoutRequest}

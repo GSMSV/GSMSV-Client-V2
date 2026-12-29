@@ -1,14 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { isDemoMode } from '../../shared/demo';
-import { DemoAppRouteLoading } from './DemoAppRouteLoading';
-import { DemoStoppedAppLayout, DemoStoppedAppLoading } from './DemoStoppedAppLayout';
+import { DemoAppRouteLoading } from './ui/DemoAppRouteLoading';
+import { DemoStoppedAppLayout, DemoStoppedAppLoading } from './ui/DemoStoppedAppLayout';
 
-const DemoAppOverviewPage = lazy(() => import('./DemoAppOverviewPage').then(module => ({ default: module.DemoAppOverviewPage })));
-const DemoAppSettingsPage = lazy(() => import('./DemoAppOverviewPage').then(module => ({ default: module.DemoAppSettingsPage })));
-const DemoAddServicePage = lazy(() => import('./DemoAppOverviewPage').then(module => ({ default: module.DemoAddServicePage })));
-const DemoServicePage = lazy(() => import('./DemoServicePage'));
-const DemoStoppedAppContent = lazy(() => import('./DemoServicePage').then(module => ({ default: module.DemoStoppedAppContent })));
+const DemoAppOverviewPage = lazy(() => import('./ui/DemoAppOverviewPage').then(module => ({ default: module.DemoAppOverviewPage })));
+const DemoAppSettingsPage = lazy(() => import('./ui/DemoAppOverviewPage').then(module => ({ default: module.DemoAppSettingsPage })));
+const DemoAddServicePage = lazy(() => import('./ui/DemoAppOverviewPage').then(module => ({ default: module.DemoAddServicePage })));
+const DemoServicePage = lazy(() => import('./ui/DemoServicePage'));
+const DemoStoppedAppContent = lazy(() => import('./ui/DemoServicePage').then(module => ({ default: module.DemoStoppedAppContent })));
 
 function DemoAppsRoute() {
   return isDemoMode() ? <Outlet /> : <Navigate to="/apps" replace />;

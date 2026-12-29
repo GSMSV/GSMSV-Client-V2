@@ -1,0 +1,283 @@
+import { useAppCreationScope, type DemoAppDrafts, type DemoCreation } from '../model/useAppCreationScope';
+import { useCallback, useId, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { useAppSourceDraft, type AppSourceType } from '../../../features/app/create-app';
+import { getSessionUser } from '../../../entities/session';
+import { Button, Combobox, SelectField, StepIndicator, TextField } from '../../../shared/ui/controls';
+import { Octicon } from '../../../shared/ui/icons';
+import { StudentShell } from '../../../widgets/student-shell';
+import { isDemoMode } from '../../../shared/demo';
+import { DemoCreateFormState } from './DemoCreateFormState';
+import {
+  Page,
+  Heading,
+  StepRow,
+  Steps,
+  StepLine,
+  Segmented,
+  Segment,
+  Card,
+  AccountRow,
+  AccountText,
+  Caption,
+  Body,
+  IconSlot,
+  FieldGrid,
+  DialogBackdrop,
+  Dialog,
+  DialogCopy,
+  DialogActions,
+  SourceUnavailable,
+} from './appCreateSourceStyles';
+import { Breadcrumb, DialogTitle, SectionTitle } from '../../../shared/ui/typography';
+
+type DialogKind = 'unsupported-source' | 'github-disconnected' | 'repository-inaccessible' | 'quota' | null;
+
+export default function AppCreateSourcePage({ teamId }: { teamId?: string }) {
+  const navigate = useNavigate();
+  const user = getSessionUser();
+  const demoMode = isDemoMode();
+  const location = useLocation();
+  const { draft, update, hasUnsavedInput } = useAppSourceDraft();
+  const [dialog, setDialog] = useState<DialogKind>(null);
+  const dialogId = useId();
+  const [demoDraft, setDemoDraft] = useState<ReturnType<DemoAppDrafts['readDemoAppDraft']> | null>(null);
+  const onDemoReady = useCallback(({ modules }: DemoCreation) => {
+    setDemoDraft(modules.draft.readDemoAppDraft(teamId) ?? modules.draft.getDefaultDemoAppSourceDraft());
+  }, [teamId]);
+  const { currentTeam, scopeOptions, demoModules, demoLoadError, retry } = useAppCreationScope(teamId, 'source', onDemoReady);
+  const github = demoMode ? demoModules?.profile.getDemoProfile()?.github : null;
+  const form = demoDraft ?? draft;
+  const setField = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
+    if (demoDraft) setDemoDraft(current => current && ({ ...current, [key]: value }));
+    else update(key, value);
+  };
+  const installRepository = () => {
+    if (github && demoModules?.draft.installDemoRepository(form.repository)) setDialog(null);
+  };
+  const [archiveError, setArchiveError] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const demoReady = Boolean(demoModules && demoDraft);
+
+  const sourceTypeLabels: Record<AppSourceType, string> = {
+    github: 'GitHub 저장소',
+    container: '컨테이너 이미지',
+    archive: '압축 파일',
+  };
+
+  const handleContinue = () => {
+    if (!demoMode && form.sourceType !== 'github') return;
+    const name = form.name.trim();
+    if (name.length < 1 || name.length > 30) return;
+    if (demoMode) {
+      if (!demoModules || !demoDraft) return;
+      setSaveError('');
+      const quota = demoModules.app.getDemoAppQuota(teamId ? { type: 'team', id: teamId } : demoModules.app.demoPersonalAppOwner);
+      if (quota.count >= quota.limit) { setDialog('quota'); return; }
+      if (form.sourceType === 'github' && !github && currentTeam?.status !== 'pending') { setDialog('github-disconnected'); return; }
+      if (form.sourceType === 'github' && !demoModules.draft.isDemoRepositoryAccessible(form.repository, demoModules.draft.getDemoInstalledRepositories())) {
+        setDialog('repository-inaccessible');
+        return;
+      }
+      if (!form.repository.trim() || (form.sourceType === 'github' && !form.branch)) return;
+      if (!demoModules.draft.saveDemoAppDraft(teamId, { ...form, name })) {
+        setSaveError('소스 입력을 저장하지 못했습니다. 다시 시도해 주세요.');
+        return;
+      }
+    } else {
+      const draftKey = teamId ? `gsmsv.app-create-source-draft:team:${teamId}` : 'gsmsv.app-create-source-draft';
+      sessionStorage.setItem(draftKey, JSON.stringify({ name, repository: draft.repository, branch: draft.branch, folder: draft.folder, watchPaths: draft.watchPaths }));
+    }
+    navigate(teamId ? `/teams/${encodeURIComponent(teamId)}/apps/new/service` : '/apps/new/service');
+  };
+
+  return (
+    <StudentShell
+      activeItem="apps"
+      scopeLabel={teamId ? '팀 Resources' : '내 Resources'}
+      scopeOptions={scopeOptions}
+      userName={user?.name ?? '사용자'}
+      hasUnsavedInput={demoDraft && demoModules ? Object.keys(demoDraft).some(key => demoDraft[key as keyof typeof demoDraft] !== demoModules.draft.getDefaultDemoAppSourceDraft()[key as keyof typeof demoDraft]) : hasUnsavedInput}
+    >
+      <Page>
+        <Breadcrumb>{teamId ? '팀 Apps' : 'Apps'}</Breadcrumb>
+        <Heading>어디서 코드를 가져오시겠습니까?</Heading>
+        <StepRow>
+          <Steps aria-label="앱 만들기 단계">
+            <StepIndicator number={1} label="소스" active />
+            <StepLine role="presentation" />
+            <StepIndicator number={2} label="서비스" />
+          </Steps>
+          <Button variant="primary" icon={<Octicon name="arrow-right" size={16} />} onClick={handleContinue} disabled={(demoMode && (!demoReady || !form.repository.trim())) || (!demoMode && form.sourceType !== 'github') || !form.name.trim() || form.name.trim().length > 30}>
+            다음: 서비스
+          </Button>
+        </StepRow>
+
+        {saveError && <SourceUnavailable role="alert"><Octicon name="alert" size={18} />{saveError}</SourceUnavailable>}
+
+        {demoMode && (demoLoadError || !demoReady) ? (
+          <DemoCreateFormState step="source" onRetry={demoLoadError ? retry : undefined} />
+        ) : <>
+          <Card>
+            <SectionTitle>소스</SectionTitle>
+            <Segmented aria-label="코드 소스 선택">
+              {(Object.keys(sourceTypeLabels) as AppSourceType[]).map(type => (
+                <Segment key={type} type="button" $selected={form.sourceType === type} aria-pressed={form.sourceType === type} disabled={demoMode && !demoReady} onClick={() => {
+                  if (type !== 'github') {
+                    if (demoDraft) setDemoDraft({ ...demoDraft, sourceType: type, repository: '', branch: '' });
+                    else setDialog('unsupported-source');
+                    return;
+                  }
+                  if (demoDraft && demoModules && demoDraft.sourceType !== 'github') setDemoDraft({ ...demoDraft, sourceType: type, repository: demoModules.draft.getDefaultDemoAppSourceDraft().repository, branch: 'main' });
+                  else setField('sourceType', type);
+                }}>{sourceTypeLabels[type]}</Segment>
+              ))}
+            </Segmented>
+            {demoMode && <Caption>압축 파일은 100 MB까지 올릴 수 있습니다.</Caption>}
+          </Card>
+
+          <Card>
+            <SectionTitle>{sourceTypeLabels[form.sourceType]}</SectionTitle>
+            {form.sourceType === 'github' ? <>
+              <AccountRow>
+                <IconSlot aria-hidden="true"><Octicon name="link" size={16} /></IconSlot>
+                <AccountText>
+                  <Caption>GitHub 계정</Caption>
+                <Body>{demoMode ? (github ? `${github} · 연결됨` : '연결되지 않음') : 'GitHub 연결 정보를 아직 불러올 수 없습니다.'}</Body>
+                </AccountText>
+              </AccountRow>
+              <AccountRow>
+                <IconSlot aria-hidden="true"><Octicon name="shield" size={16} /></IconSlot>
+                <AccountText>
+                  <Caption>GSMSV GitHub 앱</Caption>
+                  <Body>앱을 설치한 저장소만 고를 수 있습니다.</Body>
+                </AccountText>
+                <Button variant="ghost" icon={<Octicon name="link-external" size={16} />} disabled={!demoMode} onClick={() => { if (!github) setDialog('github-disconnected'); else installRepository(); }}>
+                  설치 저장소 바꾸기
+                </Button>
+              </AccountRow>
+              {!demoMode && <SourceUnavailable aria-live="polite" aria-atomic="true">
+                <Octicon name="info" size={18} />
+                현재 이 화면에서는 앱 이름만 저장됩니다. GitHub 저장소와 소스 설정은 전송되지 않습니다.
+              </SourceUnavailable>}
+                <Combobox
+                  label="저장소"
+                  value={form.repository}
+                  placeholder="저장소 검색"
+                  disabled={!demoMode}
+                  options={demoMode ? (demoModules?.draft.getDemoInstalledRepositories() ?? []).map(repository => ({ value: repository, label: repository })) : []}
+                  onChange={value => {
+                    setField('repository', value);
+                    setField('branch', 'main');
+                    if (demoMode) setField('name', value.split('/').at(-1) ?? '');
+                  }}
+                  onInputChange={value => {
+                    if (!demoMode) return;
+                    setField('repository', value);
+                    setField('name', value.split('/').at(-1) ?? '');
+                  }}
+                />
+                <FieldGrid $stacked={demoMode}>
+                  <SelectField
+                    label="브랜치"
+                    value={form.branch}
+                    placeholder="브랜치 선택"
+                    disabled={!demoMode}
+                    options={demoMode ? [{ value: 'main', label: 'main' }, { value: 'develop', label: 'develop' }] : []}
+                    onChange={value => setField('branch', value)}
+                  />
+                  <TextField
+                    label="폴더"
+                    value={form.folder}
+                    disabled={!demoMode}
+                    onChange={event => setField('folder', event.currentTarget.value)}
+                    hint="저장소 안에서 이 앱의 코드가 있는 폴더입니다."
+                  />
+                </FieldGrid>
+                <TextField
+                  label="감시 경로"
+                  value={form.watchPaths}
+                  placeholder="src/**, package.json"
+                  disabled={!demoMode}
+                  onChange={event => setField('watchPaths', event.currentTarget.value)}
+                  hint="이 경로의 파일이 바뀐 push만 배포합니다. 비워 두면 모든 push를 배포합니다."
+                />
+
+            </> : demoMode && form.sourceType === 'container' ? <>
+              <TextField label="컨테이너 이미지" value={form.repository} placeholder="ghcr.io/{사용자}/{이미지}:태그" onChange={event => setField('repository', event.currentTarget.value)}  />
+              <TextField label="앱 이름" value={form.name} maxLength={30} onChange={event => setField('name', event.currentTarget.value)} />
+            </> : demoMode && form.sourceType === 'archive' ? <>
+              <TextField label="앱 이름" value={form.name} maxLength={30} onChange={event => setField('name', event.currentTarget.value)} />
+              <TextField label="압축 파일" value={form.repository} error={archiveError || undefined} placeholder="ZIP 파일 선택" disabled />
+              <Button variant="secondary" onClick={() => document.getElementById('demo-app-archive')?.click()}>압축 파일 선택</Button>
+              <input id="demo-app-archive" type="file" accept=".zip,.tar,.gz" hidden onChange={event => {
+                const file = event.currentTarget.files?.[0];
+                if (!file) return;
+                if (file.size > 100 * 1024 * 1024) { setField('repository', ''); setArchiveError('압축 파일은 100 MB까지 올릴 수 있습니다.'); return; }
+                setArchiveError('');
+                setField('repository', file.name);
+              }} />
+            </> : <SourceUnavailable aria-live="polite" aria-atomic="true">
+              <Octicon name="info" size={18} />
+              이 소스 방식은 아직 연결되지 않았습니다.
+            </SourceUnavailable>}
+          </Card>
+
+          {form.sourceType === 'github' && <Card>
+            <SectionTitle>기본 정보</SectionTitle>
+            <TextField
+              label="앱 이름"
+              value={form.name}
+              maxLength={30}
+              onChange={event => setField('name', event.currentTarget.value)}
+              hint={demoMode ? "저장소 이름을 그대로 썼습니다. 앱 설정에서 바꿀 수 있습니다." : "앞뒤 공백을 제외하고 1~30자로 입력해 주세요. 현재 계약은 이 이름만 저장합니다."}
+            />
+          </Card>}
+        </>}
+      </Page>
+
+      {demoMode && dialog && dialog !== 'unsupported-source' && <DialogBackdrop layout="viewport" backdrop="strong" labelledBy={`${dialogId}-title`} onDismiss={() => setDialog(null)} dismissOnBackdrop>
+        <Dialog>
+          <DialogTitle id={`${dialogId}-title`}>{dialog === 'quota' ? '앱을 더 만들 수 없습니다' : dialog === 'github-disconnected' ? 'GitHub 계정을 먼저 연결해 주세요' : '저장소에 접근할 수 없습니다'}</DialogTitle>
+          <DialogCopy>{dialog === 'quota' ? <>
+            <span>· {teamId ? '팀 앱을 모두 쓰고 있습니다.' : '내 앱 2개를 모두 쓰고 있습니다.'}</span>
+            <span>· 쓰지 않는 앱을 지우면 다시 만들 수 있습니다.</span>
+            {!teamId && <span>· 더 필요하면 팀을 만들어 팀 앱을 쓰세요.</span>}
+          </> : dialog === 'github-disconnected' ? <>
+            <span>· GitHub 저장소에서 배포하려면 계정 설정에서 GitHub를 연결해야 합니다.</span>
+            <span>· 연결을 마치면 이 화면으로 돌아옵니다.</span>
+          </> : <>
+            <span>· {form.repository}에 GSMSV GitHub 앱이 설치되지 않았습니다.</span>
+            <span>· GitHub에서 설치할 저장소에 추가한 뒤 다시 골라 주세요.</span>
+          </>}</DialogCopy>
+          <DialogActions>
+            {dialog === 'quota' ? <>
+              <Button variant="secondary" onClick={() => navigate(teamId ? `/teams/${encodeURIComponent(teamId)}/apps` : '/apps')}>Apps 목록</Button>
+              {!teamId && <Button onClick={() => navigate('/teams/new')}>팀 만들기</Button>}
+            </> : dialog === 'github-disconnected' ? <>
+              <Button variant="secondary" onClick={() => setDialog(null)}>취소</Button>
+              <Button onClick={() => { demoModules?.draft.saveDemoAppDraft(teamId, form); navigate('/settings', { state: { returnTo: location.pathname } }); }}>계정 설정에서 연결</Button>
+            </> : <>
+              <Button variant="secondary" onClick={handleContinue}>다시 확인</Button>
+              <Button onClick={installRepository}>설치 저장소 바꾸기</Button>
+            </>}
+          </DialogActions>
+        </Dialog>
+      </DialogBackdrop>}
+      {dialog === 'unsupported-source' && <DialogBackdrop layout="viewport" backdrop="strong" labelledBy={`${dialogId}-title`} describedBy={`${dialogId}-copy`} onDismiss={() => setDialog(null)} dismissOnBackdrop>
+        <Dialog>
+          <DialogTitle id={`${dialogId}-title`}>이 소스는 준비 중입니다</DialogTitle>
+          <DialogCopy id={`${dialogId}-copy`}>
+            {dialog === 'unsupported-source' ? <>
+              <span>앱 이름만 저장됩니다. 저장소·이미지·압축 파일 배포는 아직 연결되지 않았습니다.</span>
+              <span>GitHub를 선택하면 앱 이름만으로 기본 앱을 만들 수 있지만 소스 설정은 저장되지 않습니다.</span>
+            </> : null}
+          </DialogCopy>
+          <DialogActions>
+            <Button variant="secondary" onClick={() => setDialog(null)}>닫기</Button>
+          </DialogActions>
+        </Dialog>
+      </DialogBackdrop>}
+    </StudentShell>
+  );
+}

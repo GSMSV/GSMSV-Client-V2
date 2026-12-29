@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { indexedDB } from 'fake-indexeddb';
+import { visitDemo } from '../../shared/testing';
 import {
   acceptDemoTeamInvitation,
   createDemoTeam,
@@ -10,34 +10,13 @@ import {
 } from './demo';
 
 function visit(mode: '1' | 'fixture') {
-  const data = new Map<string, string>();
-  const session = new Map<string, string>([['gsmsv.session.user', JSON.stringify({ id: 'demo-student', name: '김지민', role: 'user' })]]);
-  Object.defineProperty(globalThis, 'window', {
-    configurable: true,
-    value: {
-      location: { search: `?demo=${mode}` },
-      indexedDB,
-      addEventListener: () => undefined,
-      localStorage: {
-        getItem: (key: string) => data.get(key) ?? null,
-        setItem: (key: string, value: string) => { data.set(key, value); },
-        removeItem: (key: string) => { data.delete(key); },
-        key: (index: number) => [...data.keys()][index] ?? null,
-        get length() { return data.size; },
-      },
-      sessionStorage: {
-        getItem: (key: string) => session.get(key) ?? null,
-        setItem: (key: string, value: string) => { session.set(key, value); },
-        removeItem: (key: string) => { session.delete(key); },
-      },
-      dispatchEvent: () => true,
-    },
-  });
+  visitDemo('?demo=' + mode);
+  window.sessionStorage.setItem('gsmsv.session.user', JSON.stringify({ id: 'demo-student', name: '김지민', role: 'user' }));
 }
 
 afterEach(() => {
   vi.useRealTimers();
-  Reflect.deleteProperty(globalThis, 'window');
+  vi.unstubAllGlobals();
 });
 
 describe('isDemoTeamInvitationExpired', () => {

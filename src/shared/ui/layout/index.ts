@@ -1,3 +1,4 @@
+export { GridTable } from './GridTable';
 export { PageContainer } from './PageContainer';
 export {
   ResourceListCards,

@@ -1,6 +1,5 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useState } from 'react';
 import styled from 'styled-components';
-import { getNextEnabledIndex, useDismissOnOutside } from '../../lib';
 import { font } from '../../theme';
 import { Octicon } from '../icons';
 import { AnchoredField, FieldLabel, FieldMessage } from './Field';
@@ -28,7 +27,8 @@ export interface ComboboxProps extends SelectFieldProps {
   onInputChange?: (query: string) => void;
 }
 
-const Trigger = styled.button<{ $open: boolean; $invalid: boolean; $disabled: boolean }>`
+const Trigger = styled.div<{ $invalid: boolean; $disabled: boolean }>`
+  position: relative;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -37,8 +37,8 @@ const Trigger = styled.button<{ $open: boolean; $invalid: boolean; $disabled: bo
   justify-content: space-between;
   gap: ${({ theme }) => theme.space[8]}px;
   padding: 0 ${({ theme }) => theme.space[16]}px;
-  border: ${({ theme, $invalid, $open }) =>
-    $invalid ? `1px solid ${theme.colors.danger}` : $open ? `2px solid ${theme.colors.primary}` : `1px solid ${theme.colors.border}`};
+  border: ${({ theme, $invalid }) =>
+    $invalid ? `1px solid ${theme.colors.danger}` : `1px solid ${theme.colors.border}`};
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.field};
@@ -47,17 +47,15 @@ const Trigger = styled.button<{ $open: boolean; $invalid: boolean; $disabled: bo
   cursor: ${({ $disabled }) => ($disabled ? 'not-allowed' : 'pointer')};
   opacity: ${({ $disabled }) => ($disabled ? 0.65 : 1)};
 
-  &:hover:not(:disabled):not([aria-expanded='true']) {
+  &:hover:not(:has(select:disabled)) {
     border-color: ${({ theme, $invalid }) => ($invalid ? theme.colors.danger : theme.colors.faint)};
   }
 
-  &:focus-visible {
+  &:has(select:focus-visible), &:has(select:open) {
     border: 2px solid ${({ theme, $invalid }) => ($invalid ? theme.colors.danger : theme.colors.primary)};
   }
 
-  &:disabled {
-    cursor: not-allowed;
-  }
+  &:has(select:open) svg { transform: rotate(180deg); }
 `;
 
 const ValueText = styled.span<{ $placeholder: boolean }>`
@@ -68,80 +66,26 @@ const ValueText = styled.span<{ $placeholder: boolean }>`
   white-space: nowrap;
 `;
 
-const Caret = styled.span<{ $open: boolean }>`
+const Caret = styled.span`
   display: inline-block;
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
   color: ${({ theme }) => theme.colors.muted};
-  transform: rotate(${({ $open }) => ($open ? '180deg' : '0deg')});
-  transition: transform 120ms ease;
 
   & > svg {
     display: block;
   }
 `;
 
-const Menu = styled.ul`
+// 선택과 키보드 조작은 네이티브 select에 맡기고 닫힌 상태의 글자와 아이콘만 따로 그린다.
+const NativeSelect = styled.select`
   position: absolute;
-  z-index: 1100;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  display: flex;
-  max-height: 264px;
-  flex-direction: column;
-  overflow-y: auto;
-  margin: 0;
-  padding: ${({ theme }) => theme.space[4]}px;
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  gap: 2px;
-  background: ${({ theme }) => theme.colors.surface};
-  box-shadow: 0 12px 16px rgba(0, 0, 0, 0.45);
-  list-style: none;
-`;
-
-const OptionButton = styled.button<{ $selected: boolean }>`
-  display: flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: space-between;
-  gap: ${({ theme }) => theme.space[8]}px;
-  padding: 9px 12px;
-  border: 0;
-  border-radius: ${({ theme }) => theme.radii.base}px;
-  color: ${({ theme, $selected }) => ($selected ? theme.colors.primary : theme.colors.text)};
-  background: ${({ theme, $selected }) => ($selected ? theme.colors.primarySoft : 'transparent')};
-  font-family: ${({ theme }) => theme.typography.bodySmall.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.bodySmall.size}px;
-  line-height: ${({ theme }) => theme.typography.bodySmall.lineHeight}px;
-  text-align: left;
-  cursor: pointer;
-
-  &:hover:not(:disabled):not([aria-selected='true']),
-  &:focus-visible:not([aria-selected='true']) {
-    background: ${({ theme }) => theme.colors.overlayHover};
-    outline: none;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.65;
-  }
-`;
-
-const OptionCopy = styled.span`
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-`;
-
-const Caption = styled.span`
-  color: ${({ theme }) => theme.colors.muted};
-  font-family: ${({ theme }) => theme.typography.caption.family}, sans-serif;
-  font-size: ${({ theme }) => theme.typography.caption.size}px;
-  line-height: ${({ theme }) => theme.typography.caption.lineHeight}px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
 `;
 
 function getOptionLabel(options: SelectOption[], value?: string) {
@@ -158,115 +102,44 @@ export function SelectField({
   disabled = false,
   onChange,
 }: SelectFieldProps) {
-  const generatedId = useId();
-  const id = `select-${generatedId}`;
-  const listId = `${id}-listbox`;
-  const [open, setOpen] = useState(false);
+  const id = useId();
   const [internalValue, setInternalValue] = useState(defaultValue);
-  const [activeValue, setActiveValue] = useState<string | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const selectedValue = value ?? internalValue;
-  const selectedLabel = getOptionLabel(options, selectedValue);
-  const activeIndex = activeValue === null ? -1 : options.findIndex(option => option.value === activeValue);
-
-  const commit = (option: SelectOption) => {
-    if (option.disabled) return;
-    if (value === undefined) setInternalValue(option.value);
-    onChange?.(option.value);
-    setOpen(false);
-    setActiveValue(null);
-    triggerRef.current?.focus();
-  };
-
-  useDismissOnOutside(rootRef, open, (reason) => {
-    setOpen(false);
-    setActiveValue(null);
-    if (reason === 'escape') triggerRef.current?.focus();
-  });
-
-  const move = (direction: 1 | -1) => {
-    const next = getNextEnabledIndex(options.map(option => Boolean(option.disabled)), activeIndex, direction);
-    if (next >= 0) setActiveValue(options[next].value);
-  };
-
-  const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (!open) setOpen(true);
-      move(event.key === 'ArrowDown' ? 1 : -1);
-    } else if (event.key === 'Escape') {
-      setOpen(false);
-      setActiveValue(null);
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      const activeOption = activeIndex >= 0 ? options[activeIndex] : undefined;
-      if (open && activeOption) {
-        commit(activeOption);
-      } else {
-        setOpen(current => !current);
-        if (open) setActiveValue(null);
-      }
-    }
-  };
+  const selected = value ?? internalValue;
+  const selectedLabel = getOptionLabel(options, selected);
 
   return (
-    <AnchoredField ref={rootRef}>
-      {label && <FieldLabel id={`${id}-label`} htmlFor={id}>{label}</FieldLabel>}
-      <Trigger
-        ref={triggerRef}
-        id={id}
-        type="button"
-        $open={open}
-        $invalid={Boolean(error)}
-        $disabled={disabled}
-        disabled={disabled}
-        role="combobox"
-        aria-labelledby={label ? `${id}-label` : undefined}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-activedescendant={activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
-        aria-invalid={error ? 'true' : undefined}
-        onClick={() => {
-          setOpen(current => !current);
-          if (open) setActiveValue(null);
-        }}
-        onKeyDown={onTriggerKeyDown}
-      >
-        <ValueText $placeholder={!selectedLabel}>{selectedLabel ?? placeholder}</ValueText>
-        <Caret $open={open} aria-hidden="true"><Octicon name="chevron-down" size={16} /></Caret>
-      </Trigger>
-      {open && (
-        <Menu id={listId} role="listbox" aria-labelledby={label ? `${id}-label` : undefined}>
-          {options.map((option, index) => (
-            <li key={option.value} role="presentation">
-              <OptionButton
-                id={`${listId}-${index}`}
-                type="button"
-                role="option"
-                aria-selected={option.value === selectedValue}
-                disabled={option.disabled}
-                $selected={option.value === selectedValue || index === activeIndex}
-                onMouseEnter={() => setActiveValue(option.value)}
-                onClick={() => commit(option)}
-              >
-                <OptionCopy>
-                  <span>{option.label}</span>
-                  {option.caption && <Caption>{option.caption}</Caption>}
-                </OptionCopy>
-                {option.value === selectedValue && <Octicon name="check" size={16} />}
-              </OptionButton>
-            </li>
+    <AnchoredField>
+      {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
+      <Trigger $invalid={Boolean(error)} $disabled={disabled}>
+        <ValueText aria-hidden="true" $placeholder={!selectedLabel}>{selectedLabel ?? placeholder}</ValueText>
+        <Caret aria-hidden="true"><Octicon name="chevron-down" size={16} /></Caret>
+        <NativeSelect
+          id={id}
+          value={selectedLabel === undefined ? '' : selected}
+          disabled={disabled}
+          aria-label={label ? undefined : placeholder}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onChange={event => {
+            const next = event.currentTarget.value;
+            if (value === undefined) setInternalValue(next);
+            onChange?.(next);
+          }}
+        >
+          {!options.some(option => option.value === '') && <option value="" disabled hidden>{placeholder}</option>}
+          {options.map(option => (
+            <option key={option.value} value={option.value} disabled={option.disabled}>
+              {option.caption ? `${option.label} · ${option.caption}` : option.label}
+            </option>
           ))}
-        </Menu>
-      )}
-      {error && <FieldMessage as="span" $error role="alert">{error}</FieldMessage>}
+        </NativeSelect>
+      </Trigger>
+      {error && <FieldMessage id={`${id}-error`} as="span" $error role="alert">{error}</FieldMessage>}
     </AnchoredField>
   );
 }
 
-const ComboControl = styled.div<{ $open: boolean; $invalid: boolean; $disabled: boolean }>`
+const ComboControl = styled.div<{ $invalid: boolean; $disabled: boolean }>`
   box-sizing: border-box;
   display: flex;
   width: 100%;
@@ -275,8 +148,8 @@ const ComboControl = styled.div<{ $open: boolean; $invalid: boolean; $disabled: 
   align-items: center;
   gap: ${({ theme }) => theme.space[8]}px;
   padding: 0 ${({ theme }) => theme.space[16]}px;
-  border: ${({ theme, $invalid, $open }) =>
-    $invalid ? `1px solid ${theme.colors.danger}` : $open ? `2px solid ${theme.colors.primary}` : `1px solid ${theme.colors.border}`};
+  border: ${({ theme, $invalid }) =>
+    $invalid ? `1px solid ${theme.colors.danger}` : `1px solid ${theme.colors.border}`};
   border-radius: ${({ theme }) => theme.radii.base}px;
   color: ${({ theme }) => theme.colors.muted};
   background: ${({ theme }) => theme.colors.field};
@@ -314,6 +187,7 @@ const ComboInput = styled.input`
   font-size: ${({ theme }) => theme.typography.bodySmall.size}px;
 
   &:focus { outline: none; }
+  &::-webkit-calendar-picker-indicator { display: none !important; }
 
   &::placeholder {
     color: ${({ theme }) => theme.colors.faint};
@@ -337,111 +211,53 @@ export function Combobox({
   onChange,
   onInputChange,
 }: ComboboxProps) {
-  const generatedId = useId();
-  const id = `combobox-${generatedId}`;
-  const listId = `${id}-listbox`;
-  const [open, setOpen] = useState(false);
+  const id = useId();
+  const listId = `${id}-suggestions`;
   const [internalValue, setInternalValue] = useState(defaultValue ?? '');
-  const [query, setQuery] = useState('');
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const selectedValue = value ?? internalValue;
-  const rootRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const filteredOptions = useMemo(
-    () => options.filter((option) => option.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())),
-    [options, query],
-  );
-
-  const commit = (option: SelectOption) => {
-    if (option.disabled) return;
-    if (value === undefined) setInternalValue(option.value);
-    onChange?.(option.value);
-    setQuery('');
-    setOpen(false);
-    setActiveIndex(-1);
-  };
-
-  useDismissOnOutside(rootRef, open, () => {
-    setOpen(false);
-    setActiveIndex(-1);
-  });
-
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') {
-      setOpen(false);
-      setActiveIndex(-1);
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      setOpen(true);
-      const next = getNextEnabledIndex(
-        filteredOptions.map(option => Boolean(option.disabled)),
-        activeIndex,
-        event.key === 'ArrowDown' ? 1 : -1,
-      );
-      if (next >= 0) setActiveIndex(next);
-    } else if (event.key === 'Enter' && open && activeIndex >= 0) {
-      event.preventDefault();
-      const option = filteredOptions[activeIndex];
-      if (option) commit(option);
-    }
-  };
+  const [query, setQuery] = useState<string | null>(null);
+  const selected = value ?? internalValue;
+  const displayValue = getOptionLabel(options, selected) ?? selected;
 
   return (
-    <AnchoredField ref={rootRef}>
-      {label && <FieldLabel id={`${id}-label`} htmlFor={id}>{label}</FieldLabel>}
-      <ComboControl $open={open} $invalid={Boolean(error)} $disabled={disabled}>
+    <AnchoredField>
+      {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
+      <ComboControl $invalid={Boolean(error)} $disabled={disabled}>
         <ComboIcon aria-hidden="true"><Octicon name="search" size={16} /></ComboIcon>
         <ComboInput
-        ref={inputRef}
-        id={id}
-        role="combobox"
-        value={open ? query : getOptionLabel(options, selectedValue) ?? query}
-        placeholder={placeholder}
-        disabled={disabled}
-        aria-labelledby={label ? `${id}-label` : undefined}
-        aria-autocomplete="list"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-activedescendant={activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
-        aria-invalid={error ? 'true' : undefined}
-        onFocus={() => setOpen(true)}
-        onChange={(event) => {
-          setQuery(event.currentTarget.value);
-          setOpen(true);
-          setActiveIndex(-1);
-          onInputChange?.(event.currentTarget.value);
-        }}
-        onKeyDown={onKeyDown}
+          id={id}
+          list={listId}
+          value={query ?? displayValue}
+          placeholder={placeholder}
+          disabled={disabled}
+          aria-label={label ? undefined : placeholder}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onFocus={event => {
+            setQuery('');
+            event.currentTarget.select();
+          }}
+          onBlur={() => setQuery(null)}
+          onKeyDown={event => {
+            if (event.key === 'Escape') setQuery(null);
+          }}
+          onChange={event => {
+            const next = event.currentTarget.value;
+            setQuery(next);
+            onInputChange?.(next);
+            const match = options.find(option => !option.disabled && option.label === next);
+            if (!match) return;
+            if (value === undefined) setInternalValue(match.value);
+            onChange?.(match.value);
+          }}
         />
-        <ComboIcon $open={open} aria-hidden="true"><Octicon name="chevron-down" size={16} /></ComboIcon>
-      </ComboControl>
-      {open && (
-        <Menu id={listId} role="listbox" aria-labelledby={label ? `${id}-label` : undefined}>
-          {filteredOptions.map((option, index) => (
-            <li key={option.value} role="presentation">
-              <OptionButton
-                id={`${listId}-${index}`}
-                type="button"
-                role="option"
-                aria-selected={option.value === selectedValue}
-                disabled={option.disabled}
-                $selected={option.value === selectedValue || activeIndex === index}
-                onMouseEnter={() => setActiveIndex(index)}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => commit(option)}
-              >
-                <OptionCopy>
-                  <span>{option.label}</span>
-                  {option.caption && <Caption>{option.caption}</Caption>}
-                </OptionCopy>
-                {option.value === selectedValue && <Octicon name="check" size={16} />}
-              </OptionButton>
-            </li>
+        <datalist id={listId}>
+          {options.map(option => (
+            <option key={option.value} value={option.label} disabled={option.disabled}>{option.caption ?? option.label}</option>
           ))}
-        </Menu>
-      )}
-      {error && <FieldMessage as="span" $error role="alert">{error}</FieldMessage>}
+        </datalist>
+        <ComboIcon $open={query !== null} aria-hidden="true"><Octicon name="chevron-down" size={16} /></ComboIcon>
+      </ComboControl>
+      {error && <FieldMessage id={`${id}-error`} as="span" $error role="alert">{error}</FieldMessage>}
     </AnchoredField>
   );
 }

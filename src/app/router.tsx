@@ -1,39 +1,39 @@
-import { lazy, Suspense, type ComponentType } from 'react';
+import { Suspense, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet, useParams, type RouteObject } from 'react-router';
-import { loginCallbackLoader } from '../pages/auth/callback/loader';
-import NotFoundPage, { RouteErrorBoundary } from '../pages/not-found/NotFoundPage';
-import { getSessionUser } from '../entities/session';
-import { isDemoMode } from '../shared/demo';
-import { ensureWorkspaceSession } from '../shared/demo/model/ensureWorkspaceSession';
-import { GlobalStateDialogs } from '../widgets/student-shell';
+import { clearSessionUser } from '../entities/session';
+import { onSessionExpired } from '../shared/api';
+import { loadWorkspaceSession, loginPath, SessionError } from './session/workspaceSession';
+import { applyDemoMode, isDemoMode } from '../shared/demo';
 import { useRouteFocus } from '../shared/lib';
-
-const DesignSystemPage = lazy(() => import('../pages/design-system/DesignSystemPage'));
-const PersonalResourcesPage = lazy(() => import('../pages/home/PersonalResourcesPage'));
-const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
-const DatabaseListPage = lazy(() => import('../pages/database/DatabaseListPage'));
-const DatabaseCreatePage = lazy(() => import('../pages/database/DatabaseCreatePage'));
-const DatabaseDetailPage = lazy(() => import('../pages/database/DatabaseDetailPage'));
-const DatabaseBackupsPage = lazy(() => import('../pages/database/DatabaseBackupsPage'));
-const DatabaseSettingsPage = lazy(() => import('../pages/database/DatabaseSettingsPage'));
-const AppsListPage = lazy(() => import('../pages/apps/AppsListPage'));
-const TeamAppsListPage = lazy(() => import('../pages/apps/TeamAppsListPage'));
-const AppCreateSourcePage = lazy(() => import('../pages/apps/AppCreateSourcePage'));
-const AppCreateServicePage = lazy(() => import('../pages/apps/AppCreateServicePage'));
-const AppSettingsPage = lazy(() => import('../pages/apps/AppSettingsPage'));
-const AppOverviewPage = lazy(() => import('../pages/apps/AppOverviewPage'));
-const TeamsHomePage = lazy(() => import('../pages/teams/TeamsHomePage'));
-const TeamCreatePage = lazy(() => import('../pages/teams/TeamCreatePage'));
-const TeamSettingsPage = lazy(() => import('../pages/teams/TeamSettingsPage'));
-const TeamInvitationAcceptPage = lazy(() => import('../pages/teams/TeamInvitationAcceptPage'));
-const VMNetworkPage = lazy(() => import('../pages/network/VMNetworkPage'));
-const AccountSettingsPage = lazy(() => import('../pages/settings/AccountSettingsPage'));
-const NotificationSettingsPage = lazy(() => import('../pages/settings/NotificationSettingsPage'));
-const PublicStatusPage = lazy(() => import('../pages/status/PublicStatusPage'));
-const PublicDocsPage = lazy(() => import('../pages/docs/PublicDocsPage'));
-const AuthenticatedDocsPage = lazy(() => import('../pages/docs/AuthenticatedDocsPage'));
-const AdminInfrastructurePage = lazy(() => import('../pages/admin/AdminInfrastructurePage'));
-const ServerlessListPage = lazy(() => import('../pages/serverless/ServerlessListPage'));
+import { GlobalStateDialogs } from '../widgets/student-shell';
+import { ensureWorkspaceSession } from './session/ensureWorkspaceSession';
+import { AdminInfrastructurePage } from '../pages/admin';
+import {
+  loadAppRoutes,
+  AppsListPage,
+  TeamAppsListPage,
+  AppCreateSourcePage,
+  AppCreateServicePage,
+  AppSettingsPage,
+  AppOverviewPage,
+} from '../pages/apps';
+import { loadRoleSelection, loginCallbackLoader, LoginPage } from '../pages/auth';
+import {
+  DatabaseListPage,
+  DatabaseCreatePage,
+  DatabaseDetailPage,
+  DatabaseBackupsPage,
+  DatabaseSettingsPage,
+} from '../pages/database';
+import { DesignSystemPage } from '../pages/design-system';
+import { PublicDocsPage, AuthenticatedDocsPage } from '../pages/docs';
+import { PersonalResourcesPage } from '../pages/home';
+import NotFoundPage, { RouteErrorBoundary } from '../pages/not-found';
+import { loadServerlessRoutes, ServerlessListPage } from '../pages/serverless';
+import { AccountSettingsPage, NotificationSettingsPage } from '../pages/settings';
+import { PublicStatusPage } from '../pages/status';
+import { TeamsHomePage, TeamCreatePage, TeamSettingsPage, TeamInvitationAcceptPage } from '../pages/teams';
+import { loadVmRoutes, VMNetworkPage } from '../pages/vm';
 
 /** 화면 코드를 받는 동안은 비워 둔다(각 화면이 자체 로딩 상태를 그린다). */
 function page(Page: ComponentType) {
@@ -50,7 +50,6 @@ function TeamHomeRoute() {
 }
 
 function HomeRoute() {
-  if (!isDemoMode() && !getSessionUser()) return <Navigate to="/login" replace />;
   return (
     <Suspense fallback={null}>
       <PersonalResourcesPage />
@@ -81,14 +80,14 @@ function VMNetworkRoute() {
 let demoRoutes: RouteObject[] = [];
 let demoSessionGate: RouteObject['Component'];
 
-if (import.meta.env.DEV || isDemoMode()) {
+if (isDemoMode()) {
   const [roleSelection, vms, databaseSupport, apps, serverless, sessionGate] = await Promise.all([
-    import('../pages/auth/RoleSelectionDemoPage'),
-    import('../pages/vm/demoRoutes'),
-    import('../pages/demo-workflows/routes'),
-    import('../pages/apps/demoRoutes'),
-    import('../pages/serverless/routes'),
-    import('../pages/demo/DemoSessionGate'),
+    loadRoleSelection(),
+    loadVmRoutes(),
+    import('./workflowRoutes'),
+    loadAppRoutes(),
+    loadServerlessRoutes(),
+    import('../pages/demo-session'),
   ]);
   const RoleSelectionDemoPage = roleSelection.default;
   demoSessionGate = sessionGate.default;
@@ -251,15 +250,42 @@ function AppRoot() {
   );
 }
 
+// 초대 수락 화면은 로그인 전에도 토큰을 처리한다. OAuth 콜백과 병렬로 세션을 확인하지 않는다.
+const publicPaths = new Set(['/login', '/login/callback', '/teams/invitations/accept', '/docs', '/status', '*']);
+const apiRoutes: RouteObject[] = [
+  ...routes.filter(route => publicPaths.has(route.path ?? '')),
+  {
+    id: 'workspace',
+    loader: loadWorkspaceSession,
+    errorElement: <SessionError />,
+    children: [
+      ...routes.filter(route => !publicPaths.has(route.path ?? '') && route.path !== '/__design-system'),
+      { path: '/teams/:teamId/vms/:vmGrn/network', element: page(VMNetworkRoute) },
+    ],
+  },
+];
+
 export const router = createBrowserRouter([{
   Component: AppRoot,
   loader: ({ request }) => {
-    ensureWorkspaceSession(new URL(request.url).pathname);
+    const url = new URL(request.url);
+    applyDemoMode(url.search);
+    ensureWorkspaceSession(url.pathname);
     return null;
   },
   errorElement: <RouteErrorBoundary />,
-  children: demoSessionGate ? [{ Component: demoSessionGate, children: routes }] : routes,
+  children: demoSessionGate ? [{ Component: demoSessionGate, children: routes }] : apiRoutes,
 }]);
+
+if (!isDemoMode()) {
+  const unsubscribe = onSessionExpired(() => {
+    const { matches, location, navigation } = router.state;
+    if (navigation.state !== 'idle' || !matches.some(match => match.route.id === 'workspace')) return;
+    clearSessionUser();
+    void router.navigate(loginPath(location), { replace: true });
+  });
+  import.meta.hot?.dispose(unsubscribe);
+}
 
 function AppSettingsRoute() {
   const { appGrn } = useParams<{ appGrn: string }>();

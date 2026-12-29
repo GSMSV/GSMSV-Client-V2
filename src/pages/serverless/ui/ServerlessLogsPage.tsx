@@ -1,0 +1,478 @@
+import { useState } from 'react';
+import styled from 'styled-components';
+import { Button } from '../../../shared/ui/controls';
+import { Pagination } from '../../../shared/ui/data-display';
+import { Banner, ModalSurface } from '../../../shared/ui/feedback';
+import { Octicon } from '../../../shared/ui/icons';
+import { ServerlessStateCard, StateCopy } from './ServerlessStateCard';
+import { font } from '../../../shared/theme';
+import { GridTable, PageContainer } from '../../../shared/ui/layout';
+import { Breadcrumb, DialogTitle, Lead, SectionTitle, TitleGroup } from '../../../shared/ui/typography';
+
+export type ServerlessLogsTab = 'code' | 'versions' | 'triggers' | 'environment' | 'test' | 'logs';
+export type ServerlessRunResult = 'success' | 'failure' | 'timeout';
+
+export interface ServerlessRunLog {
+  id: string;
+  result: ServerlessRunResult;
+  startedAt: string;
+  path: string;
+  duration: string;
+  outputLines?: string[];
+}
+
+export interface ServerlessLogsPageProps {
+  functionName: string;
+  runs?: ServerlessRunLog[];
+  totalCount?: number;
+  page?: number;
+  pageSize?: number;
+  selectedRunId?: string | null;
+  emptyMessage?: string;
+  enabledTabs?: readonly ServerlessLogsTab[];
+  onSelectTab?: (tab: ServerlessLogsTab) => void;
+  /** 펼칠 실행 ID. 이미 펼친 행을 다시 누르면 null(접기)을 전달한다. */
+  onSelectRun?: (runId: string | null) => void;
+  onPageChange?: (page: number) => void;
+  onRefresh?: () => void;
+  onDeleteAll?: () => void;
+  /** 빈 상태의 "테스트 실행" */
+  onTest?: () => void;
+}
+
+const tabs: Array<{ id: ServerlessLogsTab; label: string }> = [
+  { id: 'code', label: '코드' },
+  { id: 'versions', label: '버전' },
+  { id: 'triggers', label: 'Trigger' },
+  { id: 'environment', label: '환경변수' },
+  { id: 'test', label: '테스트' },
+  { id: 'logs', label: 'Logs' },
+];
+
+const Heading = styled.div`
+  display: flex;
+  width: 100%;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+`;
+
+const Title = styled.h1`
+  overflow: hidden;
+  margin: 0;
+  color: ${({ theme }) => theme.colors.text};
+  ${font('h1')}
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const TabsAndActions = styled.div`
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  @media (max-width: 760px) { flex-wrap: wrap; }
+`;
+
+const Tabs = styled.nav`
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+
+  @media (max-width: 760px) {
+    width: 100%;
+    flex: 1 1 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+`;
+
+const Tab = styled.button<{ $active: boolean }>`
+  display: inline-flex;
+  min-width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 0;
+  border-radius: ${({ theme }) => theme.radii.base}px;
+  color: ${({ theme, $active }) => $active ? theme.colors.primary : theme.colors.muted};
+  white-space: nowrap;
+  background: ${({ theme, $active }) => $active ? theme.colors.primarySoft : 'transparent'};
+  ${font('button')}
+  cursor: pointer;
+
+  &:hover:not(:disabled):not([aria-current='page']) { background: ${({ theme }) => theme.colors.overlayHover}; }
+  &:active:not(:disabled):not([aria-current='page']) { background: ${({ theme }) => theme.colors.overlayPressed}; }
+  &:focus-visible { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: 2px; }
+  &:disabled { color: ${({ theme }) => theme.colors.faint}; cursor: not-allowed; opacity: 0.65; }
+`;
+
+const Actions = styled.div`
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+`;
+
+const Surface = styled.section`
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: ${({ theme }) => theme.radii.base}px;
+  background: ${({ theme }) => theme.colors.surface};
+
+  @media (max-width: 600px) { padding: 16px; }
+`;
+
+const TableViewport = styled.div`
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  max-height: 262px;
+  scrollbar-width: thin;
+`;
+
+const RunRows = styled.tbody`
+  scrollbar-color: ${({ theme }) => `${theme.colors.faint} ${theme.colors.sidebar}`};
+`;
+
+const Row = styled.tr`
+  display: grid;
+  min-width: 650px;
+  grid-template-columns: 219px 300px 200px 180px minmax(120px, 1fr);
+  align-items: stretch;
+  width: 100%;
+
+  @media (max-width: 1440px) {
+    grid-template-columns: minmax(110px, 1fr) minmax(160px, 1.4fr) minmax(120px, 1fr) minmax(100px, 0.9fr) minmax(100px, 0.9fr);
+  }
+`;
+
+const TableHeader = styled(Row)`
+  min-height: 42px;
+  border-radius: ${({ theme }) => theme.radii.base}px;
+  background: ${({ theme }) => theme.colors.raised};
+`;
+
+const HeaderCell = styled.th`
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding: 12px;
+  color: ${({ theme }) => theme.colors.muted};
+  ${font('label')}
+`;
+
+const DataRow = styled(Row)<{ $selected: boolean }>`
+  position: relative;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: 0;
+  background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : theme.colors.surface};
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { background: ${({ theme, $selected }) => $selected ? theme.colors.primarySoft : theme.colors.overlayHover}; }
+  &:focus-within { outline: 2px solid ${({ theme }) => theme.colors.primary}; outline-offset: -2px; }
+`;
+
+const ToggleRun = styled.button`
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  &::after { position: absolute; inset: 0; content: ''; }
+`;
+
+const Cell = styled.td<{ $tone?: 'success' | 'failure' | 'neutral' }>`
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  padding: 12px;
+  color: ${({ theme, $tone }) => $tone === 'success' ? theme.colors.primary : $tone === 'failure' ? theme.colors.danger : theme.colors.muted};
+  ${font('bodySmall')}
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const EmptyRow = styled.td`
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  color: ${({ theme }) => theme.colors.faint};
+  ${font('bodySmall')}
+`;
+
+const PaginationRow = styled.div`
+  padding-top: 0;
+
+  @media (max-width: 600px) {
+    > nav {
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    > nav > span { flex-basis: 100%; }
+    > nav > div { max-width: 100%; overflow-x: auto; }
+  }
+`;
+
+const EmptyOutput = styled.p`
+  margin: 0;
+  padding: 16px;
+  border-radius: ${({ theme }) => theme.radii.base}px;
+  background: ${({ theme }) => theme.colors.sidebar};
+  color: ${({ theme }) => theme.colors.faint};
+  ${font('bodySmall')}
+`;
+
+const Output = styled.div`
+  display: grid;
+  min-height: 54px;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border-radius: ${({ theme }) => theme.radii.base}px;
+  background: ${({ theme }) => theme.colors.sidebar};
+  ${font('code', 'monospace')}
+`;
+
+const LineNumbers = styled.div`
+  color: ${({ theme }) => theme.colors.faint};
+  user-select: none;
+  white-space: pre;
+`;
+
+const OutputLines = styled.pre`
+  overflow: auto;
+  margin: 0;
+  color: ${({ theme }) => theme.colors.text};
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+`;
+
+const Footnote = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.muted};
+  ${font('caption')}
+`;
+
+const EmptyStateRow = styled.div`
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  padding: 56px 0;
+
+  @media (max-width: 600px) { padding: 24px 0; }
+`;
+
+const DeleteDialogContent = styled.div`
+  box-sizing: border-box;
+  display: flex;
+  width: min(480px, calc(100vw - 48px));
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+`;
+
+const DeleteDialogCopy = styled.div`
+  color: ${({ theme }) => theme.colors.muted};
+  ${font('bodySmall')}
+`;
+
+const DeleteDialogActions = styled.footer`
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+`;
+
+function getResultLabel(result: ServerlessRunResult) {
+  if (result === 'success') return '성공';
+  return result === 'timeout' ? '시간 초과' : '실패';
+}
+
+export function ServerlessLogsPage({
+  functionName,
+  runs = [],
+  totalCount = runs.length,
+  page = 1,
+  pageSize = 100,
+  selectedRunId,
+  emptyMessage = '실행 Log가 없습니다.',
+  enabledTabs = ['logs'],
+  onSelectTab,
+  onSelectRun,
+  onPageChange,
+  onRefresh,
+  onDeleteAll,
+  onTest,
+}: ServerlessLogsPageProps) {
+  // Figma 19(53:2174)처럼 처음에는 가장 최근 실행을 펼쳐 출력 Log를 보여 준다.
+  const [localSelection, setLocalSelection] = useState<string | null>(() => runs[0]?.id ?? null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const currentSelection = selectedRunId ?? localSelection;
+  const selectedRun = runs.find(run => run.id === currentSelection);
+  const pageCount = Math.ceil(totalCount / pageSize);
+  const firstRecord = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
+  const lastRecord = Math.min(page * pageSize, totalCount);
+
+  const selectRun = (runId: string) => {
+    const nextSelection = runId === currentSelection ? null : runId;
+    // 부모가 null로 제어해도 기본 펼침(localSelection)으로 되돌아가지 않도록 함께 갱신한다.
+    setLocalSelection(nextSelection);
+    onSelectRun?.(nextSelection);
+  };
+
+  return (
+    <PageContainer data-node-id="53:2174">
+      <Breadcrumb>Serverless</Breadcrumb>
+      <Heading>
+        <TitleGroup>
+          <Title>{functionName}</Title>
+          <Lead>최근 7일 · 최대 1,000건의 실행 기록을 확인하세요.</Lead>
+        </TitleGroup>
+      </Heading>
+
+      <TabsAndActions>
+        <Tabs aria-label="함수 관리 메뉴">
+          {tabs.map(tab => (
+            <Tab
+              key={tab.id}
+              type="button"
+              $active={tab.id === 'logs'}
+              aria-current={tab.id === 'logs' ? 'page' : undefined}
+              disabled={!enabledTabs.includes(tab.id)}
+              onClick={() => onSelectTab?.(tab.id)}
+            >{tab.label}</Tab>
+          ))}
+        </Tabs>
+        <Actions>
+          <Button variant="secondary" icon={<Octicon name="sync" size={16} />} disabled={!onRefresh} onClick={onRefresh}>새로고침</Button>
+          <Button variant="danger" icon={<Octicon name="trashcan" size={16} />} disabled={!onDeleteAll || totalCount === 0} onClick={() => setDeleteDialogOpen(true)}>전체 삭제</Button>
+        </Actions>
+      </TabsAndActions>
+
+      <Banner
+        title="최근 7일 · 최대 1,000건 보관"
+        description="요청·응답 본문은 저장하지 않습니다. 필요한 값은 함수 안에서 출력하세요. 출력은 1건당 8 KB까지 남기고 비밀 값은 가립니다."
+        tone="neutral"
+        icon={<Octicon name="info" size={20} />}
+      />
+
+      {totalCount === 0 ? (
+        <EmptyStateRow>
+          <ServerlessStateCard
+            titleId="serverless-logs-empty-title"
+            icon="history"
+            title="실행 Log가 없습니다"
+            caption="삭제할 실행 Log가 없습니다."
+            actions={<>
+              <Button variant="secondary" icon={<Octicon name="sync" size={16} />} disabled={!onRefresh} onClick={onRefresh}>새로고침</Button>
+              <Button variant="secondary" icon={<Octicon name="trashcan" size={16} />} disabled>전체 삭제</Button>
+              <Button variant="primary" icon={<Octicon name="play" size={16} />} disabled={!onTest} onClick={onTest}>테스트 실행</Button>
+            </>}
+          >
+            <StateCopy>아직 실행 기록이 없거나 모든 Log를 삭제했습니다. 테스트하거나 Trigger가 실행되면 새 Log가 표시됩니다.</StateCopy>
+            <StateCopy>· 수동 테스트 · HTTP · Cron 실행 결과를 확인할 수 있습니다.</StateCopy>
+            <StateCopy>· 목록에는 최근 {pageSize}건이 표시됩니다.</StateCopy>
+          </ServerlessStateCard>
+        </EmptyStateRow>
+      ) : <>
+      <Surface>
+        <SectionTitle>최근 실행</SectionTitle>
+        <TableViewport>
+          <GridTable aria-label="최근 함수 실행">
+            <thead>
+              <TableHeader>
+                <HeaderCell scope="col">결과</HeaderCell>
+                <HeaderCell scope="col">실행 시각</HeaderCell>
+                <HeaderCell scope="col">실행 경로</HeaderCell>
+                <HeaderCell scope="col">걸린 시간</HeaderCell>
+                <HeaderCell scope="col">상세</HeaderCell>
+              </TableHeader>
+            </thead>
+            <RunRows>
+              {runs.length === 0 ? (
+                <tr><EmptyRow colSpan={5}>{emptyMessage}</EmptyRow></tr>
+              ) : runs.map(run => {
+                const selected = currentSelection === run.id;
+                const tone = run.result === 'success' ? 'success' : run.result === 'timeout' || run.result === 'failure' ? 'failure' : 'neutral';
+                return (
+                  <DataRow key={run.id} $selected={selected}>
+                    <Cell $tone={tone}>{getResultLabel(run.result)}</Cell>
+                    <Cell>{run.startedAt}</Cell>
+                    <Cell>{run.path}</Cell>
+                    <Cell>{run.duration}</Cell>
+                    <Cell>
+                      <ToggleRun
+                        type="button"
+                        aria-expanded={selected}
+                        aria-label={`${getResultLabel(run.result)} ${run.startedAt} ${run.path} ${selected ? '접기' : '펼치기'}`}
+                        onClick={() => selectRun(run.id)}
+                      >{selected ? '접기' : '펼치기'}</ToggleRun>
+                    </Cell>
+                  </DataRow>
+                );
+              })}
+            </RunRows>
+          </GridTable>
+        </TableViewport>
+        {pageCount > 1 && onPageChange && (
+          <PaginationRow>
+            <Pagination
+              page={page}
+              pageCount={pageCount}
+              summary={`${totalCount.toLocaleString('ko-KR')}개 중 ${firstRecord.toLocaleString('ko-KR')}–${lastRecord.toLocaleString('ko-KR')}`}
+              onPageChange={onPageChange}
+            />
+          </PaginationRow>
+        )}
+      </Surface>
+
+      <Surface>
+        <SectionTitle>선택한 실행 · 출력 Log</SectionTitle>
+        {selectedRun ? (
+          <Output>
+            <LineNumbers aria-hidden="true">{(selectedRun.outputLines ?? []).map((_, index) => index + 1).join('\n')}</LineNumbers>
+            <OutputLines>{selectedRun.outputLines?.join('\n') ?? ''}</OutputLines>
+          </Output>
+        ) : (
+          <EmptyOutput>실행을 선택하면 출력 Log를 확인할 수 있습니다.</EmptyOutput>
+        )}
+        <Footnote>출력은 1건당 8 KB까지 남고, 넘는 부분은 잘립니다. 비밀 변수 값은 가려서 보입니다.</Footnote>
+      </Surface>
+      </>}
+      {deleteDialogOpen && <ModalSurface labelledBy="serverless-delete-runs-title" onDismiss={() => setDeleteDialogOpen(false)}>
+        <DeleteDialogContent>
+          <DialogTitle id="serverless-delete-runs-title">실행 Log를 모두 삭제하시겠습니까?</DialogTitle>
+          <DeleteDialogCopy>
+            {functionName}의 모든 실행 기록을 삭제합니다. 함수 코드와 Trigger는 유지됩니다.
+            <br />· 출력 Log · 요청 · 응답을 함께 삭제합니다.
+            <br />· 삭제한 Log는 복구할 수 없습니다.
+          </DeleteDialogCopy>
+          <DeleteDialogActions>
+            <Button type="button" variant="secondary" onClick={() => setDeleteDialogOpen(false)}>취소</Button>
+            <Button type="button" variant="danger" icon={<Octicon name="trashcan" size={16} />} onClick={() => { onDeleteAll?.(); setDeleteDialogOpen(false); }}>전체 삭제</Button>
+          </DeleteDialogActions>
+        </DeleteDialogContent>
+      </ModalSurface>}
+    </PageContainer>
+  );
+}

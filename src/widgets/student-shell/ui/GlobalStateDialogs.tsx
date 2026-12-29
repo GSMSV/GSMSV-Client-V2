@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { signOutDemoProfile } from '../../../entities/profile';
-import { consumeDemoFailure, isDemoMode } from '../../../shared/demo';
+import { isDemoMode } from '../../../shared/demo';
 import { Button } from '../../../shared/ui/controls';
 import { ModalSurface } from '../../../shared/ui/feedback';
 import { Octicon } from '../../../shared/ui/icons';
@@ -15,11 +15,14 @@ import { StatePanel, StatePanelCaption, StatePanelCopy } from './StatePanel';
  * - 요청이 너무 많습니다: 목데이터 모드에서 `?demoError=rate-limit`.
  */
 export function GlobalStateDialogs() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
-  const [simulatedOffline, setSimulatedOffline] = useState(false);
-  const [sessionExpired, setSessionExpired] = useState(false);
-  const [rateLimited, setRateLimited] = useState(false);
+  const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
+  const scopes = new URLSearchParams(search).get('demoError')?.split(',').map(scope => scope.trim()) ?? [];
+  const active = (scope: string) => isDemoMode() && (scopes.includes(scope) || scopes.includes('all'))
+    && !dismissed.has(pathname + '|' + scope);
+  const dismiss = (scope: string) => setDismissed(current => new Set(current).add(pathname + '|' + scope));
+  const simulatedOffline = active('offline');
 
   useEffect(() => {
     const goOffline = () => setOffline(true);
@@ -32,18 +35,11 @@ export function GlobalStateDialogs() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!isDemoMode()) return;
-    if (consumeDemoFailure('offline')) setSimulatedOffline(true);
-    if (consumeDemoFailure('session')) setSessionExpired(true);
-    if (consumeDemoFailure('rate-limit')) setRateLimited(true);
-  }, [pathname]);
-
-  if (sessionExpired) return <SessionExpiredDialog onClose={() => setSessionExpired(false)} />;
+  if (active('session')) return <SessionExpiredDialog onClose={() => dismiss('session')} />;
   if (offline || simulatedOffline) {
     return <ConnectionLostDialog onRecheck={() => {
       if (simulatedOffline) {
-        setSimulatedOffline(false);
+        dismiss('offline');
         return;
       }
       if (navigator.onLine) {
@@ -52,7 +48,7 @@ export function GlobalStateDialogs() {
       }
     }} />;
   }
-  if (rateLimited) return <RateLimitDialog onClose={() => setRateLimited(false)} />;
+  if (active('rate-limit')) return <RateLimitDialog onClose={() => dismiss('rate-limit')} />;
   return null;
 }
 
@@ -127,7 +123,7 @@ function RateLimitDialog({ onClose }: { onClose: () => void }) {
         actions={<Button variant="secondary" icon={<Octicon name="sync" size={16} />} disabled={remaining > 0} onClick={onClose}>
           {remaining > 0 ? `${remaining}초 후 다시 시도` : '다시 시도'}
         </Button>}
-        footer={<StatePanelCaption role="status" aria-live="polite">{remaining > 0 ? '요청 제한 시간이 지나면 다시 사용할 수 있습니다.' : '이제 다시 시도할 수 있습니다.'}</StatePanelCaption>}
+        footer={<StatePanelCaption as="output">{remaining > 0 ? '요청 제한 시간이 지나면 다시 사용할 수 있습니다.' : '이제 다시 시도할 수 있습니다.'}</StatePanelCaption>}
       >
         <StatePanelCopy>{remaining > 0 ? `${remaining}초 뒤 다시 시도해 주세요.` : '다시 시도할 수 있습니다.'}</StatePanelCopy>
         <StatePanelCopy>· 학교처럼 같은 Network를 사용하는 경우 제한을 함께 받을 수 있습니다.</StatePanelCopy>

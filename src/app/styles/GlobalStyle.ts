@@ -25,6 +25,21 @@ export const GlobalStyle = createGlobalStyle`
     text-rendering: optimizeLegibility;
   }
 
+  :where(fieldset) {
+    margin: 0;
+    border: 0;
+    min-inline-size: 0;
+    padding: 0;
+  }
+
+  :where(dialog[open]:not(:modal)) {
+    margin: 0;
+    inset: auto;
+    color: inherit;
+    padding: 0;
+    border: 0;
+  }
+
   button,
   input,
   select,

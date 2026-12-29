@@ -8,7 +8,7 @@ export function getSafeRedirect(value: unknown, fallback = '/'): string {
   try {
     const base = 'https://gsmsv.invalid';
     const target = new URL(value, base);
-    if (target.origin !== base) return fallback;
+    if (target.origin !== base || target.pathname.startsWith('//')) return fallback;
     return `${target.pathname}${target.search}${target.hash}`;
   } catch {
     return fallback;

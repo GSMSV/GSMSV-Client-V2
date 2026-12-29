@@ -1,6 +1,6 @@
-import { getDemoApps, removeDemoAppsByTeam } from '../../../../entities/app/demo';
-import { listDemoDatabases, removeDemoDatabasesByOwner } from '../../../../entities/database/demo';
-import { approveDemoDisbandRequest, getDemoTeam } from '../../../../entities/team/demo';
+import { getDemoApps, removeDemoAppsByTeam } from '../../../../entities/app';
+import { listDemoDatabases, removeDemoDatabasesByOwner } from '../../../../entities/database';
+import { approveDemoDisbandRequest, getDemoTeam } from '../../../../entities/team';
 import { getDemoServerlessTeamFunctionCount, removeDemoServerlessFunctionsByTeam } from '../../../../entities/serverless';
 import { getSessionUser } from '../../../../entities/session';
 import { getDemoVmState, saveDemoVmState } from '../../../../entities/vm';

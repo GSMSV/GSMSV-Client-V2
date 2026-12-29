@@ -108,7 +108,7 @@ export function Pagination({ page, pageCount, summary, onPageChange, className }
         </PageButton>
         <PageList>
           {pages.map((item, index) => item === 'ellipsis' ? (
-            <Ellipsis key={`ellipsis-${index}`} aria-hidden="true">…</Ellipsis>
+            <Ellipsis key={`ellipsis-after-${pages[index - 1]}`} aria-hidden="true">…</Ellipsis>
           ) : (
             <PageButton
               key={item}

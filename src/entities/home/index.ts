@@ -1,12 +1,9 @@
 export {
   clearDemoVmCreateFailure,
-  demoHomeApps,
   demoHomeQuota,
-  demoHomeTeams,
   demoVmCreateFailureSeed,
   dismissDemoGraduationNotice,
   getDemoHomeState,
-  isDemoWorkspaceFirstVisit,
   recordDemoVmCreateFailure,
   saveDemoHomeState,
   setDemoFirstVisit,
